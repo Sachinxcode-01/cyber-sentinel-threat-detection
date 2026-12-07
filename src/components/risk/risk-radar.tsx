@@ -25,7 +25,8 @@ export function buildRadarDimensionsForScan(scan: ScanResult): RadarDimension[] 
       contrib.signalGroup === 'deceptive-domain' ||
       contrib.signalGroup === 'dangerous-url-scheme' ||
       contrib.signalGroup === 'suspicious-url-structure' ||
-      contrib.signalGroup === 'shortened-url'
+      contrib.signalGroup === 'shortened-url' ||
+      contrib.signalGroup === 'external-threat-intelligence'
     ) {
       bucket.url += contrib.appliedWeight * 3;
     } else if (

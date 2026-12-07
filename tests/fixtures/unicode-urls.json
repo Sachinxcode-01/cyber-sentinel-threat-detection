@@ -1,0 +1,17 @@
+[
+  {
+    "label": "Mixed Latin and Cyrillic homograph (xn--pple-43d.example)",
+    "url": "https://xn--pple-43d.example/account/verify",
+    "expectMixedOrConfusable": true
+  },
+  {
+    "label": "Direct Cyrillic confusable characters in URL",
+    "url": "https://\u0440\u0430ypal.example/signin",
+    "expectMixedOrConfusable": true
+  },
+  {
+    "label": "Legitimate single-script Devanagari Punycode IDN",
+    "url": "https://xn--i1b6b1a6a2e.example/home",
+    "expectMixedOrConfusable": false
+  }
+]

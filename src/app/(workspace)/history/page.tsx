@@ -75,7 +75,7 @@ export default function HistoryPage() {
                 </div>
 
                 <Link
-                  href="/scan"
+                  href={result.inputType === 'url' ? '/scan/url' : '/scan'}
                   onClick={() => selectScan(result.scanId)}
                   className="inline-flex items-center gap-1 rounded-[7px] border border-[#1E3B3E] bg-[#0D1E20] px-3 py-1.5 text-[11.5px] font-medium text-[#37E5DB] hover:bg-[#132728]"
                 >

@@ -5,7 +5,7 @@ const MAX_EXTRACTED_URLS = 25;
 // Bounded linear patterns: explicit schemes (including defanged hxxp/hxxps), dangerous schemes,
 // www.* links, or bare domains with known path/query/port.
 const URL_EXTRACTION_RE =
-  /\b(?:(?:https?|hxxps?|ftp):\/\/[^\s<>"'`)\]}]+|(?:javascript|data|vbscript|intent):[^\s<>"'`]+|www\.[a-z0-9-]+(?:\.[a-z0-9-]+)+(?::\d{1,5})?(?:\/[^\s<>"'`)\]}]*)?|[a-z0-9-]+(?:\.[a-z0-9-]+)*\.(?:com|in|org|net|io|co|xyz|top|app|gov|edu|info|biz|me|ly|cc|gg|tk|ml|ga|cf|gq|click|buzz|vip|icu|support|work)(?::\d{1,5})?(?:\/[^\s<>"'`)\]}]*)?)/gi;
+  /\b(?:(?:https?|hxxps?|ftp):\/\/(?:\[[0-9a-fA-F:.%]+\][^\s<>"'`)\]}]*|[^\s<>"'`)\]}]+)|(?:javascript|data|vbscript|intent|file|blob):[^\s<>"'`]+|www\.[a-z0-9-]+(?:\.[a-z0-9-]+)+(?::\d{1,5})?(?:\/[^\s<>"'`)\]}]*)?|[a-z0-9-]+(?:\.[a-z0-9-]+)*\.(?:com|in|org|net|io|co|xyz|top|app|gov|edu|info|biz|me|ly|cc|gg|tk|ml|ga|cf|gq|click|buzz|vip|icu|support|work|example)(?::\d{1,5})?(?:\/[^\s<>"'`)\]}]*)?)/gi;
 
 const TRAILING_PUNCT_RE = /[.,;:!?'"]+$/;
 

@@ -1,0 +1,98 @@
+{
+  "version": "2026.12.0-phase03",
+  "lastReviewed": "2026-12-07",
+  "category": "banking-and-payments",
+  "disclaimer": "Incomplete reference list of verified official domains for brand-impersonation heuristic checks. Unlisted domains are not treated as malicious.",
+  "entries": [
+    {
+      "brand": "sbi",
+      "organization": "State Bank of India",
+      "category": "Indian Banking",
+      "domains": ["sbi.co.in", "onlinesbi.sbi", "bank.sbi"],
+      "aliases": ["sbi", "onlinesbi", "yonosbi", "yono"],
+      "verificationSource": "RBI / Official SBI Public Portal",
+      "lastReviewed": "2026-12-07"
+    },
+    {
+      "brand": "hdfc",
+      "organization": "HDFC Bank",
+      "category": "Indian Banking",
+      "domains": ["hdfcbank.com"],
+      "aliases": ["hdfc", "hdfcbank", "netbankinghdfc"],
+      "verificationSource": "Official HDFC Bank Domain",
+      "lastReviewed": "2026-12-07"
+    },
+    {
+      "brand": "icici",
+      "organization": "ICICI Bank",
+      "category": "Indian Banking",
+      "domains": ["icicibank.com"],
+      "aliases": ["icici", "icicibank", "imobile"],
+      "verificationSource": "Official ICICI Bank Domain",
+      "lastReviewed": "2026-12-07"
+    },
+    {
+      "brand": "axis",
+      "organization": "Axis Bank",
+      "category": "Indian Banking",
+      "domains": ["axisbank.com"],
+      "aliases": ["axis", "axisbank"],
+      "verificationSource": "Official Axis Bank Domain",
+      "lastReviewed": "2026-12-07"
+    },
+    {
+      "brand": "kotak",
+      "organization": "Kotak Mahindra Bank",
+      "category": "Indian Banking",
+      "domains": ["kotak.com"],
+      "aliases": ["kotak", "kotakbank", "kotak811"],
+      "verificationSource": "Official Kotak Bank Domain",
+      "lastReviewed": "2026-12-07"
+    },
+    {
+      "brand": "pnb",
+      "organization": "Punjab National Bank",
+      "category": "Indian Banking",
+      "domains": ["pnbindia.in"],
+      "aliases": ["pnbindia", "pnbone"],
+      "verificationSource": "Official PNB Domain",
+      "lastReviewed": "2026-12-07"
+    },
+    {
+      "brand": "npci",
+      "organization": "NPCI / BHIM UPI",
+      "category": "UPI & Payments",
+      "domains": ["npci.org.in", "bhimupi.org.in"],
+      "aliases": ["npci", "bhimupi", "upipay"],
+      "verificationSource": "Official NPCI Registry",
+      "lastReviewed": "2026-12-07"
+    },
+    {
+      "brand": "paytm",
+      "organization": "Paytm",
+      "category": "UPI & Payments",
+      "domains": ["paytm.com"],
+      "aliases": ["paytm", "paytmbank"],
+      "verificationSource": "Official Paytm Domain",
+      "lastReviewed": "2026-12-07"
+    },
+    {
+      "brand": "phonepe",
+      "organization": "PhonePe",
+      "category": "UPI & Payments",
+      "domains": ["phonepe.com"],
+      "aliases": ["phonepe"],
+      "verificationSource": "Official PhonePe Domain",
+      "lastReviewed": "2026-12-07"
+    },
+    {
+      "brand": "paypal",
+      "organization": "PayPal",
+      "category": "Payments",
+      "domains": ["paypal.com"],
+      "aliases": ["paypal"],
+      "verificationSource": "Official PayPal Domain",
+      "lastReviewed": "2026-12-07"
+    }
+  ]
+}

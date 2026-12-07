@@ -9,7 +9,9 @@ import {
   aggregateSignalContributions,
   deduplicateFindings,
 } from '@/core/scoring/deduplication';
+import { buildReputationFindings } from '@/core/scoring/reputation-scoring';
 import { classifyRiskScore } from '@/core/scoring/risk-levels';
+import type { ReputationResult } from '@/services/intelligence/providers/provider.interface';
 
 export interface ScoringOutcome {
   riskScore: number;
@@ -102,6 +104,23 @@ export function calculateExplainableScore(rawFindings: DetectionFinding[]): Scor
     });
   }
 
+  // Combination 5: Verified External Threat Listing + local deceptive URL / credential pressure
+  if (
+    groups.has('external-threat-intelligence') &&
+    (groups.has('deceptive-domain') ||
+      groups.has('apk-installation') ||
+      groups.has('credential-solicitation'))
+  ) {
+    contextualModifiers.push({
+      id: 'mod-verified-threat-corroboration',
+      label: 'Verified Threat Listing Corroborated by Structural Signals',
+      bonusWeight: 20,
+      reason:
+        'Fresh external threat-intelligence listing is corroborated by deceptive URL structure, impersonation, or sideloading signals.',
+      categories: ['deceptive-url', 'phishing'],
+    });
+  }
+
   const baseSum = scoreContributions.reduce((acc, c) => acc + c.appliedWeight, 0);
   const modifierSum = Math.min(
     25,
@@ -133,4 +152,45 @@ export function calculateExplainableScore(rawFindings: DetectionFinding[]): Scor
     scoreContributions,
     contextualModifiers,
   };
+}
+
+/**
+ * Explainable hybrid risk scoring combining local structural/heuristic evidence
+ * with fresh external threat-intelligence listings.
+ * Policy:
+ * - A fresh, verified provider match for malware or phishing triggers at least
+ *   a High Risk classification (>= 70), or Critical Risk (>= 82) when corroborated
+ *   by multiple threat categories or local deceptive indicators.
+ * - Unavailable/error/no-match providers never subtract or inflate risk.
+ */
+export function calculateHybridScore(
+  localFindings: DetectionFinding[],
+  reputationResults: ReputationResult[],
+  evidenceDefangedUrl: string,
+  nowMs = Date.now(),
+): ScoringOutcome {
+  const { findings: repFindings, hasFreshListing, distinctCategories } =
+    buildReputationFindings(reputationResults, evidenceDefangedUrl, nowMs);
+
+  const outcome = calculateExplainableScore([...localFindings, ...repFindings]);
+
+  if (!hasFreshListing) {
+    return outcome;
+  }
+
+  const hasLocalStrongSignals = localFindings.some(
+    (f) => f.severity === 'high' || f.severity === 'critical',
+  );
+  const policyFloor = distinctCategories.length > 1 || hasLocalStrongSignals ? 82 : 70;
+
+  if (outcome.riskScore < policyFloor) {
+    const adjustedScore = policyFloor;
+    return {
+      ...outcome,
+      riskScore: adjustedScore,
+      riskLevel: classifyRiskScore(adjustedScore),
+    };
+  }
+
+  return outcome;
 }

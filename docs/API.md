@@ -1,68 +1,117 @@
-# CyberSentinel API Documentation (Phase 02)
+# CyberSentinel API Documentation (Phase 03)
 
-By default, the CyberSentinel scanner executes **client-local deterministic analysis** via `executeLocalScan()` so sensitive user messages remain strictly in transient browser memory. For server-integrated consumers, a validated, rate-limited API endpoint is exposed.
+By default, CyberSentinel performs **client-local deterministic analysis** via `executeLocalScan()`. Optional server-side endpoints support API scanning and user-consented external URL reputation checks.
 
 ## Endpoints
 
 ### `GET /api/health`
 
-Returns service health and active deterministic engine metadata.
+Returns service health, active engine/rules versions, and safe non-secret threat-intelligence provider configuration status.
 
-**Response (`200 OK`):**
+**Response (`200 OK`, `Cache-Control: no-store`):**
 
 ```json
 {
   "status": "ok",
   "service": "cyber-sentinel",
-  "engineVersion": "2.0.0-phase02",
-  "rulesVersion": "2026.12.0-phase02",
-  "storage": "none"
+  "engineVersion": "3.0.0-phase03",
+  "rulesVersion": "2026.12.0-phase03",
+  "storage": "none",
+  "providers": [
+    {
+      "providerId": "local-rules-engine",
+      "providerName": "Local URL & Heuristic Detection Engine",
+      "enabled": true,
+      "configured": true,
+      "availabilityState": "configured",
+      "scope": "local"
+    },
+    {
+      "providerId": "google-safe-browsing",
+      "providerName": "Google Safe Browsing (v5 Hash-Prefix)",
+      "enabled": false,
+      "configured": false,
+      "availabilityState": "disabled",
+      "scope": "hash-prefix"
+    },
+    {
+      "providerId": "urlhaus",
+      "providerName": "abuse.ch URLhaus",
+      "enabled": false,
+      "configured": false,
+      "availabilityState": "disabled",
+      "scope": "url"
+    }
+  ]
 }
 ```
 
+---
+
 ### `POST /api/scan`
 
-Runs the shared Zod-validated detection pipeline without logging request bodies or persisting submissions.
+Runs the local Zod-validated threat detection pipeline without logging request bodies or persisting submissions.
 
-**Request Headers:**
-- `Content-Type: application/json`
+- **Request Body:** `{ "content": string, "inputType"?: "auto" | "text" | "url" | "mixed", "mode"?: "unified" | "phishing" | "url" | "digital-arrest" | "application" }`
+- **Rate Limit:** 30 requests / 60s per client key.
+
+---
+
+### `POST /api/reputation`
+
+Executes user-consented external threat reputation lookups for eligible public HTTP/HTTPS URLs.
+
+**Request Headers:** `Content-Type: application/json`
 
 **Request Body:**
 
 ```json
 {
-  "content": "Suspicious message or URL",
-  "inputType": "auto",
-  "mode": "unified"
+  "url": "https://example.com",
+  "providers": ["google-safe-browsing", "urlhaus"],
+  "consent": true
 }
 ```
 
-- `content`: string (`4` to `10,000` characters after control/bidi sanitization).
-- `inputType` *(optional)*: `"auto" | "text" | "url" | "mixed"` (default `"auto"`).
-- `mode` *(optional)*: `"unified" | "phishing" | "url" | "digital-arrest" | "application"` (default `"unified"`).
+- `url`: non-whitespace URL string (`4` to `4096` characters).
+- `providers` *(optional)*: non-empty subset of `["google-safe-browsing", "urlhaus"]`.
+- `consent`: boolean, **must be `true`**.
 
-**Success Response (`200 OK`):**
+**Success Response (`200 OK`, `Cache-Control: no-store`):**
 
 ```json
 {
   "success": true,
   "data": {
-    "scanId": "cs-...",
-    "engineVersion": "2.0.0-phase02",
-    "rulesVersion": "2026.12.0-phase02",
-    "inputType": "mixed",
-    "riskScore": 72,
-    "riskLevel": "high",
-    "categories": ["phishing", "deceptive-url"],
-    "findings": [],
-    "scoreContributions": [],
-    "contextualModifiers": [],
-    "recommendations": [],
-    "extractedUrls": ["hxxp://..."],
-    "urlDetails": [],
-    "analyzedAt": "2026-12-07T00:00:00.000Z",
-    "durationMs": 1.4,
-    "limitations": []
+    "assessmentStatus": "partial",
+    "coverageLabel": "Partial external reputation coverage (1/2 providers completed)",
+    "providers": [
+      {
+        "providerId": "google-safe-browsing",
+        "providerName": "Google Safe Browsing (v5 Hash-Prefix)",
+        "status": "no-match",
+        "threatCategories": [],
+        "checkedAt": "2026-12-07T16:30:00.000Z",
+        "expiresAt": "2026-12-07T16:35:00.000Z",
+        "scope": "hash-prefix",
+        "limitations": ["..."],
+        "attribution": "Google Safe Browsing (non-commercial academic integration)"
+      },
+      {
+        "providerId": "urlhaus",
+        "providerName": "abuse.ch URLhaus",
+        "status": "unavailable",
+        "threatCategories": [],
+        "checkedAt": null,
+        "expiresAt": null,
+        "scope": "url",
+        "limitations": ["..."]
+      }
+    ],
+    "distinctThreatCategories": [],
+    "hasListedThreat": false,
+    "checkedAt": "2026-12-07T16:30:00.000Z",
+    "limitations": ["..."]
   }
 }
 ```
@@ -71,14 +120,15 @@ Runs the shared Zod-validated detection pipeline without logging request bodies 
 
 | HTTP Status | Error Code | Condition |
 |---|---|---|
-| `400` | `MALFORMED_JSON` | Request body is not valid JSON |
-| `400` | `INVALID_INPUT` | Empty, whitespace-only, `< 4` chars, `> 10,000` chars, or unsupported `inputType`/`mode` |
-| `413` | `PAYLOAD_TOO_LARGE` | Request body exceeds `32 KB` |
+| `400` | `CONSENT_REQUIRED` | `consent` is missing or `false` |
+| `400` | `INVALID_INPUT` | Invalid URL, whitespace in URL, length `> 4096`, or unsupported provider ID |
+| `400` | `MALFORMED_JSON` | Invalid JSON request body |
+| `413` | `PAYLOAD_TOO_LARGE` | Request body exceeds `16 KB` (`/api/reputation`) or `32 KB` (`/api/scan`) |
 | `415` | `UNSUPPORTED_MEDIA_TYPE` | Missing `application/json` Content-Type |
-| `429` | `RATE_LIMIT_EXCEEDED` | Exceeds 30 requests per 60s window per client IP (`Retry-After` header included) |
-| `500` | `INTERNAL_ERROR` | Safe generic error without internal stack or raw input disclosure |
+| `429` | `RATE_LIMIT_EXCEEDED` | Exceeds per-client window (`20 req/60s` on `/api/reputation`; `Retry-After` header included) |
+| `500` | `INTERNAL_ERROR` | Generic safe error without stack traces, credentials, or raw URLs |
 
 ## Security & Caching Headers
 
-- All `/api/scan` and `/api/health` responses set `Cache-Control: no-store`.
-- Raw `content` is never written to server logs.
+- All API responses return `Cache-Control: no-store`.
+- Server-side logs never emit raw user-submitted URLs or provider credentials.

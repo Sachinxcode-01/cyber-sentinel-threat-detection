@@ -1,0 +1,24 @@
+{
+  "version": "2026.12.0-phase03",
+  "lastReviewed": "2026-12-07",
+  "note": "Known link-shortening domains. A shortened URL alone is a weak structural indicator requiring context.",
+  "domains": [
+    "bit.ly",
+    "tinyurl.com",
+    "t.co",
+    "goo.gl",
+    "ow.ly",
+    "is.gd",
+    "buff.ly",
+    "rb.gy",
+    "cutt.ly",
+    "shorturl.at",
+    "tiny.cc",
+    "rebrand.ly",
+    "s.id",
+    "lnkd.in",
+    "bl.ink",
+    "t.ly",
+    "v.gd"
+  ]
+}

@@ -396,7 +396,7 @@ export function ThreatScannerBar({
               <span>Reset</span>
             </button>
             <Link
-              href="/scan"
+              href={activeScan.inputType === 'url' ? '/scan/url' : '/scan'}
               className="inline-flex items-center gap-1 rounded-[5px] border border-[#1E3B3E] bg-[#132728] px-2.5 py-1 text-[10.5px] font-medium text-[#37E5DB] transition-colors hover:bg-[#193537] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#19C0BA]"
             >
               <span>Full Analysis Report</span>

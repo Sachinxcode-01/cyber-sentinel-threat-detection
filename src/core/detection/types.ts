@@ -1,3 +1,7 @@
+import type { FullUrlAnalysisResult } from '@/core/url/types';
+import type { ReputationResult } from '@/services/intelligence/providers/provider.interface';
+import type { AssessmentCoverageStatus } from '@/services/intelligence/reputation-aggregator';
+
 export type ThreatCategory =
   | 'phishing'
   | 'deceptive-url'
@@ -99,6 +103,24 @@ export interface ContextualModifier {
   categories: ThreatCategory[];
 }
 
+export interface ScanCoverageBreakdown {
+  localStructural: 'completed' | 'skipped';
+  domainAnalysis: 'completed' | 'skipped';
+  unicodeInspection: 'completed' | 'skipped';
+  assessmentStatus: AssessmentCoverageStatus;
+  coverageLabel: string;
+}
+
+export interface ScanReputationSummary {
+  assessmentStatus: AssessmentCoverageStatus;
+  coverageLabel: string;
+  providers: ReputationResult[];
+  distinctThreatCategories: string[];
+  hasListedThreat: boolean;
+  checkedAt: string | null;
+  coverage: ScanCoverageBreakdown;
+}
+
 export interface ScanResult {
   scanId: string;
   engineVersion: string;
@@ -113,6 +135,8 @@ export interface ScanResult {
   recommendations: SafetyRecommendation[];
   extractedUrls: string[];
   urlDetails: AnalyzedUrlDetails[];
+  urlAnalyses?: FullUrlAnalysisResult[];
+  reputation?: ScanReputationSummary;
   analyzedAt: string;
   durationMs: number;
   limitations: string[];

@@ -1,0 +1,80 @@
+{
+  "version": "2026.12.0-phase03",
+  "lastReviewed": "2026-12-07",
+  "category": "government-and-civic",
+  "disclaimer": "Curated verified official domains for civic/government impersonation heuristics only. Not an exhaustive allowlist.",
+  "entries": [
+    {
+      "brand": "uidai",
+      "organization": "UIDAI / Aadhaar",
+      "category": "Government Services",
+      "domains": ["uidai.gov.in"],
+      "aliases": ["uidai", "aadhaar", "myaadhaar", "eaadhaar"],
+      "verificationSource": "NIC .gov.in Registry",
+      "lastReviewed": "2026-12-07"
+    },
+    {
+      "brand": "cybercrime",
+      "organization": "National Cyber Crime Reporting Portal",
+      "category": "Government Services",
+      "domains": ["cybercrime.gov.in", "i4c.mha.gov.in"],
+      "aliases": ["cybercrime", "cybercell", "i4c"],
+      "verificationSource": "MHA / NIC .gov.in Registry",
+      "lastReviewed": "2026-12-07"
+    },
+    {
+      "brand": "incometax",
+      "organization": "Income Tax Department of India",
+      "category": "Government Services",
+      "domains": ["incometax.gov.in", "incometaxindia.gov.in"],
+      "aliases": ["incometax", "efiling"],
+      "verificationSource": "NIC .gov.in Registry",
+      "lastReviewed": "2026-12-07"
+    },
+    {
+      "brand": "rbi",
+      "organization": "Reserve Bank of India",
+      "category": "Financial Regulator",
+      "domains": ["rbi.org.in"],
+      "aliases": ["rbi", "reservebank"],
+      "verificationSource": "Official RBI Registry",
+      "lastReviewed": "2026-12-07"
+    },
+    {
+      "brand": "digilocker",
+      "organization": "DigiLocker",
+      "category": "Government Services",
+      "domains": ["digilocker.gov.in"],
+      "aliases": ["digilocker"],
+      "verificationSource": "MeitY / NIC .gov.in Registry",
+      "lastReviewed": "2026-12-07"
+    },
+    {
+      "brand": "parivahan",
+      "organization": "Parivahan Sewa / e-Challan",
+      "category": "Government Services",
+      "domains": ["parivahan.gov.in", "echallan.parivahan.gov.in"],
+      "aliases": ["parivahan", "echallan", "vahan"],
+      "verificationSource": "MoRTH / NIC .gov.in Registry",
+      "lastReviewed": "2026-12-07"
+    },
+    {
+      "brand": "epfo",
+      "organization": "Employees' Provident Fund Organisation",
+      "category": "Government Services",
+      "domains": ["epfindia.gov.in"],
+      "aliases": ["epfindia", "epfo", "uan"],
+      "verificationSource": "NIC .gov.in Registry",
+      "lastReviewed": "2026-12-07"
+    },
+    {
+      "brand": "indiapost",
+      "organization": "India Post & Major Couriers",
+      "category": "Postal & Logistics",
+      "domains": ["indiapost.gov.in", "dhl.com", "fedex.com", "bluedart.com"],
+      "aliases": ["indiapost", "dhl", "fedex", "bluedart"],
+      "verificationSource": "NIC .gov.in & Official Carrier Domains",
+      "lastReviewed": "2026-12-07"
+    }
+  ]
+}

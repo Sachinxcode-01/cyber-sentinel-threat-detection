@@ -1,0 +1,22 @@
+[
+  {
+    "label": "Standard HTTPS example page",
+    "url": "https://www.example.com/security-notice",
+    "expectedMaxRisk": 19
+  },
+  {
+    "label": "Verified official Indian banking domain",
+    "url": "https://www.onlinesbi.sbi/personal/",
+    "expectedMaxRisk": 19
+  },
+  {
+    "label": "Verified official government portal",
+    "url": "https://cybercrime.gov.in/Webform/Accept.aspx",
+    "expectedMaxRisk": 19
+  },
+  {
+    "label": "Unfamiliar neutral domain",
+    "url": "https://community-library-archive.example/catalog",
+    "expectedMaxRisk": 19
+  }
+]

@@ -1,10 +1,17 @@
 import { create } from 'zustand';
 import type {
   InputTypePreference,
+  RiskLevel,
   ScannerMode,
   ScanResult,
 } from '@/core/detection/types';
+import { mergeReputationIntoScanResult } from '@/core/scoring/reputation-scoring';
 import { sanitizeUserText } from '@/core/security/sanitization';
+import type { ReputationStatus } from '@/services/intelligence/providers/provider.interface';
+import type {
+  AssessmentCoverageStatus,
+  ReputationAggregationOutput,
+} from '@/services/intelligence/reputation-aggregator';
 import { executeLocalScan } from '@/services/scan/scan.service';
 
 export type ScanStageId =
@@ -21,8 +28,23 @@ export interface SessionScanEntry {
   transientOriginalText: string;
 }
 
+/**
+ * Sanitized session intelligence record — stores NO raw URLs or private submissions.
+ */
+export interface SanitizedIntelligenceRecord {
+  id: string;
+  scanId: string;
+  timestamp: string;
+  threatCategories: string[];
+  providerStatuses: { providerName: string; status: ReputationStatus }[];
+  assessmentStatus: AssessmentCoverageStatus;
+  riskLevel: RiskLevel;
+  riskScore: number;
+}
+
 interface SessionScanState {
   scans: SessionScanEntry[];
+  intelligenceRecords: SanitizedIntelligenceRecord[];
   latestScanId: string | null;
   isScanning: boolean;
   activeStage: ScanStageId | null;
@@ -34,6 +56,7 @@ interface SessionScanState {
     inputType?: InputTypePreference;
     signal?: AbortSignal;
   }) => { ok: true; result: ScanResult } | { ok: false; error?: string; cancelled?: boolean };
+  updateScanReputation: (scanId: string, reputation: ReputationAggregationOutput) => ScanResult | null;
   selectScan: (scanId: string) => void;
   clearActiveReport: () => void;
   resetSession: () => void;
@@ -48,6 +71,7 @@ const MAX_SESSION_SCANS = 50;
  */
 export const useSessionScanStore = create<SessionScanState>((set, get) => ({
   scans: [],
+  intelligenceRecords: [],
   latestScanId: null,
   isScanning: false,
   activeStage: null,
@@ -104,6 +128,42 @@ export const useSessionScanStore = create<SessionScanState>((set, get) => ({
     return { ok: true, result: outcome.result };
   },
 
+  updateScanReputation: (scanId, reputation) => {
+    const existing = get().scans.find((s) => s.result.scanId === scanId);
+    if (!existing) return null;
+
+    const updatedResult = mergeReputationIntoScanResult(existing.result, reputation);
+
+    const record: SanitizedIntelligenceRecord = {
+      id: `intel-${scanId}-${Date.now().toString(36)}`,
+      scanId,
+      timestamp: reputation.checkedAt,
+      threatCategories:
+        reputation.distinctThreatCategories.length > 0
+          ? reputation.distinctThreatCategories
+          : updatedResult.categories.filter((c) => c !== 'unknown'),
+      providerStatuses: reputation.providers.map((p) => ({
+        providerName: p.providerName,
+        status: p.status,
+      })),
+      assessmentStatus: reputation.assessmentStatus,
+      riskLevel: updatedResult.riskLevel,
+      riskScore: updatedResult.riskScore,
+    };
+
+    set((state) => ({
+      scans: state.scans.map((s) =>
+        s.result.scanId === scanId ? { ...s, result: updatedResult } : s,
+      ),
+      intelligenceRecords: [
+        record,
+        ...state.intelligenceRecords.filter((r) => r.scanId !== scanId),
+      ].slice(0, MAX_SESSION_SCANS),
+    }));
+
+    return updatedResult;
+  },
+
   selectScan: (scanId) => set({ latestScanId: scanId, error: null, cancelledNotice: null }),
 
   clearActiveReport: () => set({ latestScanId: null, error: null, cancelledNotice: null }),
@@ -111,6 +171,7 @@ export const useSessionScanStore = create<SessionScanState>((set, get) => ({
   resetSession: () =>
     set({
       scans: [],
+      intelligenceRecords: [],
       latestScanId: null,
       isScanning: false,
       activeStage: null,

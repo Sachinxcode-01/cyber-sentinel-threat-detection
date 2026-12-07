@@ -1,9 +1,9 @@
-export const SCORING_ENGINE_VERSION = '2.0.0-phase02';
-export const RULES_VERSION = '2026.12.0-phase02';
+export const SCORING_ENGINE_VERSION = '3.0.0-phase03';
+export const RULES_VERSION = '2026.12.0-phase03';
 
 /**
- * Centralized, versioned heuristic signal weights (not statistical probabilities).
- * Each signal group is capped so repeated keywords or multiple detectors
+ * Centralized, versioned heuristic & intelligence signal weights (not statistical probabilities).
+ * Each signal group is capped so repeated keywords or multiple providers
  * never double-penalize the same underlying indicator.
  */
 export const SIGNAL_WEIGHTS = {
@@ -26,6 +26,7 @@ export const SIGNAL_WEIGHTS = {
   'security-bypass': 20,
   'risky-permissions': 20,
   'remote-access': 20,
+  'external-threat-intelligence': 45,
 } as const;
 
 export type SignalGroupKey = keyof typeof SIGNAL_WEIGHTS;
@@ -50,4 +51,8 @@ export const SIGNAL_GROUP_LABELS: Record<string, { label: string; cap: number }>
   'security-bypass': { label: 'Device Security Bypass Request', cap: 20 },
   'risky-permissions': { label: 'High-Sensitivity App Permissions', cap: 20 },
   'remote-access': { label: 'Coercive Remote-Access Request', cap: 20 },
+  'external-threat-intelligence': {
+    label: 'Verified External Threat Listing',
+    cap: 45,
+  },
 };

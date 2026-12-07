@@ -1,0 +1,71 @@
+{
+  "version": "2026.12.0-phase03",
+  "lastReviewed": "2026-12-07",
+  "category": "technology-telecom-ecommerce",
+  "disclaimer": "Curated verified official domains for technology, telecom, and e-commerce impersonation checks.",
+  "entries": [
+    {
+      "brand": "google",
+      "organization": "Google",
+      "category": "Technology",
+      "domains": ["google.com", "google.co.in", "gmail.com"],
+      "aliases": ["google", "gmail", "gpay", "googlepay"],
+      "verificationSource": "Official Google Domains",
+      "lastReviewed": "2026-12-07"
+    },
+    {
+      "brand": "microsoft",
+      "organization": "Microsoft",
+      "category": "Technology",
+      "domains": ["microsoft.com", "live.com", "outlook.com", "microsoftonline.com"],
+      "aliases": ["microsoft", "office365", "outlook", "onedrive"],
+      "verificationSource": "Official Microsoft Domains",
+      "lastReviewed": "2026-12-07"
+    },
+    {
+      "brand": "apple",
+      "organization": "Apple",
+      "category": "Technology",
+      "domains": ["apple.com", "icloud.com"],
+      "aliases": ["apple", "icloud", "appleid"],
+      "verificationSource": "Official Apple Domains",
+      "lastReviewed": "2026-12-07"
+    },
+    {
+      "brand": "airtel",
+      "organization": "Bharti Airtel",
+      "category": "Telecommunications",
+      "domains": ["airtel.in", "airtel.com"],
+      "aliases": ["airtel", "airtelpayments"],
+      "verificationSource": "Official Airtel Domains",
+      "lastReviewed": "2026-12-07"
+    },
+    {
+      "brand": "jio",
+      "organization": "Reliance Jio",
+      "category": "Telecommunications",
+      "domains": ["jio.com"],
+      "aliases": ["myjio", "jiopay", "jiomart"],
+      "verificationSource": "Official Jio Domain",
+      "lastReviewed": "2026-12-07"
+    },
+    {
+      "brand": "amazon",
+      "organization": "Amazon",
+      "category": "E-Commerce",
+      "domains": ["amazon.com", "amazon.in", "amazon.co.uk"],
+      "aliases": ["amazon", "amzn", "amazonpay"],
+      "verificationSource": "Official Amazon Domains",
+      "lastReviewed": "2026-12-07"
+    },
+    {
+      "brand": "flipkart",
+      "organization": "Flipkart",
+      "category": "E-Commerce",
+      "domains": ["flipkart.com"],
+      "aliases": ["flipkart"],
+      "verificationSource": "Official Flipkart Domain",
+      "lastReviewed": "2026-12-07"
+    }
+  ]
+}

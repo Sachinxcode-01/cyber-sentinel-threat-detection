@@ -1,0 +1,9 @@
+{
+  "query_status": "ok",
+  "id": "9999999",
+  "urlhaus_reference": "https://urlhaus.abuse.ch/url/9999999/",
+  "url_status": "online",
+  "threat": "malware_download",
+  "date_added": "2026-12-07 10:00:00 UTC",
+  "tags": ["apk", "trojan"]
+}

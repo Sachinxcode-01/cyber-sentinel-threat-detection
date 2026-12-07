@@ -1,31 +1,32 @@
-# Security & Privacy Architecture (Phase 02)
+# Security Architecture (Phase 03)
 
-## Implemented Controls
+## 1. SSRF & Outbound Network Prevention (`src/core/security/ssrf-protection.ts`)
 
-1. **Strict Input Validation & Sanitization (`src/core/security/input-validation.ts`, `sanitization.ts`):**
-   - Zod schemas enforce `4` to `10,000` character bounds and reject whitespace-only or unsupported payloads.
-   - Strips ASCII control bytes and Unicode bidirectional override characters (`U+202A–U+202E`, `U+2066–U+2069`).
-   - API route enforces `Content-Type: application/json`, `32 KB` max body size, and safe JSON parsing.
-2. **XSS & Untrusted Content Prevention (`src/features/scan-report/components/highlighted-content.tsx`):**
-   - Submitted text is rendered strictly through React text nodes and `<mark>` offset slices. `dangerouslySetInnerHTML` is never used anywhere.
-   - HTML-like tags inside submitted messages are neutralized during rule normalization without execution.
-3. **SSRF & Unsafe URL Prevention (`src/core/security/safe-url.ts`, `src/core/detection/rules/url.rules.ts`):**
-   - Submitted URLs are **never** fetched, resolved, navigated to, or redirected by either client or server.
-   - Dangerous schemes (`javascript:`, `data:`, `vbscript:`, `file:`, `intent:`) are flagged and defanged (`javascript[colon]`).
-   - All extracted HTTP/HTTPS URLs are defanged (`hxxp://`, `hxxps://`) and rendered as non-clickable text cards.
-   - Loopback, RFC1918, and link-local/metadata IPs (`127.0.0.0/8`, `10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16`, `169.254.0.0/16`, `localhost`) are flagged as internal/private destinations.
-4. **Sensitive Information Redaction (`src/core/security/redaction.ts`):**
-   - Redacts sensitive URL query parameters (`token`, `otp`, `pin`, `password`, `aadhaar`, `pan`, etc.) before rendering `UrlDetails`.
-   - Masks OTP/PIN values, 12–16 digit numeric identifiers, Bearer tokens, and email local-parts in evidence previews and session history summaries.
-5. **In-Memory Zero-Persistence Privacy Model (`src/stores/session-scan.store.ts`):**
-   - Scans execute client-locally by default; raw inputs are kept strictly in volatile Zustand memory for the active session and are cleared on page refresh or explicit reset. Nothing is written to `localStorage`, `sessionStorage`, cookies, or a database.
-   - `/api/scan` sets `Cache-Control: no-store` and never logs submitted content.
-6. **API Rate Limiting (`src/core/security/rate-limiter.ts`):**
-   - Sliding-window rate limiter (`30 requests / 60s` per client key, capped bucket map) protects `POST /api/scan`.
-7. **HTTP Security Headers (`next.config.ts`):**
-   - `Content-Security-Policy`, `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy`, `Permissions-Policy`.
+1. **Zero Target Fetching:** Submitted URLs are **never** used as outbound HTTP destinations by either the browser or Next.js server. They are processed purely as data.
+2. **Allowlisted Provider Endpoints Only:** Outbound server HTTP calls are validated by `validateProviderOutboundUrl()` against a fixed HTTPS-only allowlist:
+   - `safebrowsing.googleapis.com`
+   - `urlhaus-api.abuse.ch`
+3. **Canonical IP & Internal Target Filtering (`src/core/url/ip-address-inspector.ts`, `url-policy.ts`):**
+   - Rejects external lookup requests for `localhost`, `.local`, `.internal`, loopback (`127.0.0.0/8`, `::1`), RFC1918 private networks (`10/8`, `172.16/12`, `192.168/16`), CGNAT (`100.64/10`), link-local (`169.254/16`, `fe80::/10`), cloud metadata (`169.254.169.254`, `169.254.170.2`, `fd00:ec2::254`, `metadata.google.internal`), ULA (`fc00::/7`), and alternate IPv4 encodings (32-bit decimal integer, hex, octal, shorthand, and IPv4-mapped IPv6).
+4. **Redirect & Payload Guards (`src/services/intelligence/provider-errors.ts`):**
+   - Outbound provider requests set `redirect: 'error'` to block unexpected HTTP redirects.
+   - Request timeouts (`REPUTATION_REQUEST_TIMEOUT_MS`) and response size caps (`256 KB`) are enforced on streaming reads.
+   - `next.config.ts` enforces `X-DNS-Prefetch-Control: off`, `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, and strict `Content-Security-Policy` (`connect-src 'self'`).
 
-## Known Attack Surfaces & Current Limitations
+## 2. Input Validation, XSS Prevention & Redaction
 
-- **Client-side in-memory rate limiting** on `/api/scan` uses per-process memory and assumes single-instance deployment; multi-instance production deployments should move rate limiting to an edge/shared store.
-- **No live URL reputation or binary malware sandbox:** URLs and APK strings are evaluated structurally and lexically without network probing or binary disassembly.
+- Zod validation (`src/core/security/input-validation.ts`, `validation.ts`) enforces strict URL length (`<= 4096` for reputation, `<= 10000` for scanner), control/bidi stripping, and JSON body size limits (`16 KB` on `/api/reputation`, `32 KB` on `/api/scan`).
+- Defanged URLs (`hxxps://`, `javascript[colon]`) are rendered exclusively as inert React text/button elements — never clickable `<a>` links or `dangerouslySetInnerHTML`.
+
+## 3. Rate Limiting (`src/services/rate-limit/rate-limit.service.ts`)
+
+- Sliding-window per-client limits (`30 req/60s` on `/api/scan`, `20 req/60s` on `/api/reputation`), global provider request budgets, bounded concurrency (`REPUTATION_MAX_CONCURRENT_REQUESTS`), and automatic provider cooldowns on HTTP `429`.
+- **Deployment Limitation:** Process-local memory rate limiting is intended as a single-instance / academic deployment fallback. Multi-instance production deployments must swap `RateLimitService` for a shared distributed store (e.g., Redis or edge rate limiter).
+
+## 4. Secret Management
+
+- Credentials (`GOOGLE_SAFE_BROWSING_API_KEY`, `URLHAUS_AUTH_KEY`) are read strictly on the server via `src/config/environment.server.ts`, never prefixed with `NEXT_PUBLIC_`, and never included in API error responses or logs.
+
+## 5. Verification
+
+Security controls are verified in `tests/security/url-security.test.ts` and `tests/unit/security/security-controls.test.ts`, including intercepted-fetch proofs that no outbound request is ever made to user-submitted destinations.

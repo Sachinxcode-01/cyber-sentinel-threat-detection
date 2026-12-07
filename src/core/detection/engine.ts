@@ -23,11 +23,11 @@ import { validateScanInput } from '@/core/security/input-validation';
 import { redactSensitiveText } from '@/core/security/redaction';
 import { truncateSafely } from '@/core/security/sanitization';
 
-export const PHASE02_LIMITATIONS: readonly string[] = [
-  'Heuristic indicator assessment only — risk scores reflect matched structural and linguistic patterns, not a statistical probability of fraud.',
-  'No live external URL reputation, WHOIS, DNS, or threat-intelligence feed lookups are performed in Phase 02.',
-  'No actual APK or binary malware analysis is performed; application checks evaluate text and permission indicators only.',
-  'False positives (e.g., genuine urgent alerts) and false negatives (e.g., novel or heavily obfuscated scams) remain possible.',
+export const PHASE03_LIMITATIONS: readonly string[] = [
+  'Heuristic indicator assessment only — risk scores reflect matched structural, linguistic, and optional reputation patterns, not a statistical probability of fraud.',
+  'External URL reputation lookups are strictly optional, require explicit user consent, and may be unavailable or disabled without affecting local analysis.',
+  'CyberSentinel never visits, crawls, renders, or follows redirects on submitted URLs; TLS certificates and live page content are not inspected.',
+  'False positives (e.g., genuine urgent alerts or unfamiliar legitimate domains) and false negatives remain possible.',
   'Primary rule coverage targets English messages and common South Asian / Indian scam terminology.',
 ];
 
@@ -111,6 +111,7 @@ export function analyzeThreat(
   const finishedAt = typeof performance !== 'undefined' ? performance.now() : Date.now();
   const durationMs = Math.max(1, Math.round((finishedAt - startedAt) * 100) / 100);
 
+  const hasUrls = urlOutput.urlDetails.length > 0;
   const result: ScanResult = {
     scanId: createScanId(),
     engineVersion: SCORING_ENGINE_VERSION,
@@ -125,9 +126,27 @@ export function analyzeThreat(
     recommendations,
     extractedUrls: urlOutput.urlDetails.map((u) => u.rawDefanged),
     urlDetails: urlOutput.urlDetails,
+    urlAnalyses: urlOutput.urlAnalyses,
+    reputation: hasUrls
+      ? {
+          assessmentStatus: 'local-only',
+          coverageLabel: 'Local structural, domain & Unicode analysis completed (external lookup not run)',
+          providers: [],
+          distinctThreatCategories: [],
+          hasListedThreat: false,
+          checkedAt: null,
+          coverage: {
+            localStructural: 'completed',
+            domainAnalysis: 'completed',
+            unicodeInspection: 'completed',
+            assessmentStatus: 'local-only',
+            coverageLabel: 'Local analysis only',
+          },
+        }
+      : undefined,
     analyzedAt: options.analyzedAt ?? new Date().toISOString(),
     durationMs,
-    limitations: [...PHASE02_LIMITATIONS],
+    limitations: [...PHASE03_LIMITATIONS],
     analyzedContentPreview: truncateSafely(redactSensitiveText(original), 180),
   };
 

@@ -1,10 +1,10 @@
 import type { Metadata } from 'next';
-import { ScannerWorkspace } from '@/components/scanner/ScannerWorkspace';
+import { UrlScanner } from '@/features/url-analysis/components/url-scanner';
 
 export const metadata: Metadata = {
-  title: 'URL Scanner',
+  title: 'URL Security Scanner',
 };
 
 export default function UrlScanPage() {
-  return <ScannerWorkspace mode="url" />;
+  return <UrlScanner />;
 }

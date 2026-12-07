@@ -313,6 +313,26 @@ function buildLiveSessionDataset(
   const totalScans = filtered.length;
   const pct = (count: number) => Math.round((count / totalScans) * 100);
   const flaggedCount = filtered.filter((r) => r.riskScore >= 40).length;
+  const urlScanCount = filtered.filter(
+    (r) => r.inputType === 'url' || r.urlDetails.length > 0,
+  ).length;
+  const structuralWarningCount = filtered.reduce(
+    (acc, r) => acc + r.urlDetails.reduce((uAcc, u) => uAcc + (u.warnings.length > 0 ? 1 : 0), 0),
+    0,
+  );
+  const reputationCheckedCount = filtered.filter(
+    (r) =>
+      r.reputation &&
+      (r.reputation.assessmentStatus === 'complete' ||
+        r.reputation.assessmentStatus === 'partial'),
+  ).length;
+  const providerListedCount = filtered.filter((r) => r.reputation?.hasListedThreat).length;
+  const incompleteReputationCount = filtered.filter(
+    (r) =>
+      r.reputation &&
+      (r.reputation.assessmentStatus === 'partial' ||
+        r.reputation.assessmentStatus === 'unavailable'),
+  ).length;
 
   const latestTone =
     latest.riskLevel === 'critical' || latest.riskLevel === 'high'
@@ -342,7 +362,10 @@ function buildLiveSessionDataset(
         value: String(highAndCriticalCount),
         deltaLabel: `${pct(highAndCriticalCount)}%`,
         deltaTone: highAndCriticalCount > 0 ? 'critical' : 'neutral',
-        meta: 'Score >= 60 (not auto-blocked)',
+        meta:
+          providerListedCount > 0
+            ? `${providerListedCount} provider-listed (not auto-blocked)`
+            : 'Score >= 60 (not auto-blocked)',
       },
       {
         id: 'completed-scans',
@@ -350,7 +373,10 @@ function buildLiveSessionDataset(
         value: String(totalScans),
         deltaLabel: 'Session',
         deltaTone: 'positive',
-        meta: 'In-memory · resets on refresh',
+        meta:
+          urlScanCount > 0
+            ? `${urlScanCount} URL scans · ${reputationCheckedCount} rep. checks`
+            : 'In-memory · resets on refresh',
       },
       {
         id: 'critical-assessments',
@@ -358,7 +384,10 @@ function buildLiveSessionDataset(
         value: String(criticalCount),
         deltaLabel: criticalCount > 0 ? 'Urgent' : '0%',
         deltaTone: criticalCount > 0 ? 'critical' : 'neutral',
-        meta: 'Score 80–100 assessments',
+        meta:
+          incompleteReputationCount > 0
+            ? `${incompleteReputationCount} partial/incomplete rep.`
+            : `${structuralWarningCount} URL warnings · score 80–100`,
       },
     ],
     scamActivity: {
@@ -419,8 +448,14 @@ function buildLiveSessionDataset(
         },
         {
           id: 'app-cov',
-          label: 'Application Risk Signals',
-          percent: pct(categoryCounts['malicious-application']),
+          label: 'Deceptive URL & Rep. Signals',
+          percent: pct(
+            filtered.filter(
+              (r) =>
+                r.categories.includes('deceptive-url') ||
+                Boolean(r.reputation?.hasListedThreat),
+            ).length,
+          ),
           tone: 'primary',
         },
       ],

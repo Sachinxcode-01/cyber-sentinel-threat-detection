@@ -1,101 +1,54 @@
+import bankingData from './banking.json';
+import governmentData from './government.json';
+import metadata from './metadata.json';
+import technologyData from './technology.json';
+import shortenersData from '../url-shorteners.json';
+
 export interface TrustedBrandEntry {
   brand: string;
   label: string;
+  organization: string;
+  category: string;
   domains: readonly string[];
   aliases: readonly string[];
+  verificationSource: string;
+  lastReviewed: string;
 }
 
+interface RawBrandRecord {
+  brand: string;
+  organization: string;
+  category: string;
+  domains: string[];
+  aliases: string[];
+  verificationSource: string;
+  lastReviewed: string;
+}
+
+function normalizeEntries(records: RawBrandRecord[]): TrustedBrandEntry[] {
+  return records.map((r) => ({
+    brand: r.brand,
+    label: r.organization,
+    organization: r.organization,
+    category: r.category,
+    domains: r.domains,
+    aliases: r.aliases,
+    verificationSource: r.verificationSource,
+    lastReviewed: r.lastReviewed,
+  }));
+}
+
+export const TRUSTED_DOMAIN_DATASET_META = metadata;
+
 export const TRUSTED_BRANDS: readonly TrustedBrandEntry[] = [
-  {
-    brand: 'sbi',
-    label: 'State Bank of India',
-    domains: ['sbi.co.in', 'onlinesbi.sbi'],
-    aliases: ['sbi', 'onlinesbi', 'yonosbi'],
-  },
-  {
-    brand: 'hdfc',
-    label: 'HDFC Bank',
-    domains: ['hdfcbank.com'],
-    aliases: ['hdfc', 'hdfcbank'],
-  },
-  {
-    brand: 'icici',
-    label: 'ICICI Bank',
-    domains: ['icicibank.com'],
-    aliases: ['icici', 'icicibank'],
-  },
-  {
-    brand: 'axis',
-    label: 'Axis Bank',
-    domains: ['axisbank.com'],
-    aliases: ['axis', 'axisbank'],
-  },
-  {
-    brand: 'paypal',
-    label: 'PayPal',
-    domains: ['paypal.com'],
-    aliases: ['paypal'],
-  },
-  {
-    brand: 'google',
-    label: 'Google',
-    domains: ['google.com', 'accounts.google.com', 'play.google.com'],
-    aliases: ['google', 'gmail', 'gpay'],
-  },
-  {
-    brand: 'microsoft',
-    label: 'Microsoft',
-    domains: ['microsoft.com', 'login.microsoftonline.com', 'live.com'],
-    aliases: ['microsoft', 'office365', 'outlook'],
-  },
-  {
-    brand: 'apple',
-    label: 'Apple',
-    domains: ['apple.com', 'icloud.com'],
-    aliases: ['apple', 'icloud', 'appleid'],
-  },
-  {
-    brand: 'amazon',
-    label: 'Amazon',
-    domains: ['amazon.com', 'amazon.in'],
-    aliases: ['amazon', 'amzn'],
-  },
-  {
-    brand: 'uidai',
-    label: 'UIDAI / Aadhaar',
-    domains: ['uidai.gov.in', 'myaadhaar.uidai.gov.in'],
-    aliases: ['uidai', 'aadhaar', 'myaadhaar'],
-  },
-  {
-    brand: 'cybercrime',
-    label: 'Cyber Crime Portal / Official Gov',
-    domains: ['cybercrime.gov.in', 'rbi.org.in', 'incometax.gov.in'],
-    aliases: ['cybercrime', 'rbi', 'incometax'],
-  },
-  {
-    brand: 'indiapost',
-    label: 'India Post / Courier',
-    domains: ['indiapost.gov.in', 'dhl.com', 'fedex.com', 'bluedart.com'],
-    aliases: ['indiapost', 'dhl', 'fedex', 'bluedart'],
-  },
+  ...normalizeEntries(bankingData.entries),
+  ...normalizeEntries(governmentData.entries),
+  ...normalizeEntries(technologyData.entries),
 ];
 
-export const URL_SHORTENER_DOMAINS = new Set([
-  'bit.ly',
-  'tinyurl.com',
-  't.co',
-  'goo.gl',
-  'ow.ly',
-  'is.gd',
-  'buff.ly',
-  'rb.gy',
-  'cutt.ly',
-  'shorturl.at',
-  'tiny.cc',
-  'rebrand.ly',
-  's.id',
-  'lnkd.in',
-]);
+export const URL_SHORTENER_DOMAINS = new Set<string>(shortenersData.domains);
+
+export const URL_SHORTENER_DATASET_VERSION = shortenersData.version;
 
 export const SUSPICIOUS_TLDS = new Set([
   'xyz',
@@ -146,4 +99,25 @@ export const DECEPTIVE_PATH_KEYWORDS = [
   'auth',
   'wallet',
   'billing',
+  'reset-password',
+  'password',
 ] as const;
+
+export const REDIRECT_QUERY_KEYS = new Set([
+  'redirect',
+  'redirect_uri',
+  'redirect_url',
+  'next',
+  'url',
+  'target',
+  'dest',
+  'destination',
+  'continue',
+  'return',
+  'return_to',
+  'returnto',
+  'callback',
+  'redir',
+  'goto',
+  'forward',
+]);

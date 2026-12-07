@@ -1,0 +1,15 @@
+{
+  "datasetName": "CyberSentinel Verified Brand Domain Reference",
+  "version": "2026.12.0-phase03",
+  "lastReviewed": "2026-12-07",
+  "sources": [
+    "src/data/trusted-domains/banking.json",
+    "src/data/trusted-domains/government.json",
+    "src/data/trusted-domains/technology.json"
+  ],
+  "policyNotes": [
+    "This dataset is a curated reference for brand-impersonation heuristics, not a complete internet allowlist.",
+    "An unfamiliar domain not present in this dataset must never be classified as malicious solely because it is unlisted.",
+    "Domain similarity warnings are heuristic signals requiring contextual corroboration."
+  ]
+}

@@ -1,0 +1,155 @@
+import { createHash } from 'node:crypto';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { POST as reputationPost } from '@/app/api/reputation/route';
+import { buildHostSuffixPathPrefixExpressions } from '@/core/url/canonicalization';
+import type { FetchLike } from '@/services/intelligence/provider-errors';
+import { GoogleSafeBrowsingProvider } from '@/services/intelligence/providers/google-safe-browsing.provider';
+import { UrlhausProvider } from '@/services/intelligence/providers/urlhaus.provider';
+import { reputationRateLimitService } from '@/services/rate-limit/rate-limit.service';
+import gsbNoMatchFixture from '../../fixtures/provider-responses/google-safe-browsing-no-match.json';
+import urlhausListedFixture from '../../fixtures/provider-responses/urlhaus-listed.json';
+import urlhausNoResultsFixture from '../../fixtures/provider-responses/urlhaus-no-results.json';
+
+describe('Threat intelligence provider adapters & POST /api/reputation integration', () => {
+  beforeEach(() => {
+    reputationRateLimitService.reset();
+  });
+
+  it('GoogleSafeBrowsingProvider matches verified full SHA-256 hash and ignores prefix-only collisions', async () => {
+    const targetUrl = 'https://phish-target.example/auth';
+    const exprs = buildHostSuffixPathPrefixExpressions(targetUrl);
+    const matchingFullHash = createHash('sha256').update(exprs[0]!, 'utf8').digest('base64');
+    const falseCollisionHash = createHash('sha256').update('unrelated.example/', 'utf8').digest('base64');
+
+    const mockFetch: FetchLike = vi.fn(async () => {
+      return new Response(
+        JSON.stringify({
+          fullHashes: [
+            {
+              fullHash: falseCollisionHash,
+              fullHashDetails: [{ threatType: 'MALWARE' }],
+            },
+            {
+              fullHash: matchingFullHash,
+              fullHashDetails: [{ threatType: 'SOCIAL_ENGINEERING' }],
+            },
+          ],
+          cacheDuration: '600s',
+        }),
+        { status: 200 },
+      );
+    });
+
+    const provider = new GoogleSafeBrowsingProvider({
+      enabled: true,
+      apiKey: 'mock-key',
+      fetchImpl: mockFetch,
+    });
+
+    const listed = await provider.lookup({ normalizedUrl: targetUrl, timeoutMs: 4000 });
+    expect(listed.status).toBe('listed');
+    expect(listed.threatCategories).toEqual(['Phishing / Social Engineering']);
+
+    const noMatchProvider = new GoogleSafeBrowsingProvider({
+      enabled: true,
+      apiKey: 'mock-key',
+      fetchImpl: async () => new Response(JSON.stringify(gsbNoMatchFixture), { status: 200 }),
+    });
+    const clean = await noMatchProvider.lookup({ normalizedUrl: targetUrl, timeoutMs: 4000 });
+    expect(clean.status).toBe('no-match');
+    expect(clean.threatCategories).toEqual([]);
+  });
+
+  it('UrlhausProvider handles listed, no_results, 429 rate-limit, and missing credentials honestly', async () => {
+    const listedProvider = new UrlhausProvider({
+      enabled: true,
+      authKey: 'mock-auth-key',
+      fetchImpl: async () => new Response(JSON.stringify(urlhausListedFixture), { status: 200 }),
+    });
+    const listedRes = await listedProvider.lookup({
+      normalizedUrl: 'https://bad-apk.example/app.apk',
+      timeoutMs: 4000,
+    });
+    expect(listedRes.status).toBe('listed');
+    expect(listedRes.threatCategories).toEqual(['Malware Download']);
+    expect(listedRes.urlStatus).toBe('online');
+
+    const noMatchProvider = new UrlhausProvider({
+      enabled: true,
+      authKey: 'mock-auth-key',
+      fetchImpl: async () => new Response(JSON.stringify(urlhausNoResultsFixture), { status: 200 }),
+    });
+    expect(
+      (await noMatchProvider.lookup({ normalizedUrl: 'https://ok.example', timeoutMs: 4000 })).status,
+    ).toBe('no-match');
+
+    const rateLimitedProvider = new UrlhausProvider({
+      enabled: true,
+      authKey: 'mock-auth-key',
+      fetchImpl: async () => new Response('rate limit', { status: 429 }),
+    });
+    expect(
+      (await rateLimitedProvider.lookup({ normalizedUrl: 'https://ok.example', timeoutMs: 4000 }))
+        .status,
+    ).toBe('rate-limited');
+
+    const unconfigured = new UrlhausProvider({ enabled: true, authKey: '' });
+    expect(unconfigured.isConfigured()).toBe(false);
+    expect(
+      (await unconfigured.lookup({ normalizedUrl: 'https://ok.example', timeoutMs: 4000 })).status,
+    ).toBe('unavailable');
+  });
+
+  it('POST /api/reputation enforces consent, validates payloads, and enforces rate limits', async () => {
+    const noConsent = new Request('http://localhost/api/reputation', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-forwarded-for': '198.51.100.10' },
+      body: JSON.stringify({
+        url: 'https://example.com',
+        providers: ['google-safe-browsing'],
+        consent: false,
+      }),
+    });
+    const noConsentRes = await reputationPost(noConsent);
+    expect(noConsentRes.status).toBe(400);
+    const noConsentJson = (await noConsentRes.json()) as { error: { code: string } };
+    expect(noConsentJson.error.code).toBe('CONSENT_REQUIRED');
+
+    // Sensitive/internal URL returns safe local-only/not-checked result cleanly
+    const internalReq = new Request('http://localhost/api/reputation', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-forwarded-for': '198.51.100.11' },
+      body: JSON.stringify({
+        url: 'http://127.0.0.1:8080/admin',
+        providers: ['google-safe-browsing', 'urlhaus'],
+        consent: true,
+      }),
+    });
+    const internalRes = await reputationPost(internalReq);
+    expect(internalRes.status).toBe(200);
+    expect(internalRes.headers.get('Cache-Control')).toBe('no-store');
+    const internalJson = (await internalRes.json()) as {
+      success: boolean;
+      data: { assessmentStatus: string; providers: { status: string }[] };
+    };
+    expect(internalJson.success).toBe(true);
+    expect(internalJson.data.assessmentStatus).toBe('local-only');
+    expect(internalJson.data.providers.every((p) => p.status === 'not-checked')).toBe(true);
+
+    // Rate limit enforcement (20 req/min default)
+    for (let i = 0; i < 20; i++) {
+      const okReq = new Request('http://localhost/api/reputation', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-forwarded-for': '203.0.113.88' },
+        body: JSON.stringify({ url: `https://example.com/check/${i}`, consent: true }),
+      });
+      expect((await reputationPost(okReq)).status).toBe(200);
+    }
+    const blockedReq = new Request('http://localhost/api/reputation', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-forwarded-for': '203.0.113.88' },
+      body: JSON.stringify({ url: 'https://example.com/overflow', consent: true }),
+    });
+    expect((await reputationPost(blockedReq)).status).toBe(429);
+  });
+});

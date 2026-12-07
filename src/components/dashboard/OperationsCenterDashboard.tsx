@@ -22,7 +22,7 @@ export function OperationsCenterDashboard() {
       {/* Animated star-dust / particle sky & petroleum nebula matching reference */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 z-0 h-[560px] overflow-hidden"
+        className="pointer-events-none absolute inset-x-0 top-0 z-0 h-140 overflow-hidden"
       >
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_62%_64%_at_44%_42%,rgba(20,92,102,0.28)_0%,rgba(10,42,50,0.14)_48%,rgba(2,6,7,0)_78%)]" />
         <ParticleFieldBackdrop />
@@ -182,7 +182,7 @@ export function OperationsCenterDashboard() {
             {dataset.recentIndicators.slice(0, 4).map((ind) => (
               <div
                 key={ind.id}
-                className="flex flex-col justify-between rounded-[8px] border border-[#182628] bg-[#081012] p-2.5 text-[11px]"
+                className="flex flex-col justify-between rounded-lg border border-[#182628] bg-[#081012] p-2.5 text-[11px]"
               >
                 <div className="flex items-center justify-between gap-2">
                   <RiskBadge level={ind.severity} />
