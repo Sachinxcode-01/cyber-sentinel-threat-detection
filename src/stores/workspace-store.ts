@@ -21,14 +21,14 @@ interface WorkspaceState {
 }
 
 export const useWorkspaceStore = create<WorkspaceState>((set) => ({
-  dataMode: 'sample',
+  dataMode: 'live',
   region: 'Global',
   category: 'All Categories',
   timeRange: 'Last 24 Hours',
   searchQuery: '',
   setDataMode: (dataMode) => set({ dataMode }),
   toggleDataMode: () =>
-    set((state) => ({ dataMode: state.dataMode === 'sample' ? 'empty' : 'sample' })),
+    set((state) => ({ dataMode: state.dataMode === 'sample' ? 'live' : 'sample' })),
   setRegion: (region) => set({ region }),
   setCategory: (category) => set({ category }),
   setTimeRange: (timeRange) => set({ timeRange }),

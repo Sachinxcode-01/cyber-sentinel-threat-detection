@@ -48,13 +48,12 @@ describe('scanner-schema', () => {
     expect(classifyInputFormat('Call cyber cell immediately', 'unified')).toBe('message');
   });
 
-  it('returns an honest Phase 01 notice with defanged preview on valid submit', () => {
+  it('returns validated submission metadata with defanged preview on valid submit', () => {
     const res = validateScannerSubmission('https://fake-kyc.example/update', 'unified');
     expect(res.success).toBe(true);
     if (res.success) {
       expect(res.data.detectedFormat).toBe('url');
       expect(res.data.normalizedPreview).toContain('hxxps://');
-      expect(res.data.phaseNotice.toLowerCase()).toContain('pending');
     }
   });
 });

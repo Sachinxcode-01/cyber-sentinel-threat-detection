@@ -6,7 +6,9 @@ const eslintConfig = [
   ...nextTypescript,
   {
     ignores: [
+      '.agents/**',
       '.next/**',
+      '.next-e2e/**',
       'out/**',
       'build/**',
       'next-env.d.ts',

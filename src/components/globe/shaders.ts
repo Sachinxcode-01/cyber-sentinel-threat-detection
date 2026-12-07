@@ -19,9 +19,10 @@ export const GLOBE_RIM_FRAGMENT = /* glsl */ `
 
   void main() {
     float ndotv = max(dot(normalize(vNormal), normalize(vViewDir)), 0.0);
-    float fresnel = pow(1.0 - ndotv, 3.2);
+    float fresnel = pow(1.0 - ndotv, 2.8);
+    float coreSheen = pow(1.0 - ndotv, 1.4) * 0.28;
     vec3 color = mix(uColorInner, uColorRim, fresnel);
-    float alpha = clamp(fresnel * uIntensity, 0.0, 0.85);
+    float alpha = clamp(fresnel * uIntensity + coreSheen, 0.0, 0.92);
     gl_FragColor = vec4(color, alpha);
   }
 `;
@@ -33,8 +34,8 @@ export const GLOBE_HALO_FRAGMENT = /* glsl */ `
 
   void main() {
     float ndotv = dot(normalize(vNormal), normalize(vViewDir));
-    float intensity = pow(clamp(0.62 - ndotv, 0.0, 1.0), 4.0);
-    gl_FragColor = vec4(uColor, intensity * 0.42);
+    float intensity = pow(clamp(0.66 - ndotv, 0.0, 1.0), 3.4);
+    gl_FragColor = vec4(uColor, intensity * 0.56);
   }
 `;
 
@@ -51,7 +52,7 @@ export const LAND_DOTS_VERTEX = /* glsl */ `
     vec3 viewDir = normalize(-mvPosition.xyz);
     vFacing = dot(normalView, viewDir);
     vPhase = aPhase;
-    gl_PointSize = uPointSize * uPixelRatio * (2.6 / max(-mvPosition.z, 0.5));
+    gl_PointSize = uPointSize * uPixelRatio * (2.8 / max(-mvPosition.z, 0.5));
     gl_Position = projectionMatrix * mvPosition;
   }
 `;
@@ -64,16 +65,16 @@ export const LAND_DOTS_FRAGMENT = /* glsl */ `
   varying float vPhase;
 
   void main() {
-    if (vFacing < -0.05) discard;
+    if (vFacing < -0.02) discard;
     vec2 uv = gl_PointCoord - vec2(0.5);
     float dist = length(uv);
     if (dist > 0.5) discard;
 
-    float softEdge = smoothstep(0.5, 0.12, dist);
-    float depthShade = smoothstep(-0.05, 0.65, vFacing);
-    float shimmer = 0.82 + 0.18 * sin(uTime * 1.4 + vPhase * 6.2831);
-    vec3 color = mix(uColorPrimary * 0.55, uColorHighlight, depthShade * shimmer);
-    float alpha = softEdge * (0.28 + 0.72 * depthShade);
+    float softEdge = smoothstep(0.5, 0.08, dist);
+    float depthShade = smoothstep(-0.02, 0.72, vFacing);
+    float shimmer = 0.78 + 0.22 * sin(uTime * 1.5 + vPhase * 6.2831);
+    vec3 color = mix(uColorPrimary * 0.65, uColorHighlight, depthShade * shimmer);
+    float alpha = softEdge * (0.34 + 0.66 * depthShade);
     gl_FragColor = vec4(color, alpha);
   }
 `;

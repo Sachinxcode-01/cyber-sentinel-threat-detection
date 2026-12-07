@@ -1,5 +1,7 @@
 'use client';
 
+import Link from 'next/link';
+import { RiskBadge } from '@/components/risk/risk-badge';
 import { DetectionSequenceChart } from '@/components/charts/DetectionSequenceChart';
 import { RiskAssessmentRadar } from '@/components/charts/RiskAssessmentRadar';
 import { ScamActivityChart } from '@/components/charts/ScamActivityChart';
@@ -8,6 +10,7 @@ import { DashboardCardHeader } from '@/components/dashboard/DashboardCardHeader'
 import { DetectionEnginePanel } from '@/components/dashboard/DetectionEnginePanel';
 import { MetricCard } from '@/components/dashboard/MetricCard';
 import { CyberGlobe } from '@/components/globe/CyberGlobe';
+import { ParticleFieldBackdrop } from '@/components/globe/ParticleFieldBackdrop';
 import { ThreatScannerBar } from '@/components/scanner/ThreatScannerBar';
 import { useDashboardData } from '@/providers/DashboardDataProvider';
 
@@ -16,24 +19,21 @@ export function OperationsCenterDashboard() {
 
   return (
     <div className="relative mx-auto w-full max-w-[1600px] px-3 pt-2 pb-5 md:px-5 lg:px-6">
-      {/* Subtle atmospheric star-dust backdrop matching reference upper sky */}
+      {/* Animated star-dust / particle sky & petroleum nebula matching reference */}
       <div
         aria-hidden="true"
-        className="pointer-events-none fixed inset-0 z-0 opacity-35"
-        style={{
-          backgroundImage:
-            'radial-gradient(rgba(180,235,235,0.28) 1px, transparent 1px), radial-gradient(rgba(25,192,186,0.16) 1px, transparent 1px)',
-          backgroundSize: '84px 84px, 130px 130px',
-          backgroundPosition: '12px 18px, 48px 64px',
-        }}
-      />
+        className="pointer-events-none absolute inset-x-0 top-0 z-0 h-[560px] overflow-hidden"
+      >
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_62%_64%_at_44%_42%,rgba(20,92,102,0.28)_0%,rgba(10,42,50,0.14)_48%,rgba(2,6,7,0)_78%)]" />
+        <ParticleFieldBackdrop />
+      </div>
 
       {/* Macro 2-Column Operations Layout matching 1440x929 Reference */}
       <div className="relative z-10 flex flex-col gap-3 lg:flex-row lg:items-stretch">
         {/* Left + Center Main Operations Workspace (~78%) */}
         <div className="flex min-w-0 flex-1 flex-col justify-between gap-3">
           {/* Upper Stage: Heading + Central 3D Globe + Floating Timeline + Scanner Bar */}
-          <div className="relative flex min-h-107.5 flex-col justify-between overflow-hidden rounded-xl lg:min-h-122">
+          <div className="relative flex min-h-107.5 flex-col justify-between overflow-hidden rounded-xl lg:min-h-125">
             {/* Top-left heading floating cleanly over globe stage */}
             <div className="relative z-10 max-w-135 pt-2">
               <h1 className="cs-title-page">Cyber Security Operations Center</h1>
@@ -43,8 +43,8 @@ export function OperationsCenterDashboard() {
               </p>
             </div>
 
-            {/* Interactive 3D Globe: centered backdrop on desktop, stacked stage on mobile */}
-            <div className="relative my-2 h-72.5 w-full sm:h-82.5 lg:pointer-events-auto lg:absolute lg:inset-0 lg:my-0 lg:h-full">
+            {/* Interactive 3D Globe: full sphere positioned cleanly above the scanner bar */}
+            <div className="relative my-1 h-80 w-full sm:h-90 lg:pointer-events-auto lg:absolute lg:top-0 lg:right-0 lg:bottom-20 lg:left-14 lg:my-0 lg:h-auto lg:w-auto">
               <CyberGlobe arcs={dataset.globeArcs} isIllustrative={dataset.isIllustrative} />
             </div>
 
@@ -146,6 +146,7 @@ export function OperationsCenterDashboard() {
               totalLabel={dataset.detectionTrend.totalLabel}
               unitLabel={dataset.detectionTrend.unitLabel}
               bars={dataset.detectionTrend.bars}
+              isIllustrative={dataset.isIllustrative}
             />
           </section>
 
@@ -156,6 +157,46 @@ export function OperationsCenterDashboard() {
           />
         </aside>
       </div>
+
+      {/* Live Session Recent Indicators Strip (renders below fold when session scans exist) */}
+      {!dataset.isIllustrative && dataset.recentIndicators.length > 0 && (
+        <section
+          aria-label="Recent Detected Indicators"
+          className="cs-card mt-3 p-3.5"
+        >
+          <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <h2 className="cs-card-title">Recent Session Indicators</h2>
+              <span className="rounded border border-[#193335] bg-[#0D1E20] px-1.5 py-0.5 text-[9.5px] text-[#19C0BA]">
+                In-memory · resets on refresh
+              </span>
+            </div>
+            <Link
+              href="/history"
+              className="text-[11px] font-medium text-[#19C0BA] hover:text-[#37E5DB]"
+            >
+              View Session History ({dataset.sessionCount})
+            </Link>
+          </div>
+          <div className="grid grid-cols-1 gap-2 md:grid-cols-2 lg:grid-cols-4">
+            {dataset.recentIndicators.slice(0, 4).map((ind) => (
+              <div
+                key={ind.id}
+                className="flex flex-col justify-between rounded-[8px] border border-[#182628] bg-[#081012] p-2.5 text-[11px]"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <RiskBadge level={ind.severity} />
+                  <span className="text-[10px] uppercase text-[#7D8587]">{ind.category}</span>
+                </div>
+                <p className="mt-1.5 font-medium text-[#E6EBEB]">{ind.title}</p>
+                <p className="cs-mono-meta mt-1 truncate text-[10px] text-[#7D8587]">
+                  {ind.evidence}
+                </p>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
     </div>
   );
 }

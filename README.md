@@ -2,7 +2,7 @@
 
 **Detect. Defend. Empower.**
 
-CyberSentinel is a modern cybersecurity awareness and threat detection platform designed for a 2027 Computer-Based Project (CBP). It helps the general public, students, professionals, and senior citizens inspect suspicious messages, deceptive URLs, digital arrest scam attempts, and risky mobile applications.
+CyberSentinel is a modern cybersecurity awareness and threat detection platform designed for a 2027 Computer-Based Project (CBP). It helps the general public, students, professionals, and senior citizens inspect suspicious messages, deceptive URLs, digital arrest scam attempts, and risky mobile applications with explainable indicator scoring.
 
 ---
 
@@ -10,18 +10,13 @@ CyberSentinel is a modern cybersecurity awareness and threat detection platform 
 
 Online scams—including credential phishing, lookalike URLs, coercive "digital arrest" impersonation calls, and permission-abusive mobile applications—increasingly target non-technical citizens. Existing enterprise SOC dashboards are inaccessible to everyday users, while consumer checkers rarely explain *why* an input is risky.
 
-## Objectives
-
-- Provide an accessible, public-facing Cyber Security Operations Center workspace without mandatory login friction.
-- Reconstruct the reference visual precision, density, and dark turquoise operations identity while replacing all branding and metrics with CyberSentinel-specific functionality.
-- Enforce strict Phase 01 boundaries: validate and sanitize user submissions locally without storing inputs, probing suspicious links, or fabricating risk scores prior to Phase 02 engine integration.
-
 ## Technology Stack
 
 - **Framework:** Next.js 16 (App Router), React 19, TypeScript (strict mode)
-- **Styling & UI:** Tailwind CSS v4, customized Radix primitives, Lucide React
-- **3D & Visualization:** Three.js, React Three Fiber, React Three Drei, custom GLSL shaders, Recharts, custom SVG visualizations
-- **State & Validation:** Zod, Zustand
+- **Styling & UI:** Tailwind CSS v4, Radix primitives, Lucide React
+- **3D, Charts & Motion:** Three.js, React Three Fiber, React Three Drei, Recharts, custom SVG visualizations, GSAP (`@gsap/react`)
+- **Detection & Security:** Pure TypeScript heuristic detection engine, `tldts` public-suffix domain parser, Zod validation
+- **State:** Zustand (in-memory transient session store — zero persistent storage of raw inputs)
 - **Quality & Testing:** ESLint, Prettier, Vitest, Testing Library, Playwright
 
 ## Installation & Local Development
@@ -44,27 +39,35 @@ npm run build
 npm run test:e2e
 ```
 
-## Current Phase Status (Phase 01)
+## Current Phase Status (Phase 02)
 
-Implemented in Phase 01:
-- Original CyberSentinel SVG brand mark, favicon, and manifest
-- Centralized design tokens (`src/styles/tokens.css`, `typography.css`, `animations.css`)
-- Persistent 68px icon rail sidebar and responsive mobile drawer covering all 13 workspace sections
-- Reference-aligned header with filter controls, search, and Sample vs. Empty data mode toggle
-- Interactive 3D Three.js dot-matrix globe with GLSL atmosphere shaders, geodesic arcs, and WebGL fallback
-- Interactive 6-axis Risk Assessment Radar, Scam Detection Activity charts, Threat Detection Trend bar chart, Detection Sequence timeline, Metric Cards, and Scam Detection Engine coverage bars
-- Zod-validated threat scanner input with safe URL defanging and honest Phase 01 pending-engine feedback
-- Security headers (`CSP`, `X-Frame-Options`, `nosniff`, `Permissions-Policy`)
-- Unit, integration, and Playwright responsive E2E suites
+Implemented in Phase 01 & Phase 02:
+- **Reference-Locked UI & 3D Operations Center:** Persistent 68px icon rail, header filters, interactive 3D Three.js dotted-continent globe, 6-axis Risk Radar, Scam Detection Activity charts, Threat Detection Trend, Detection Sequence, and Scam Detection Engine panels.
+- **Deterministic Threat Detection Engine (`src/core/`):**
+  - Safe text normalization (NFKC, zero-width stripping, confusable homoglyphs, HTML-neutralization) with accurate original-text offset mapping.
+  - Bounded URL extraction & `tldts`-powered structural analysis (Punycode, IP hosts, userinfo `@`, brand lookalikes, shorteners, `.apk` links, dangerous schemes, query param redaction) with **zero remote fetching**.
+  - Context-aware detectors for Phishing, Deceptive URLs, Digital Arrest coercion, Malicious App indicators, and Social Engineering—distinguishing protective reminders and news reports from active threats.
+  - Explainable risk scoring (`0–100`) with signal-group deduplication, caps, contextual combination modifiers, and prioritized safety recommendations.
+- **Unified Scanner & Threat Analysis Report:** Compact dashboard scanner + dedicated `/scan` and `/scan/[mode]` report views with GSAP `RiskGauge`, `HighlightedContent` (React-safe text spans, never `dangerouslySetInnerHTML`), defanged non-clickable `UrlDetails`, and `LimitationsPanel`.
+- **Live Session Integration & Validated API:** Volatile in-memory session store (`session-scan.store.ts`) driving live dashboard metrics, `/history`, and `/analytics`, alongside an isolated illustrative `Sample Data` demo mode and rate-limited `POST /api/scan` + `GET /api/health` endpoints.
 
-Deferred to later phases (intentionally not implemented in Phase 01):
-- Automated threat scoring / ML detection engine (Phase 02)
-- Conversational AI Security Assistant backend (Phase 02–03)
-- Persistent scan history storage, authentication, and live external threat intelligence feeds
+Intentionally deferred to later phases:
+- Live external URL reputation / WHOIS / threat-intel APIs
+- Binary APK / malware sandbox analysis
+- Conversational AI Security Assistant (Phase 03)
+- Authentication and persistent cloud scan history
 
-## Project Structure
+## Documentation
 
-See [ARCHITECTURE.md](docs/ARCHITECTURE.md) for the complete architecture and folder layout.
+- [ARCHITECTURE.md](docs/ARCHITECTURE.md)
+- [DETECTION_ENGINE.md](docs/DETECTION_ENGINE.md)
+- [SCORING_METHODOLOGY.md](docs/SCORING_METHODOLOGY.md)
+- [API.md](docs/API.md)
+- [SECURITY.md](docs/SECURITY.md)
+- [TESTING.md](docs/TESTING.md)
+- [DESIGN_SYSTEM.md](docs/DESIGN_SYSTEM.md)
+- [DESIGN_REFERENCE.md](docs/DESIGN_REFERENCE.md)
+- [DESIGN_SKILLS.md](docs/DESIGN_SKILLS.md)
 
 ## Reference Design Credit
 

@@ -1,6 +1,10 @@
+import { buildRadarDimensionsForScan } from '@/components/risk/risk-radar';
+import type { ScanResult, ThreatCategory } from '@/core/detection/types';
+import { getRiskLevelMeta } from '@/core/scoring/risk-levels';
 import type {
   DashboardDataset,
   DataMode,
+  RecentIndicatorSummary,
   RegionFilter,
   ScanCategoryFilter,
   TimeRangeFilter,
@@ -11,6 +15,7 @@ interface FilterContext {
   region: RegionFilter;
   category: ScanCategoryFilter;
   timeRange: TimeRangeFilter;
+  sessionScans?: Array<{ result: ScanResult }>;
 }
 
 const REGION_FACTOR: Record<RegionFilter, number> = {
@@ -29,8 +34,399 @@ const CATEGORY_BOOST: Record<ScanCategoryFilter, number> = {
   'Malicious Apps': 0.49,
 };
 
+const FILTER_TO_CATEGORY: Record<Exclude<ScanCategoryFilter, 'All Categories'>, ThreatCategory> = {
+  Phishing: 'phishing',
+  'Deceptive URLs': 'deceptive-url',
+  'Digital Arrest': 'digital-arrest',
+  'Malicious Apps': 'malicious-application',
+};
+
 function scaleInt(base: number, factor: number): string {
   return Math.round(base * factor).toLocaleString('en-US');
+}
+
+function emptyCategoryCounts(): Record<ThreatCategory, number> {
+  return {
+    phishing: 0,
+    'deceptive-url': 0,
+    'digital-arrest': 0,
+    'malicious-application': 0,
+    'financial-fraud': 0,
+    'social-engineering': 0,
+    unknown: 0,
+  };
+}
+
+function buildEmptyDataset(
+  mode: 'live' | 'empty',
+  timeRange: TimeRangeFilter,
+): DashboardDataset {
+  return {
+    mode,
+    isIllustrative: false,
+    sessionCount: 0,
+    categoryCounts: emptyCategoryCounts(),
+    recentIndicators: [],
+    metrics: [
+      {
+        id: 'risk-score',
+        title: 'Latest Scan Risk Score',
+        value: '--',
+        deltaLabel: 'No scan yet',
+        deltaTone: 'neutral',
+        meta: 'Awaiting user submission',
+        unavailable: true,
+      },
+      {
+        id: 'high-risk-detected',
+        title: 'High-Risk Scans Detected',
+        value: '0',
+        deltaLabel: '0%',
+        deltaTone: 'neutral',
+        meta: 'Session scans >= 60 risk',
+      },
+      {
+        id: 'completed-scans',
+        title: 'Completed Scans',
+        value: '0',
+        deltaLabel: 'In-memory',
+        deltaTone: 'neutral',
+        meta: 'Resets on page refresh',
+      },
+      {
+        id: 'critical-assessments',
+        title: 'Critical Risk Assessments',
+        value: '0',
+        deltaLabel: '0%',
+        deltaTone: 'neutral',
+        meta: 'No critical flags',
+      },
+    ],
+    scamActivity: {
+      histogram: Array.from({ length: 26 }, (_, i) => ({
+        slot: `${i + 1}`,
+        value: 0,
+        wave: 0,
+      })),
+      rangeStart: '0',
+      rangeEnd: '0',
+      waveMin: '0',
+      waveMid: '0',
+      waveMax: '0',
+    },
+    riskRadar: {
+      overallScore: '--',
+      subtitle: 'Awaiting first scan',
+      dimensions: [
+        {
+          key: 'phishing',
+          label: 'Phishing Indicators',
+          shortLabel: 'Phishing',
+          score: 0,
+          description: 'Credential harvesting & spoofed sender cues',
+        },
+        {
+          key: 'url',
+          label: 'URL Deception',
+          shortLabel: 'URL Deception',
+          score: 0,
+          description: 'Lookalike domains & homoglyph links',
+        },
+        {
+          key: 'authority',
+          label: 'Authority Impersonation',
+          shortLabel: 'Authority',
+          score: 0,
+          description: 'Fake law enforcement or bank officials',
+        },
+        {
+          key: 'financial',
+          label: 'Financial Coercion',
+          shortLabel: 'Coercion',
+          score: 0,
+          description: 'Urgent transfer demands or UPI/escrow pressure',
+        },
+        {
+          key: 'malware-app',
+          label: 'Malicious App Indicators',
+          shortLabel: 'Malicious App',
+          score: 0,
+          description: 'Excessive permissions or sideloaded packages',
+        },
+        {
+          key: 'social-eng',
+          label: 'Social Engineering',
+          shortLabel: 'Social Eng.',
+          score: 0,
+          description: 'Fear, secrecy, or artificial countdown tactics',
+        },
+      ],
+    },
+    detectionTrend: {
+      totalLabel: '0',
+      unitLabel: 'Session Scans',
+      bars: [
+        { time: '00:00', events: 0 },
+        { time: '02:00', events: 0 },
+        { time: '04:00', events: 0 },
+        { time: '06:00', events: 0 },
+        { time: '08:00', events: 0 },
+        { time: '10:00', events: 0 },
+        { time: '12:00', events: 0 },
+        { time: '14:00', events: 0 },
+        { time: '16:00', events: 0 },
+        { time: '18:00', events: 0 },
+        { time: '20:00', events: 0 },
+        { time: '22:00', events: 0 },
+      ],
+    },
+    detectionSequence: {
+      alertsValue: '0',
+      alertsLabel: 'Flagged',
+      resolvedValue: '0',
+      resolvedLabel: 'Low Risk',
+      windowLabel: timeRange,
+      points: [
+        { time: 'T-4', flagged: 0, cleared: 0 },
+        { time: 'T-3', flagged: 0, cleared: 0 },
+        { time: 'T-2', flagged: 0, cleared: 0 },
+        { time: 'T-1', flagged: 0, cleared: 0 },
+        { time: 'Now', flagged: 0, cleared: 0 },
+      ],
+    },
+    detectionEngine: {
+      highRisk: { count: '0', status: 'Idle' },
+      medium: { count: '0', status: 'Idle' },
+      low: { count: '0', status: 'Idle' },
+      resolved: { count: '0', status: 'Session' },
+      coverage: [
+        { id: 'phishing-cov', label: 'Phishing Classification', percent: 0, tone: 'primary' },
+        { id: 'arrest-cov', label: 'Digital Arrest Detection', percent: 0, tone: 'caution' },
+        { id: 'app-cov', label: 'Application Risk Checks', percent: 0, tone: 'primary' },
+      ],
+    },
+    globeArcs: [],
+  };
+}
+
+function buildLiveSessionDataset(
+  sessionScans: Array<{ result: ScanResult }>,
+  category: ScanCategoryFilter,
+  timeRange: TimeRangeFilter,
+): DashboardDataset {
+  const allResults = sessionScans.map((s) => s.result);
+  const filtered =
+    category === 'All Categories'
+      ? allResults
+      : allResults.filter((r) => r.categories.includes(FILTER_TO_CATEGORY[category]));
+
+  if (filtered.length === 0) {
+    return buildEmptyDataset('live', timeRange);
+  }
+
+  const latest = filtered[0]!;
+  const latestMeta = getRiskLevelMeta(latest.riskLevel);
+  const highAndCriticalCount = filtered.filter(
+    (r) => r.riskLevel === 'high' || r.riskLevel === 'critical',
+  ).length;
+  const criticalCount = filtered.filter((r) => r.riskLevel === 'critical').length;
+  const mediumCount = filtered.filter(
+    (r) => r.riskLevel === 'caution' || r.riskLevel === 'suspicious',
+  ).length;
+  const lowCount = filtered.filter((r) => r.riskLevel === 'low').length;
+
+  const categoryCounts = emptyCategoryCounts();
+  for (const r of filtered) {
+    for (const cat of r.categories) {
+      categoryCounts[cat] = (categoryCounts[cat] ?? 0) + 1;
+    }
+  }
+
+  const recentIndicators: RecentIndicatorSummary[] = [];
+  for (const r of filtered) {
+    for (const f of r.findings) {
+      recentIndicators.push({
+        id: `${r.scanId}-${f.id}`,
+        scanId: r.scanId,
+        title: f.title,
+        category: f.category,
+        severity: f.severity,
+        evidence: f.evidence,
+        analyzedAt: r.analyzedAt,
+      });
+      if (recentIndicators.length >= 8) break;
+    }
+    if (recentIndicators.length >= 8) break;
+  }
+
+  const chronological = [...filtered].reverse();
+  const histogram = Array.from({ length: 26 }, (_, i) => {
+    const offset = Math.max(0, chronological.length - 26);
+    const scan = chronological[offset + i];
+    return {
+      slot: String(i + 1),
+      value: scan ? Math.max(8, scan.riskScore) : 0,
+      wave: scan ? Math.max(8, Math.min(100, scan.findings.length * 18 + 10)) : 0,
+    };
+  });
+
+  const maxScoreInSession = Math.max(...filtered.map((r) => r.riskScore));
+  const avgScore = Math.round(
+    filtered.reduce((acc, r) => acc + r.riskScore, 0) / filtered.length,
+  );
+
+  // Group session scans by 2-hour buckets across the day
+  const hourBuckets = Array.from({ length: 12 }, (_, idx) => ({
+    hour: idx * 2,
+    time: `${String(idx * 2).padStart(2, '0')}:00`,
+    events: 0,
+  }));
+  for (const r of filtered) {
+    const hr = new Date(r.analyzedAt).getHours();
+    const bucketIdx = Math.min(11, Math.floor(hr / 2));
+    const target = hourBuckets[bucketIdx];
+    if (target) {
+      target.events += 1;
+    }
+  }
+  const peakEvents = Math.max(...hourBuckets.map((b) => b.events));
+  const trendBars = hourBuckets.map((b) => ({
+    time: b.time,
+    events: b.events,
+    peak: b.events > 0 && b.events === peakEvents,
+  }));
+
+  const seqSource = chronological.slice(-5);
+  const sequencePoints =
+    seqSource.length > 0
+      ? seqSource.map((r, idx) => ({
+          time: new Date(r.analyzedAt).toLocaleTimeString([], {
+            hour: '2-digit',
+            minute: '2-digit',
+          }),
+          flagged: r.riskScore >= 40 ? r.riskScore : Math.max(0, r.findings.length * 15),
+          cleared: r.riskScore < 40 ? Math.max(20, 100 - r.riskScore) : 0,
+          activeNode: idx === seqSource.length - 1,
+        }))
+      : buildEmptyDataset('live', timeRange).detectionSequence.points;
+
+  const totalScans = filtered.length;
+  const pct = (count: number) => Math.round((count / totalScans) * 100);
+  const flaggedCount = filtered.filter((r) => r.riskScore >= 40).length;
+
+  const latestTone =
+    latest.riskLevel === 'critical' || latest.riskLevel === 'high'
+      ? ('critical' as const)
+      : latest.riskLevel === 'suspicious' || latest.riskLevel === 'caution'
+        ? ('caution' as const)
+        : ('positive' as const);
+
+  return {
+    mode: 'live',
+    isIllustrative: false,
+    sessionCount: totalScans,
+    categoryCounts,
+    recentIndicators,
+    metrics: [
+      {
+        id: 'risk-score',
+        title: 'Latest Scan Risk Score',
+        value: `${latest.riskScore}/100`,
+        deltaLabel: latestMeta.shortLabel,
+        deltaTone: latestTone,
+        meta: 'Indicator-based assessment',
+      },
+      {
+        id: 'high-risk-detected',
+        title: 'High-Risk Scans Detected',
+        value: String(highAndCriticalCount),
+        deltaLabel: `${pct(highAndCriticalCount)}%`,
+        deltaTone: highAndCriticalCount > 0 ? 'critical' : 'neutral',
+        meta: 'Score >= 60 (not auto-blocked)',
+      },
+      {
+        id: 'completed-scans',
+        title: 'Completed Scans',
+        value: String(totalScans),
+        deltaLabel: 'Session',
+        deltaTone: 'positive',
+        meta: 'In-memory · resets on refresh',
+      },
+      {
+        id: 'critical-assessments',
+        title: 'Critical Risk Assessments',
+        value: String(criticalCount),
+        deltaLabel: criticalCount > 0 ? 'Urgent' : '0%',
+        deltaTone: criticalCount > 0 ? 'critical' : 'neutral',
+        meta: 'Score 80–100 assessments',
+      },
+    ],
+    scamActivity: {
+      histogram,
+      rangeStart: '1',
+      rangeEnd: String(Math.min(26, totalScans)),
+      waveMin: '0',
+      waveMid: String(avgScore),
+      waveMax: String(maxScoreInSession),
+    },
+    riskRadar: {
+      overallScore: String(latest.riskScore),
+      subtitle: `${latestMeta.label} (${latest.findings.length} indicators)`,
+      dimensions: buildRadarDimensionsForScan(latest),
+    },
+    detectionTrend: {
+      totalLabel: String(totalScans),
+      unitLabel: totalScans === 1 ? 'Session Scan' : 'Session Scans',
+      bars: trendBars,
+    },
+    detectionSequence: {
+      alertsValue: String(flaggedCount),
+      alertsLabel: 'Flagged',
+      resolvedValue: String(lowCount),
+      resolvedLabel: 'Low Risk',
+      windowLabel: timeRange,
+      points: sequencePoints,
+    },
+    detectionEngine: {
+      highRisk: {
+        count: String(highAndCriticalCount),
+        status: highAndCriticalCount > 0 ? 'Alert' : 'None',
+      },
+      medium: {
+        count: String(mediumCount),
+        status: mediumCount > 0 ? 'Caution' : 'None',
+      },
+      low: {
+        count: String(lowCount),
+        status: lowCount > 0 ? 'Low Risk' : 'None',
+      },
+      resolved: {
+        count: String(totalScans),
+        status: 'Assessed',
+      },
+      coverage: [
+        {
+          id: 'phishing-cov',
+          label: 'Phishing Signals',
+          percent: pct(categoryCounts.phishing + categoryCounts['financial-fraud'] > 0 ? Math.min(totalScans, categoryCounts.phishing) : 0),
+          tone: 'primary',
+        },
+        {
+          id: 'arrest-cov',
+          label: 'Digital Arrest Signals',
+          percent: pct(categoryCounts['digital-arrest']),
+          tone: 'caution',
+        },
+        {
+          id: 'app-cov',
+          label: 'Application Risk Signals',
+          percent: pct(categoryCounts['malicious-application']),
+          tone: 'primary',
+        },
+      ],
+    },
+    globeArcs: [],
+  };
 }
 
 export function getDashboardDataset({
@@ -38,151 +434,14 @@ export function getDashboardDataset({
   region,
   category,
   timeRange,
+  sessionScans = [],
 }: FilterContext): DashboardDataset {
   if (mode === 'empty') {
-    return {
-      mode: 'empty',
-      isIllustrative: false,
-      metrics: [
-        {
-          id: 'risk-score',
-          title: 'Latest Scan Risk Score',
-          value: '--',
-          deltaLabel: 'No scan yet',
-          deltaTone: 'neutral',
-          meta: 'Awaiting user submission',
-          unavailable: true,
-        },
-        {
-          id: 'high-risk-detected',
-          title: 'High-Risk Scans Detected',
-          value: '0',
-          deltaLabel: '0%',
-          deltaTone: 'neutral',
-          meta: 'Production idle state',
-        },
-        {
-          id: 'completed-scans',
-          title: 'Completed Scans',
-          value: '0',
-          deltaLabel: '0%',
-          deltaTone: 'neutral',
-          meta: 'No local history stored',
-        },
-        {
-          id: 'critical-assessments',
-          title: 'Critical Risk Assessments',
-          value: '0',
-          deltaLabel: '0%',
-          deltaTone: 'neutral',
-          meta: 'No critical flags',
-        },
-      ],
-      scamActivity: {
-        histogram: Array.from({ length: 30 }, (_, i) => ({
-          slot: `${i}`,
-          value: 0,
-          wave: 0,
-        })),
-        rangeStart: '0',
-        rangeEnd: '0',
-        waveMin: '0',
-        waveMid: '0',
-        waveMax: '0',
-      },
-      riskRadar: {
-        overallScore: '--',
-        subtitle: 'Awaiting first scan',
-        dimensions: [
-          {
-            key: 'phishing',
-            label: 'Phishing Indicators',
-            shortLabel: 'Phishing',
-            score: 0,
-            description: 'Credential harvesting & spoofed sender cues',
-          },
-          {
-            key: 'url',
-            label: 'URL Deception',
-            shortLabel: 'URL Deception',
-            score: 0,
-            description: 'Lookalike domains & homoglyph links',
-          },
-          {
-            key: 'authority',
-            label: 'Authority Impersonation',
-            shortLabel: 'Authority',
-            score: 0,
-            description: 'Fake law enforcement or bank officials',
-          },
-          {
-            key: 'financial',
-            label: 'Financial Coercion',
-            shortLabel: 'Coercion',
-            score: 0,
-            description: 'Urgent transfer demands or UPI/escrow pressure',
-          },
-          {
-            key: 'malware-app',
-            label: 'Malicious App Indicators',
-            shortLabel: 'Malicious App',
-            score: 0,
-            description: 'Excessive permissions or sideloaded packages',
-          },
-          {
-            key: 'social-eng',
-            label: 'Social Engineering',
-            shortLabel: 'Social Eng.',
-            score: 0,
-            description: 'Fear, secrecy, or artificial countdown tactics',
-          },
-        ],
-      },
-      detectionTrend: {
-        totalLabel: '0',
-        unitLabel: 'Events',
-        bars: [
-          { time: '00:00', events: 0 },
-          { time: '02:00', events: 0 },
-          { time: '04:00', events: 0 },
-          { time: '06:00', events: 0 },
-          { time: '08:00', events: 0 },
-          { time: '10:00', events: 0 },
-          { time: '12:00', events: 0 },
-          { time: '14:00', events: 0 },
-          { time: '16:00', events: 0 },
-          { time: '18:00', events: 0 },
-          { time: '20:00', events: 0 },
-          { time: '22:00', events: 0 },
-        ],
-      },
-      detectionSequence: {
-        alertsValue: '0.00',
-        alertsLabel: 'Alerts',
-        resolvedValue: '0.00',
-        resolvedLabel: 'Resolved',
-        windowLabel: timeRange,
-        points: [
-          { time: '14:16', flagged: 0, cleared: 0 },
-          { time: '14:24', flagged: 0, cleared: 0 },
-          { time: '14:32', flagged: 0, cleared: 0 },
-          { time: '14:36', flagged: 0, cleared: 0 },
-          { time: '14:40', flagged: 0, cleared: 0 },
-        ],
-      },
-      detectionEngine: {
-        highRisk: { count: '0', status: 'Idle' },
-        medium: { count: '0', status: 'Idle' },
-        low: { count: '0', status: 'Idle' },
-        resolved: { count: '0', status: 'Pending' },
-        coverage: [
-          { id: 'phishing-cov', label: 'Phishing Classification', percent: 0, tone: 'primary' },
-          { id: 'arrest-cov', label: 'Digital Arrest Detection', percent: 0, tone: 'caution' },
-          { id: 'app-cov', label: 'Application Risk Checks', percent: 0, tone: 'primary' },
-        ],
-      },
-      globeArcs: [],
-    };
+    return buildEmptyDataset('empty', timeRange);
+  }
+
+  if (mode === 'live') {
+    return buildLiveSessionDataset(sessionScans, category, timeRange);
   }
 
   const f = REGION_FACTOR[region] * CATEGORY_BOOST[category];
@@ -190,6 +449,17 @@ export function getDashboardDataset({
   return {
     mode: 'sample',
     isIllustrative: true,
+    sessionCount: 0,
+    categoryCounts: {
+      phishing: 9420,
+      'deceptive-url': 6840,
+      'digital-arrest': 3120,
+      'malicious-application': 2410,
+      'financial-fraud': 1890,
+      'social-engineering': 709,
+      unknown: 0,
+    },
+    recentIndicators: [],
     metrics: [
       {
         id: 'risk-score',

@@ -34,11 +34,11 @@ export function CyberGlobeScene({
   const particleRefs = useRef<(THREE.Mesh | null)[]>([]);
   const pulseRingRefs = useRef<(THREE.Mesh | null)[]>([]);
 
-  // Center North & South America + Atlantic arcs in front hemisphere (matching reference globe)
+  // Center North & South America + Atlantic arcs cleanly in front hemisphere
   useEffect(() => {
     if (groupRef.current) {
-      groupRef.current.rotation.y = -0.18;
-      groupRef.current.rotation.x = 0.14;
+      groupRef.current.rotation.y = -0.15;
+      groupRef.current.rotation.x = 0.16;
     }
   }, []);
 
@@ -73,18 +73,27 @@ export function CyberGlobeScene({
         depthWrite: false,
         uniforms: {
           uPixelRatio: { value: typeof window !== 'undefined' ? Math.min(window.devicePixelRatio, 1.75) : 1 },
-          uPointSize: { value: 3.15 },
+          uPointSize: { value: 1.95 },
           uColorPrimary: { value: new THREE.Color('#19C0BA') },
-          uColorHighlight: { value: new THREE.Color('#6BFBF3') },
+          uColorHighlight: { value: new THREE.Color('#84FFF8') },
           uTime: { value: 0 },
         },
       }),
     [],
   );
 
-  // Subtle geometric polygonal lattice around globe matching reference screenshot
+  // Dual geometric polygonal lattice around globe matching reference screenshot
   const latticeGeometry = useMemo(() => {
-    const ico = new THREE.IcosahedronGeometry(GLOBE_RADIUS * 1.13, 1);
+    const ico = new THREE.IcosahedronGeometry(GLOBE_RADIUS * 1.15, 1);
+    const edges = new THREE.EdgesGeometry(ico);
+    ico.dispose();
+    return edges;
+  }, []);
+
+  const outerLatticeGeometry = useMemo(() => {
+    const ico = new THREE.IcosahedronGeometry(GLOBE_RADIUS * 1.18, 0);
+    ico.rotateY(0.55);
+    ico.rotateZ(0.35);
     const edges = new THREE.EdgesGeometry(ico);
     ico.dispose();
     return edges;
@@ -120,9 +129,9 @@ export function CyberGlobeScene({
         depthWrite: false,
         blending: THREE.AdditiveBlending,
         uniforms: {
-          uColorInner: { value: new THREE.Color('#061D24') },
-          uColorRim: { value: new THREE.Color('#27E5DC') },
-          uIntensity: { value: 0.92 },
+          uColorInner: { value: new THREE.Color('#092933') },
+          uColorRim: { value: new THREE.Color('#47FCF3') },
+          uIntensity: { value: 1.08 },
         },
       }),
     [],
@@ -203,6 +212,7 @@ export function CyberGlobeScene({
   useEffect(() => {
     return () => {
       latticeGeometry.dispose();
+      outerLatticeGeometry.dispose();
       rimMaterial.dispose();
       haloMaterial.dispose();
       arcLineMaterial.dispose();
@@ -214,6 +224,7 @@ export function CyberGlobeScene({
     };
   }, [
     latticeGeometry,
+    outerLatticeGeometry,
     rimMaterial,
     haloMaterial,
     arcLineMaterial,
@@ -287,7 +298,7 @@ export function CyberGlobeScene({
 
         {/* Soft outer petroleum-blue halo */}
         <mesh material={haloMaterial}>
-          <sphereGeometry args={[GLOBE_RADIUS * 1.13, 48, 48]} />
+          <sphereGeometry args={[GLOBE_RADIUS * 1.17, 48, 48]} />
         </mesh>
 
         {/* Geographically accurate dotted continents */}
@@ -295,9 +306,12 @@ export function CyberGlobeScene({
           <points ref={pointsRef} geometry={landGeometry} material={landMaterial} />
         )}
 
-        {/* Subtle geometric telemetry lattice & vertices */}
+        {/* Dual geometric telemetry lattice & vertices */}
         <lineSegments geometry={latticeGeometry}>
-          <lineBasicMaterial color="#19C0BA" transparent opacity={0.13} />
+          <lineBasicMaterial color="#25DAD3" transparent opacity={0.18} />
+        </lineSegments>
+        <lineSegments geometry={outerLatticeGeometry}>
+          <lineBasicMaterial color="#3BF7EE" transparent opacity={0.22} />
         </lineSegments>
         {latticeVertices.map((pt, idx) => (
           <mesh key={idx} position={pt} geometry={latticeNodeGeom} material={nodeMat} />

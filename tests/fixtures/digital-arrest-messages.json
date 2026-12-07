@@ -1,0 +1,12 @@
+[
+  {
+    "id": "da-cbi-parcel",
+    "content": "CBI Cyber Cell Notice: Your Aadhaar is linked to illegal parcel #8472. Stay on Skype video call and transfer security deposit immediately to avoid digital arrest.",
+    "expectedMinScore": 80
+  },
+  {
+    "id": "da-customs-isolation",
+    "content": "Enforcement Directorate officer notice: Arrest warrant issued for money laundering case. Do not tell your family, remain under surveillance on WhatsApp video call, and pay verification deposit.",
+    "expectedMinScore": 80
+  }
+]

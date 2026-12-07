@@ -58,16 +58,16 @@ export function CyberGlobeCanvas({ arcs }: CyberGlobeCanvasProps) {
       className="relative h-full w-full select-none"
       aria-label="Interactive Cyber Threat Visualization 3D Globe"
     >
-      {/* Subtle atmospheric petroleum glow behind the sphere */}
+      {/* Multi-layered atmospheric petroleum-teal nebula glow behind the sphere */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_48%,rgba(25,192,186,0.16)_0%,rgba(18,57,70,0.14)_36%,rgba(2,6,7,0)_68%)]"
+        className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_48%,rgba(32,214,208,0.22)_0%,rgba(18,74,88,0.2)_34%,rgba(8,28,34,0.12)_54%,rgba(2,6,7,0)_74%)]"
       />
 
       {webglReady && (
         <Canvas
           dpr={[1, 1.75]}
-          camera={{ position: [0, 0.08, 2.66], fov: 42, near: 0.1, far: 25 }}
+          camera={{ position: [0, 0.02, 3.28], fov: 39, near: 0.1, far: 25 }}
           gl={{
             antialias: true,
             alpha: true,

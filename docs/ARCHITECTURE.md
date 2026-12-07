@@ -1,25 +1,25 @@
-# CyberSentinel Architecture (Phase 01)
+# CyberSentinel Architecture (Phase 02)
 
 ## Layer Boundaries
 
-1. **`src/app/` (Next.js App Router):**
-   - Route group `(workspace)` wraps all dashboard and tool views with `<WorkspaceShell />`.
-   - Server Components by default for route shells (`dashboard/page.tsx`, `scan/**/page.tsx`, `awareness/page.tsx`, `emergency/page.tsx`, etc.); Client Components isolated to interactive UI (`OperationsCenterDashboard`, `CyberGlobe`, charts, scanner input).
-2. **`src/components/`:**
-   - `branding/`: Original SVG mark (`CyberSentinelLogo`).
-   - `layout/` & `navigation/`: `WorkspaceShell`, `AppHeader`, `AppSidebar`, `WorkspacePlaceholder`.
-   - `globe/`: Lazy-loaded (`next/dynamic`, `ssr: false`) Three.js / R3F globe, GLSL shaders, geodesic math, and static SVG fallback.
-   - `charts/`: Recharts (`ThreatDetectionTrendChart`) and custom interactive SVG visualizations (`ScamActivityChart`, `RiskAssessmentRadar`, `DetectionSequenceChart`).
-   - `scanner/`: `ThreatScannerBar` and `ScannerWorkspace`.
-3. **`src/core/`:**
-   - `security/input-sanitizer.ts`: Control/bidi character stripping, URL defanging (`hxxps://`), safe external URL checking.
-   - `detection/scanner-schema.ts`: Strict Zod input validation and local format classification (`url` | `message` | `application-info`).
-4. **`src/data/` & `src/providers/`:**
-   - `dashboard-data.ts` + `DashboardDataProvider`: Swappable data provider cleanly separating UI components from the Phase 01 illustrative sample dataset and production empty state.
-5. **`src/stores/`:**
-   - `workspace-store.ts`: Minimal Zustand store holding filter selections (`dataMode`, `region`, `category`, `timeRange`, `searchQuery`).
-
-## Planned Phase 02+ Integration Points
-
-- Replace the local Phase 01 notice in `validateScannerSubmission` / API route handlers with the actual explainable threat scoring pipeline.
-- Feed live aggregated telemetry into `DashboardDataProvider` without altering chart or card component interfaces.
+1. **`src/core/` (Pure TypeScript Security & Detection Engine — Zero React/DOM Dependencies):**
+   - `detection/types.ts`: Shared contracts (`ScanResult`, `DetectionFinding`, `AnalyzedUrlDetails`, `SafetyRecommendation`, `ScoreContribution`).
+   - `detection/normalizer.ts`: Safe NFKC/confusable/zero-width normalization with original character `offsetMap`.
+   - `detection/url-extractor.ts` & `classifier.ts`: Bounded URL extraction and automatic `text | url | mixed` classification.
+   - `detection/detectors/*` & `rules/*`: Modular detectors for phishing, structural URL analysis (`tldts`), digital arrest coercion, malicious application indicators, and social engineering.
+   - `detection/engine.ts`: Orchestrates validation, classification, normalization, URL extraction, all 5 detectors, deduplication, scoring, and recommendation generation.
+   - `scoring/*`: Centralized weights, group deduplication/capping, contextual modifiers, threshold mapping, and safety recommendations.
+   - `security/*`: Input validation (Zod), control/bidi sanitization, sensitive-data redaction, URL defanging & SSRF checks, and API rate limiting.
+2. **`src/data/`:**
+   - `trusted-domains/`, `scam-keywords/`, `safety-recommendations/`: Versioned reference catalogs.
+   - `dashboard-data.ts`: Computes genuine session telemetry in `live` mode and preserves isolated `sample` demo mode.
+3. **`src/services/scan/scan.service.ts` & `src/app/api/`:**
+   - Default client-local execution (`executeLocalScan`) plus validated `POST /api/scan` and `GET /api/health` endpoints.
+4. **`src/stores/` & `src/providers/`:**
+   - `session-scan.store.ts`: Volatile in-memory session store (no persistent browser storage).
+   - `workspace-store.ts` & `DashboardDataProvider.tsx`: Connects header filters and session scans to dashboard visualizations.
+5. **`src/components/` & `src/features/scan-report/`:**
+   - `scanner/`: `ThreatScannerBar`, `InputTypeSelector`, `ScannerActions`, `ScanProgress`, `ScannerError`, `ScannerWorkspace`.
+   - `risk/`: `RiskBadge`, `RiskGauge` (GSAP), `RiskRadar`, `RiskBreakdown`.
+   - `scan-report/`: `ReportHeader`, `ThreatSummary`, `HighlightedContent` (React-safe offset rendering), `EvidencePanel`, `UrlDetails` (defanged cards), `SafetyActions`, `LimitationsPanel`, `ScanReportView`.
+   - Preserved Phase 01 components: `CyberGlobe`, `ParticleFieldBackdrop`, `AppSidebar`, `AppHeader`, `OperationsCenterDashboard`, analytical charts.

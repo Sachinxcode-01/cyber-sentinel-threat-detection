@@ -1,4 +1,17 @@
-export type ScannerMode = 'unified' | 'phishing' | 'url' | 'digital-arrest' | 'application';
+export type {
+  AnalyzedUrlDetails,
+  ContextualModifier,
+  DetectionFinding,
+  InputType,
+  InputTypePreference,
+  RedactedQueryParam,
+  RiskLevel,
+  SafetyRecommendation,
+  ScannerMode,
+  ScanResult,
+  ScoreContribution,
+  ThreatCategory,
+} from '@/core/detection/types';
 
 export type DetectedInputFormat = 'url' | 'message' | 'application-info';
 
@@ -7,6 +20,5 @@ export interface ScannerSubmissionResult {
   detectedFormat: DetectedInputFormat;
   characterCount: number;
   normalizedPreview: string;
-  phaseNotice: string;
   checkedAtIso: string;
 }

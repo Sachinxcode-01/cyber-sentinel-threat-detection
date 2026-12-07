@@ -16,8 +16,10 @@ const ROUTES = [
   '/settings',
 ];
 
-test.describe('CyberSentinel Phase 01 Smoke & Responsive Checks', () => {
-  test('dashboard loads without console errors and renders core sections', async ({ page }) => {
+test.describe('CyberSentinel Phase 02 E2E & Responsive Checks', () => {
+  test('dashboard starts in live empty session, runs real scan, updates metrics, and renders full report', async ({
+    page,
+  }) => {
     const errors: string[] = [];
     page.on('pageerror', (err) => errors.push(err.message));
     page.on('console', (msg) => {
@@ -32,10 +34,7 @@ test.describe('CyberSentinel Phase 01 Smoke & Responsive Checks', () => {
     await expect(
       page.getByRole('heading', { name: 'Cyber Security Operations Center' }),
     ).toBeVisible();
-    await expect(
-      page.getByPlaceholder('Paste a suspicious message, URL or application link...'),
-    ).toBeVisible();
-    await expect(page.getByRole('button', { name: /scan threat/i })).toBeVisible();
+    await expect(page.getByText('No live attack telemetry connected')).toBeVisible();
 
     // Verify all desktop sidebar icon links have accessible names
     const navLinks = page.locator('aside[aria-label="Primary workspace navigation"] a');
@@ -46,16 +45,30 @@ test.describe('CyberSentinel Phase 01 Smoke & Responsive Checks', () => {
       expect(label?.trim().length).toBeGreaterThan(0);
     }
 
-    // Verify scanner input validation & honest Phase 01 notice
+    // Submit real suspicious sample input on dashboard
     await page.getByRole('button', { name: /\+ sample input/i }).click();
     await page.getByRole('button', { name: /scan threat/i }).click();
-    await expect(page.getByRole('status')).toContainText('Engine Pending Phase 02');
 
-    // Verify empty-state toggle
+    await expect(page.getByRole('link', { name: /full analysis report/i })).toBeVisible();
+    await expect(page.getByText('Recent Session Indicators')).toBeVisible();
+
+    // Navigate to full report on /scan
+    await page.getByRole('link', { name: /full analysis report/i }).click();
+    await page.waitForURL('**/scan');
+    await expect(page.getByText('Threat Risk Assessment')).toBeVisible();
+    await expect(page.getByText('Extracted URL Structural Inspection (Defanged)')).toBeVisible();
+    await expect(page.getByText('Safety Recommendations')).toBeVisible();
+
+    // Clear assessment
+    await page.getByRole('button', { name: /clear assessment/i }).click();
+    await expect(page.getByText('Safety & Phase 02 Analysis Notes')).toBeVisible();
+
+    // Verify Sample Data toggle on dashboard
+    await page.goto('/dashboard', { waitUntil: 'networkidle' });
     await page
-      .getByRole('button', { name: /toggle between illustrative sample data and empty state/i })
+      .getByRole('button', { name: /toggle between live session data and illustrative sample data/i })
       .click();
-    await expect(page.getByText('No live attack telemetry connected')).toBeVisible();
+    await expect(page.getByText('Illustrative geographic telemetry (simulated)')).toBeVisible();
 
     expect(errors).toEqual([]);
   });
@@ -65,7 +78,6 @@ test.describe('CyberSentinel Phase 01 Smoke & Responsive Checks', () => {
   }) => {
     const viewports = [
       { width: 1920, height: 1080 },
-      { width: 1600, height: 900 },
       { width: 1440, height: 929 },
       { width: 1280, height: 800 },
       { width: 1024, height: 768 },

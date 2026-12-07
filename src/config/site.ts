@@ -3,7 +3,7 @@ export const SITE_CONFIG = {
   tagline: 'Detect. Defend. Empower.',
   description:
     'Intelligent threat assessment for phishing, digital arrest scams, deceptive links and malicious applications.',
-  phase: 'Phase 01 — Foundation & Operations Center',
-  version: '0.1.0',
+  phase: 'Phase 02 — Intelligent Detection Engine & Unified Scanner',
+  version: '0.2.0',
   repository: 'cyber-sentinel-threat-detection',
 } as const;

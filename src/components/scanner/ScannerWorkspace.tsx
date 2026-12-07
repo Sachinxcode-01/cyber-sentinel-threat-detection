@@ -1,7 +1,11 @@
+'use client';
+
 import Link from 'next/link';
 import { ArrowLeft, ShieldAlert } from 'lucide-react';
 import { ThreatScannerBar } from '@/components/scanner/ThreatScannerBar';
-import type { ScannerMode } from '@/types/scanner';
+import { ScanReportView } from '@/features/scan-report/components/scan-report-view';
+import type { ScannerMode } from '@/core/detection/types';
+import { useSessionScanStore } from '@/stores/session-scan.store';
 
 const MODE_META: Record<
   ScannerMode,
@@ -9,57 +13,64 @@ const MODE_META: Record<
 > = {
   unified: {
     title: 'Unified Threat Scanner',
-    subtitle: 'Validate suspicious SMS/emails, deceptive links, digital arrest claims, or app metadata.',
+    subtitle:
+      'Analyze suspicious SMS, WhatsApp/email messages, deceptive links, digital arrest claims, or risky app details locally.',
     guidance: [
-      'Never open or click suspicious links before validation.',
-      'Submitted text is sanitized locally and never stored in Phase 01.',
-      'Automated classification and risk scoring will activate in Phase 02.',
+      'Never open or click suspicious links before inspection. Extracted URLs are defanged automatically.',
+      'Analysis executes deterministically in transient memory — raw submissions are never stored on disk or sent to third-party AI APIs.',
+      'Scores reflect heuristic risk indicators (0–100), not a statistical probability of fraud.',
     ],
   },
   phishing: {
     title: 'Phishing Detection Workspace',
     subtitle: 'Inspect suspicious emails, SMS alerts, OTP lures, and fake bank or utility warnings.',
     guidance: [
-      'Watch for artificial urgency ("account blocked in 2 hours") and mismatched sender domains.',
-      'Do not enter credentials or OTPs after clicking unsolicited links.',
+      'Watch for artificial urgency ("account blocked in 2 hours") combined with OTP/PIN requests or lookalike links.',
+      'Legitimate protective reminders ("Never share your OTP") are distinguished from credential-stealing prompts.',
     ],
   },
   url: {
     title: 'Deceptive URL Scanner',
-    subtitle: 'Submit suspicious web links or shortened URLs for safe local defanging and inspection.',
+    subtitle:
+      'Inspect suspicious web links or shortened URLs with public-suffix parsing and zero remote fetching.',
     guidance: [
-      'Submitted URLs are automatically defanged (hxxps://) and never fetched by CyberSentinel.',
-      'Check for typosquatted brand spellings and unfamiliar top-level domains.',
+      'Submitted URLs are automatically defanged (hxxps://) and never opened, fetched, or followed.',
+      'Checks include Punycode homoglyphs, IP hosts, embedded userinfo (@), suspicious subdomains, and APK download paths.',
     ],
   },
   'digital-arrest': {
     title: 'Digital Arrest Scam Checker',
-    subtitle: 'Check coercive calls or notices claiming police, cyber-cell, customs, or court arrest.',
+    subtitle: 'Evaluate coercive calls or notices claiming police, CBI, ED, customs, or court arrest.',
     guidance: [
-      'Real law enforcement agencies never conduct "digital arrests" or demand money over video calls.',
-      'Hang up immediately and verify using official government helpline numbers.',
+      'Real law enforcement agencies never conduct "digital arrests" or demand bail/escrow transfers over video calls.',
+      'If someone demands you stay on a Skype/WhatsApp video call or isolate from family, hang up and dial 1930 (India) or local police.',
     ],
   },
   application: {
     title: 'Application Risk Checker',
-    subtitle: 'Review suspicious APK names, package IDs, or requested mobile permissions.',
+    subtitle: 'Review suspicious APK names, sideloading instructions, or high-risk mobile permissions.',
     guidance: [
-      'Be cautious of apps requesting Accessibility Service, SMS reading, or screen-sharing alongside banking apps.',
-      'Avoid sideloading APK files shared through messaging apps.',
+      'Be cautious of apps requesting BIND_ACCESSIBILITY_SERVICE, READ_SMS, or screen overlay permissions outside official stores.',
+      'Never disable Google Play Protect or install APKs sent over chat; Phase 02 evaluates text indicators without executing binaries.',
     ],
   },
 };
 
 export function ScannerWorkspace({ mode }: { mode: ScannerMode }) {
   const meta = MODE_META[mode];
+  const scans = useSessionScanStore((s) => s.scans);
+  const latestScanId = useSessionScanStore((s) => s.latestScanId);
+  const clearActiveReport = useSessionScanStore((s) => s.clearActiveReport);
+
+  const activeEntry = scans.find((s) => s.result.scanId === latestScanId) ?? null;
 
   return (
-    <div className="mx-auto w-full max-w-4xl px-4 py-6 md:px-6">
+    <div className="mx-auto w-full max-w-5xl px-4 py-6 md:px-6">
       <Link
         href="/dashboard"
-        className="mb-4 inline-flex items-center gap-1.5 text-[12px] text-[#9A9E9F] transition-colors hover:text-[#19C0BA]"
+        className="mb-4 inline-flex items-center gap-1.5 text-[12px] text-[#9A9E9F] transition-colors hover:text-[#19C0BA] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#19C0BA]"
       >
-        <ArrowLeft className="h-3.5 w-3.5" />
+        <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
         <span>Back to Operations Center</span>
       </Link>
 
@@ -68,22 +79,30 @@ export function ScannerWorkspace({ mode }: { mode: ScannerMode }) {
         <p className="cs-subtitle-page mt-1">{meta.subtitle}</p>
       </div>
 
-      <ThreatScannerBar mode={mode} compact={false} className="mb-6" />
+      <ThreatScannerBar mode={mode} compact={false} showInlineVerdict={false} className="mb-5" />
 
-      <section className="cs-card p-4">
-        <div className="mb-2.5 flex items-center gap-2 text-[12.5px] font-medium text-[#E6EBEB]">
-          <ShieldAlert className="h-4 w-4 text-[#19C0BA]" />
-          <span>Safety & Phase 01 Scope Notes</span>
-        </div>
-        <ul className="space-y-2 text-[12px] text-[#9A9E9F]">
-          {meta.guidance.map((line) => (
-            <li key={line} className="flex items-start gap-2">
-              <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#19C0BA]" />
-              <span>{line}</span>
-            </li>
-          ))}
-        </ul>
-      </section>
+      {activeEntry ? (
+        <ScanReportView
+          result={activeEntry.result}
+          originalText={activeEntry.transientOriginalText}
+          onReset={clearActiveReport}
+        />
+      ) : (
+        <section className="cs-card p-4">
+          <div className="mb-2.5 flex items-center gap-2 text-[12.5px] font-medium text-[#E6EBEB]">
+            <ShieldAlert className="h-4 w-4 text-[#19C0BA]" aria-hidden="true" />
+            <span>Safety &amp; Phase 02 Analysis Notes</span>
+          </div>
+          <ul className="space-y-2 text-[12px] text-[#9A9E9F]">
+            {meta.guidance.map((line) => (
+              <li key={line} className="flex items-start gap-2">
+                <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#19C0BA]" />
+                <span>{line}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
     </div>
   );
 }

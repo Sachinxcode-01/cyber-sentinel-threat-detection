@@ -1,4 +1,6 @@
-export type DataMode = 'sample' | 'empty';
+import type { RiskLevel, ThreatCategory } from '@/core/detection/types';
+
+export type DataMode = 'live' | 'sample' | 'empty';
 
 export type ScanCategoryFilter =
   | 'All Categories'
@@ -69,9 +71,22 @@ export interface GeographicArc {
   category: string;
 }
 
+export interface RecentIndicatorSummary {
+  id: string;
+  scanId: string;
+  title: string;
+  category: ThreatCategory;
+  severity: RiskLevel;
+  evidence: string;
+  analyzedAt: string;
+}
+
 export interface DashboardDataset {
   mode: DataMode;
   isIllustrative: boolean;
+  sessionCount: number;
+  categoryCounts: Record<ThreatCategory, number>;
+  recentIndicators: RecentIndicatorSummary[];
   metrics: MetricSummary[];
   scamActivity: {
     histogram: ActivityHistogramPoint[];

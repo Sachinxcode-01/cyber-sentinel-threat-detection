@@ -15,13 +15,22 @@ interface ThreatDetectionTrendChartProps {
   totalLabel: string;
   unitLabel: string;
   bars: TrendBarPoint[];
+  isIllustrative?: boolean;
 }
 
 export function ThreatDetectionTrendChart({
   totalLabel,
   unitLabel,
   bars,
+  isIllustrative = false,
 }: ThreatDetectionTrendChartProps) {
+  const maxVal = Math.max(...bars.map((b) => b.events), 0);
+  const liveTop = Math.max(2, Math.ceil(maxVal * 1.25));
+  const liveMid = Math.max(1, Math.round(liveTop / 2));
+  const yTicks = isIllustrative ? [0, 400, 800] : [0, liveMid, liveTop];
+  const yFormatter = isIllustrative
+    ? (v: number) => (v === 0 ? '0' : v >= 600 ? '1M' : '500K')
+    : (v: number) => String(v);
   return (
     <div className="flex flex-col gap-2">
       <div className="flex items-baseline gap-2">
@@ -45,8 +54,9 @@ export function ThreatDetectionTrendChart({
               tickLine={false}
               axisLine={false}
               tick={{ fill: '#646C6E', fontSize: 9 }}
-              tickFormatter={(v: number) => (v === 0 ? '0' : v >= 600 ? '1M' : '500K')}
-              ticks={[0, 400, 800]}
+              domain={isIllustrative ? [0, 800] : [0, liveTop]}
+              tickFormatter={yFormatter}
+              ticks={yTicks}
             />
             <Tooltip
               cursor={{ fill: 'rgba(25, 192, 186, 0.08)' }}

@@ -1,0 +1,17 @@
+[
+  {
+    "id": "phish-kyc-otp",
+    "content": "URGENT: Your bank KYC is suspended. Send your OTP immediately at http://kyc-verify-update-alert.example/login to avoid account freeze.",
+    "expectedMinScore": 60
+  },
+  {
+    "id": "phish-electricity",
+    "content": "Dear Customer, your electricity connection will be disconnected tonight at 9:30 PM. Update bill via http://power-desk-pay.example and enter your OTP.",
+    "expectedMinScore": 50
+  },
+  {
+    "id": "phish-qr-refund",
+    "content": "Tax refund ready! Scan this QR code to receive Rs 18500 or enter your UPI PIN to receive the unclaimed refund immediately.",
+    "expectedMinScore": 45
+  }
+]

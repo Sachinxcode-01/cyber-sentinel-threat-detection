@@ -1,0 +1,72 @@
+import { z } from 'zod';
+import { sanitizeUserText } from '@/core/security/sanitization';
+import type { InputTypePreference, ScannerMode } from '@/core/detection/types';
+
+export const SCANNER_MAX_LENGTH = 10000;
+export const SCANNER_MIN_LENGTH = 4;
+
+export const scannerModeSchema = z.enum([
+  'unified',
+  'phishing',
+  'url',
+  'digital-arrest',
+  'application',
+]);
+
+export const inputTypePreferenceSchema = z.enum(['auto', 'text', 'url', 'mixed']);
+
+export const apiInputTypeSchema = z.enum(['text', 'url', 'mixed']);
+
+export const scannerInputSchema = z.object({
+  content: z
+    .string()
+    .transform((val) => sanitizeUserText(val))
+    .refine((val) => val.length > 0, {
+      message: 'Please enter a suspicious message, URL, or application detail to scan.',
+    })
+    .refine((val) => val.length >= SCANNER_MIN_LENGTH, {
+      message: `Enter at least ${SCANNER_MIN_LENGTH} characters of suspicious text, URL, or app details.`,
+    })
+    .refine((val) => val.length <= SCANNER_MAX_LENGTH, {
+      message: `Input cannot exceed ${SCANNER_MAX_LENGTH.toLocaleString('en-US')} characters.`,
+    }),
+  mode: scannerModeSchema.default('unified'),
+  inputType: inputTypePreferenceSchema.default('auto'),
+});
+
+export const apiScanRequestSchema = z.object({
+  content: z
+    .string()
+    .transform((val) => sanitizeUserText(val))
+    .refine((val) => val.length >= SCANNER_MIN_LENGTH, {
+      message: `Please provide valid content (at least ${SCANNER_MIN_LENGTH} non-whitespace characters).`,
+    })
+    .refine((val) => val.length <= SCANNER_MAX_LENGTH, {
+      message: `Content cannot exceed ${SCANNER_MAX_LENGTH} characters.`,
+    }),
+  inputType: z.union([apiInputTypeSchema, z.literal('auto')]).optional().default('auto'),
+  mode: scannerModeSchema.optional().default('unified'),
+});
+
+export interface ValidatedScanRequest {
+  content: string;
+  mode: ScannerMode;
+  inputType: InputTypePreference;
+}
+
+export function validateScanInput(
+  rawContent: string,
+  mode: ScannerMode = 'unified',
+  inputType: InputTypePreference = 'auto',
+): { success: true; data: ValidatedScanRequest } | { success: false; error: string } {
+  const parsed = scannerInputSchema.safeParse({
+    content: rawContent,
+    mode,
+    inputType,
+  });
+  if (!parsed.success) {
+    const firstIssue = parsed.error.issues[0]?.message ?? 'Invalid scanner input.';
+    return { success: false, error: firstIssue };
+  }
+  return { success: true, data: parsed.data };
+}

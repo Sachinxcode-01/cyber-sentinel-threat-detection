@@ -1,0 +1,28 @@
+[
+  {
+    "id": "url-brand-subdomain",
+    "content": "https://sbi.login-verify.account-portal.example/kyc/update?token=secret1234567890",
+    "expectedMinScore": 20
+  },
+  {
+    "id": "url-ip-login",
+    "content": "http://198.51.100.42:8080/netbanking/login.php",
+    "expectedMinScore": 25
+  },
+  {
+    "id": "url-userinfo-spoof",
+    "content": "https://accounts.google.com@login-check-portal.example/auth",
+    "expectedMinScore": 20
+  },
+  {
+    "id": "url-apk-download",
+    "content": "https://fastloan-mirror.example/downloads/kyc-support.apk",
+    "expectedMinScore": 25
+  },
+  {
+    "id": "url-shortener",
+    "content": "https://bit.ly/example-check",
+    "expectedMinScore": 5,
+    "expectedMaxScore": 19
+  }
+]

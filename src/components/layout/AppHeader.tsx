@@ -20,6 +20,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import { useSessionScanStore } from '@/stores/session-scan.store';
 import { useWorkspaceStore } from '@/stores/workspace-store';
 import type {
   RegionFilter,
@@ -57,6 +58,7 @@ export function AppHeader({ onOpenMobileNav }: AppHeaderProps) {
     setSearchQuery,
   } = useWorkspaceStore();
 
+  const scans = useSessionScanStore((s) => s.scans);
   const [localSearch, setLocalSearch] = useState(searchQuery);
 
   const handleSearchSubmit = (e: React.FormEvent) => {
@@ -103,17 +105,17 @@ export function AppHeader({ onOpenMobileNav }: AppHeaderProps) {
             </DropdownMenuTrigger>
             <DropdownMenuContent align="start">
               <DropdownMenuLabel>Dashboard Data Mode</DropdownMenuLabel>
-              <DropdownMenuItem onSelect={() => setDataMode('sample')}>
-                <span>Sample Data (Illustrative)</span>
-                {dataMode === 'sample' && <Check className="h-3.5 w-3.5 text-[#19C0BA]" />}
+              <DropdownMenuItem onSelect={() => setDataMode('live')}>
+                <span>Live Session (In-Memory)</span>
+                {dataMode !== 'sample' && <Check className="h-3.5 w-3.5 text-[#19C0BA]" />}
               </DropdownMenuItem>
-              <DropdownMenuItem onSelect={() => setDataMode('empty')}>
-                <span>Live Empty State (Phase 01)</span>
-                {dataMode === 'empty' && <Check className="h-3.5 w-3.5 text-[#19C0BA]" />}
+              <DropdownMenuItem onSelect={() => setDataMode('sample')}>
+                <span>Sample Data (Demo Mode)</span>
+                {dataMode === 'sample' && <Check className="h-3.5 w-3.5 text-[#19C0BA]" />}
               </DropdownMenuItem>
               <DropdownMenuSeparator />
               <DropdownMenuItem disabled>
-                <span>Organization Sync (Phase 03)</span>
+                <span>Session resets on page refresh</span>
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
@@ -194,25 +196,31 @@ export function AppHeader({ onOpenMobileNav }: AppHeaderProps) {
 
       {/* Right: Mode Indicator + Search + Notifications + Guest */}
       <div className="flex items-center gap-2">
-        {/* Transparent Sample vs Live Empty Toggle */}
+        {/* Live Session vs Illustrative Demo Mode Toggle */}
         <button
           type="button"
-          onClick={() => setDataMode(dataMode === 'sample' ? 'empty' : 'sample')}
-          aria-label="Toggle between illustrative sample data and empty state"
+          onClick={() => setDataMode(dataMode === 'sample' ? 'live' : 'sample')}
+          aria-label="Toggle between live session data and illustrative sample data"
           className={cn(
             'hidden h-[32px] items-center gap-1.5 rounded-[8px] border px-2.5 text-[11px] font-medium transition-colors sm:inline-flex',
             dataMode === 'sample'
               ? 'border-[#1E3B3E] bg-[#0B191B] text-[#19C0BA] hover:bg-[#102427]'
-              : 'border-[#1C292B] bg-[#0B1113] text-[#9A9E9F] hover:text-[#FBFBFB]',
+              : 'border-[#1C292B] bg-[#0B1113] text-[#E6EBEB] hover:text-[#37E5DB]',
           )}
         >
           <span
             className={cn(
               'h-1.5 w-1.5 rounded-full',
-              dataMode === 'sample' ? 'bg-[#19C0BA]' : 'bg-[#5F6263]',
+              dataMode === 'sample' ? 'bg-[#19C0BA]' : scans.length > 0 ? 'bg-[#37E5DB]' : 'bg-[#5F6263]',
             )}
           />
-          <span>{dataMode === 'sample' ? 'Sample Data' : 'Empty State'}</span>
+          <span>
+            {dataMode === 'sample'
+              ? 'Sample Data'
+              : scans.length > 0
+                ? `Live (${scans.length})`
+                : 'Live Session'}
+          </span>
         </button>
 
         {/* Search Field */}
@@ -245,12 +253,32 @@ export function AppHeader({ onOpenMobileNav }: AppHeaderProps) {
               <Bell className="h-3.5 w-3.5" strokeWidth={1.7} />
             </button>
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="w-[260px] p-2.5">
-            <DropdownMenuLabel className="px-0 pt-0">Notifications</DropdownMenuLabel>
-            <p className="text-[11.5px] leading-relaxed text-[#9A9E9F]">
-              Live alert feeds are unavailable in Phase 01. Threat engine integration arrives in
-              Phase 02.
-            </p>
+          <DropdownMenuContent align="end" className="w-[275px] p-2.5">
+            <DropdownMenuLabel className="px-0 pt-0">Session Alerts</DropdownMenuLabel>
+            {scans.length === 0 ? (
+              <p className="text-[11.5px] leading-relaxed text-[#9A9E9F]">
+                No scans completed in this session yet. Submit suspicious text or URLs in the
+                scanner to view live indicator alerts.
+              </p>
+            ) : (
+              <div className="space-y-2">
+                {scans.slice(0, 3).map((s) => (
+                  <button
+                    key={s.result.scanId}
+                    type="button"
+                    onClick={() => router.push('/scan')}
+                    className="flex w-full items-center justify-between rounded-md border border-[#172628] bg-[#081012] px-2 py-1.5 text-left text-[11px] hover:border-[#19C0BA]"
+                  >
+                    <span className="truncate text-[#E6EBEB]">
+                      {s.result.categories.join(', ')}
+                    </span>
+                    <span className="cs-mono-meta ml-2 shrink-0 text-[#37E5DB]">
+                      {s.result.riskScore}/100
+                    </span>
+                  </button>
+                ))}
+              </div>
+            )}
           </DropdownMenuContent>
         </DropdownMenu>
 

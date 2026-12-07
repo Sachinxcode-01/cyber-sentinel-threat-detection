@@ -20,7 +20,11 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en" className={`${GeistSans.variable} ${GeistMono.variable} dark`}>
-      <body className="min-h-dvh bg-[#020607] text-[#FBFBFB] antialiased selection:bg-[#19C0BA]/30 selection:text-[#FBFBFB]">
+      {/* Prevent hydration mismatch warnings when browser extensions inject attributes onto body */}
+      <body
+        suppressHydrationWarning
+        className="min-h-dvh bg-[#020607] text-[#FBFBFB] antialiased selection:bg-[#19C0BA]/30 selection:text-[#FBFBFB]"
+      >
         {children}
       </body>
     </html>

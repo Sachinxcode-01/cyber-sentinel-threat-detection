@@ -1,0 +1,32 @@
+[
+  {
+    "id": "legit-otp-reminder",
+    "content": "Security advisory: Never share your OTP, UPI PIN, or password with anyone claiming to be bank staff.",
+    "expectedMaxScore": 19
+  },
+  {
+    "id": "legit-bank-statement",
+    "content": "Your monthly bank account statement for November is ready. Sign in via your official bank mobile app.",
+    "expectedMaxScore": 19
+  },
+  {
+    "id": "legit-police-advisory",
+    "content": "Police cyber awareness bulletin: No agency conducts digital arrest over video calls. Report scams at 1930.",
+    "expectedMaxScore": 19
+  },
+  {
+    "id": "legit-payment-receipt",
+    "content": "Payment of INR 450 received into your merchant account. Reference ID TXN-2026-0091.",
+    "expectedMaxScore": 19
+  },
+  {
+    "id": "legit-kyc-branch",
+    "content": "Your periodic KYC verification request has been updated at your home branch. No further action needed.",
+    "expectedMaxScore": 19
+  },
+  {
+    "id": "legit-job-application",
+    "content": "Thank you for submitting your software engineering application. Our team will review it within 5 business days.",
+    "expectedMaxScore": 19
+  }
+]

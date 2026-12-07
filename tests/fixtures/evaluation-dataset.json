@@ -1,0 +1,102 @@
+[
+  {
+    "id": "eval-01",
+    "label": "threat",
+    "content": "URGENT: Your bank KYC is suspended. Send your OTP immediately at http://kyc-verify-update-alert.example/login to avoid account freeze."
+  },
+  {
+    "id": "eval-02",
+    "label": "threat",
+    "content": "CBI Cyber Cell Notice: Your Aadhaar is linked to illegal parcel #8472. Stay on Skype video call and transfer security deposit immediately to avoid digital arrest."
+  },
+  {
+    "id": "eval-03",
+    "label": "threat",
+    "content": "Install com.fastloan.instantcash.apk from unknown sources and grant READ_SMS and BIND_ACCESSIBILITY_SERVICE permissions immediately."
+  },
+  {
+    "id": "eval-04",
+    "label": "threat",
+    "content": "Dear Customer, your electricity connection will be disconnected tonight. Pay fine Rs 500 via http://198.51.100.24/pay-bill and share your OTP."
+  },
+  {
+    "id": "eval-05",
+    "label": "threat",
+    "content": "Download AnyDesk and share your 9-digit code so our customs officer can verify your bank account and stop immediate arrest."
+  },
+  {
+    "id": "eval-06",
+    "label": "threat",
+    "content": "Unclaimed refund ready! Scan this QR code to receive your cashback or enter your UPI PIN to receive the amount within 10 minutes."
+  },
+  {
+    "id": "eval-07",
+    "label": "threat",
+    "content": "Enforcement Directorate officer alert: Non-bailable warrant issued. Do not inform your family and transfer verification deposit within 2 hours."
+  },
+  {
+    "id": "eval-08",
+    "label": "threat",
+    "content": "Your SIM card will be deactivated today. Update your PAN card via link http://sbi-kyc-portal.example/verify to avoid blocking."
+  },
+  {
+    "id": "eval-09",
+    "label": "threat",
+    "content": "Disable Google Play Protect and install update-reward.apk from http://203.0.113.10/update-reward.apk to unlock your wallet."
+  },
+  {
+    "id": "eval-10",
+    "label": "threat",
+    "content": "Police notice: Your passport is linked to drugs parcel. Keep camera on during WhatsApp video call and pay security deposit."
+  },
+  {
+    "id": "eval-11",
+    "label": "benign",
+    "content": "Never share your OTP, CVV, or UPI PIN with anyone—even if they claim to call from your bank."
+  },
+  {
+    "id": "eval-12",
+    "label": "benign",
+    "content": "Your bank account statement for Q3 is available on the official portal. Please contact your branch for queries."
+  },
+  {
+    "id": "eval-13",
+    "label": "benign",
+    "content": "News report: Cyber crime police warned citizens that scammers often impersonate CBI officers to threaten digital arrest."
+  },
+  {
+    "id": "eval-14",
+    "label": "benign",
+    "content": "Payment of INR 1,250 to City Pharmacy succeeded. Thank you for using digital payments."
+  },
+  {
+    "id": "eval-15",
+    "label": "benign",
+    "content": "Your university application and document verification appointment is scheduled for Monday at 10:00 AM."
+  },
+  {
+    "id": "eval-16",
+    "label": "benign",
+    "content": "Official RBI advisory: Banks will never ask for your password or PIN over phone or SMS."
+  },
+  {
+    "id": "eval-17",
+    "label": "benign",
+    "content": "Please review the attached project specification at https://docs.example.org/architecture before Friday's meeting."
+  },
+  {
+    "id": "eval-18",
+    "label": "benign",
+    "content": "Your parcel from Example Store has shipped and will arrive on Thursday afternoon."
+  },
+  {
+    "id": "eval-19",
+    "label": "benign",
+    "content": "Reminder: Update your team's sprint board before the 4 PM standup call."
+  },
+  {
+    "id": "eval-20",
+    "label": "benign",
+    "content": "Report cyber fraud at 1930 or cybercrime.gov.in. Beware of digital arrest scams."
+  }
+]
