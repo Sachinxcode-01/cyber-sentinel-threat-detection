@@ -1,0 +1,93 @@
+@import "tailwindcss";
+@import "../styles/tokens.css";
+@import "../styles/typography.css";
+@import "../styles/animations.css";
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-primary: var(--primary);
+  --color-surface: var(--surface);
+  --color-border: var(--border);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+html,
+body {
+  background-color: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-geist-sans), system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: clip;
+}
+
+/* Custom slim dark scrollbar matching reference aesthetic */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--background-deep);
+}
+
+::-webkit-scrollbar-thumb {
+  background: #1a292b;
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #284245;
+}
+
+/* Reference card surface helper */
+.cs-card {
+  background: linear-gradient(180deg, rgba(14, 23, 25, 0.92) 0%, rgba(10, 15, 17, 0.96) 100%);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+}
+
+.cs-card-metric {
+  background: linear-gradient(165deg, rgba(16, 29, 30, 0.94) 0%, rgba(10, 17, 19, 0.96) 100%);
+  border: 1px solid #1a2a2c;
+  border-radius: var(--radius-lg);
+}
+
+.cs-pill-control {
+  background-color: var(--surface-pill);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  transition:
+    border-color var(--duration-fast) var(--ease-standard),
+    background-color var(--duration-fast) var(--ease-standard);
+}
+
+.cs-pill-control:hover {
+  border-color: var(--border-strong);
+  background-color: var(--surface-elevated);
+}
+
+.cs-dropdown-item {
+  color: #b8c0c1;
+}
+
+.cs-dropdown-item:hover,
+.cs-dropdown-item[data-highlighted] {
+  background-color: #132728;
+  color: #37e5db;
+}
+
+.cs-scanner-form {
+  border-color: #1e3b40;
+}
+
+.cs-scanner-form:focus-within {
+  border-color: #19c0ba;
+}
+
+.cs-scanner-textarea::placeholder {
+  color: #7b8587;
+}

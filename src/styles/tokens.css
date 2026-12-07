@@ -1,0 +1,74 @@
+/* CyberSentinel Centralized Design Tokens
+ * Calibrated directly against the Juice Lab Cyber Defense Dashboard reference (1440x929)
+ */
+:root {
+  /* Core Surfaces */
+  --background: #020607;
+  --background-deep: #020305;
+  --foreground: #fbfbfb;
+  --sidebar: #05090a;
+  --surface: #0b1113;
+  --surface-card: #0b1214;
+  --surface-elevated: #10191b;
+  --surface-scanner: #0d1a1e;
+  --surface-pill: #0f1819;
+  --surface-active-nav: #132728;
+
+  /* Brand & Accent */
+  --primary: #19c0ba;
+  --primary-bright: #37e5db;
+  --primary-dark: #123946;
+  --primary-muted: #368075;
+  --primary-glow: rgba(25, 192, 186, 0.22);
+
+  /* Typography Colors */
+  --text-primary: #fbfbfb;
+  --text-secondary: #9a9e9f;
+  --text-muted: #5f6263;
+
+  /* Borders */
+  --border: #1c292b;
+  --border-subtle: rgba(28, 41, 43, 0.65);
+  --border-strong: #233b3e;
+  --border-focus: #19c0ba;
+
+  /* Risk Semantics */
+  --risk-low: #19c0ba;
+  --risk-caution: #eab308;
+  --risk-high: #f97316;
+  --risk-critical: #ef4444;
+
+  /* Layout Dimensions */
+  --sidebar-width: 68px;
+  --header-height: 62px;
+  --right-rail-width: 304px;
+  --grid-gap: 12px;
+  --card-padding: 14px;
+
+  /* Radius Scale (restrained per reference) */
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 10px;
+  --radius-xl: 12px;
+
+  /* Shadows & Elevation */
+  --shadow-card: 0 4px 20px rgba(0, 0, 0, 0.42);
+  --shadow-scanner: 0 10px 34px rgba(0, 0, 0, 0.68);
+  --shadow-popover: 0 12px 30px rgba(0, 0, 0, 0.75);
+
+  /* Motion */
+  --duration-fast: 150ms;
+  --duration-base: 240ms;
+  --duration-slow: 420ms;
+  --ease-standard: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* Z-Index Layers */
+  --z-base: 0;
+  --z-globe: 1;
+  --z-overlay-card: 10;
+  --z-header: 20;
+  --z-sidebar: 30;
+  --z-popover: 40;
+  --z-tooltip: 50;
+}

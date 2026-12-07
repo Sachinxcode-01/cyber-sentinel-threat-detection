@@ -1,0 +1,104 @@
+export type DataMode = 'sample' | 'empty';
+
+export type ScanCategoryFilter =
+  | 'All Categories'
+  | 'Phishing'
+  | 'Deceptive URLs'
+  | 'Digital Arrest'
+  | 'Malicious Apps';
+
+export type RegionFilter = 'Global' | 'Asia Pacific' | 'India' | 'North America' | 'Europe';
+
+export type TimeRangeFilter = 'Last 24 Hours' | 'Last 7 Days' | 'Last 30 Days';
+
+export interface MetricSummary {
+  id: string;
+  title: string;
+  value: string;
+  deltaLabel?: string;
+  deltaTone?: 'positive' | 'caution' | 'critical' | 'neutral';
+  meta: string;
+  unavailable?: boolean;
+}
+
+export interface ActivityHistogramPoint {
+  slot: string;
+  value: number;
+  wave: number;
+}
+
+export interface RadarDimension {
+  key: string;
+  label: string;
+  shortLabel: string;
+  score: number; // 0-100
+  description: string;
+}
+
+export interface TrendBarPoint {
+  time: string;
+  events: number;
+  peak?: boolean;
+}
+
+export interface SequenceTimelinePoint {
+  time: string;
+  flagged: number;
+  cleared: number;
+  activeNode?: boolean;
+}
+
+export interface DetectionEngineSummary {
+  highRisk: { count: string; status: string };
+  medium: { count: string; status: string };
+  low: { count: string; status: string };
+  resolved: { count: string; status: string };
+  coverage: {
+    id: string;
+    label: string;
+    percent: number;
+    tone: 'primary' | 'caution';
+  }[];
+}
+
+export interface GeographicArc {
+  id: string;
+  from: [number, number]; // [lat, lon]
+  to: [number, number];
+  label: string;
+  category: string;
+}
+
+export interface DashboardDataset {
+  mode: DataMode;
+  isIllustrative: boolean;
+  metrics: MetricSummary[];
+  scamActivity: {
+    histogram: ActivityHistogramPoint[];
+    rangeStart: string;
+    rangeEnd: string;
+    waveMin: string;
+    waveMid: string;
+    waveMax: string;
+  };
+  riskRadar: {
+    overallScore: string;
+    subtitle: string;
+    dimensions: RadarDimension[];
+  };
+  detectionTrend: {
+    totalLabel: string;
+    unitLabel: string;
+    bars: TrendBarPoint[];
+  };
+  detectionSequence: {
+    alertsValue: string;
+    alertsLabel: string;
+    resolvedValue: string;
+    resolvedLabel: string;
+    windowLabel: string;
+    points: SequenceTimelinePoint[];
+  };
+  detectionEngine: DetectionEngineSummary;
+  globeArcs: GeographicArc[];
+}
