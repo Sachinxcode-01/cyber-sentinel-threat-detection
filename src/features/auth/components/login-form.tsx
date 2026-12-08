@@ -127,8 +127,9 @@ export function LoginForm({ supabaseConfigured = true }: LoginFormProps) {
         >
           Authentication is not configured in this environment. Set{' '}
           <code className="font-mono">NEXT_PUBLIC_SUPABASE_URL</code> and{' '}
-          <code className="font-mono">NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY</code> in{' '}
-          <code className="font-mono">.env.local</code>.
+          <code className="font-mono">NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY</code> (or{' '}
+          <code className="font-mono">NEXT_PUBLIC_SUPABASE_ANON_KEY</code>) in{' '}
+          <code className="font-mono">.env.local</code> or your deployment environment variables.
         </div>
       )}
 

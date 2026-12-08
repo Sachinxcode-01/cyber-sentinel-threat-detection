@@ -39,6 +39,19 @@ describe('supabase env configuration and history sanitization', () => {
     );
   });
 
+  it('supports legacy ANON_KEY and quoted environment values', () => {
+    const legacyEnv = {
+      NEXT_PUBLIC_SUPABASE_URL: '"https://vvqrxjktuqwlhofayzqz.supabase.co/"',
+      NEXT_PUBLIC_SUPABASE_ANON_KEY: '"legacy_anon_key_value"',
+      SUPABASE_SERVICE_ROLE_KEY: 'service_role_secret_value',
+    };
+    expect(getSupabasePublicConfig(legacyEnv)).toEqual({
+      url: 'https://vvqrxjktuqwlhofayzqz.supabase.co',
+      publishableKey: 'legacy_anon_key_value',
+    });
+    expect(getSupabaseSecretKey(legacyEnv)).toBe('service_role_secret_value');
+  });
+
   it('redacts sensitive secrets and defangs URLs before storage', () => {
     const sanitized = sanitizePreviewForStorage(
       'OTP: 849201 Bearer secretTokenXYZ123 https://sbi-login.example/kyc',

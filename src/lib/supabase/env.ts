@@ -7,9 +7,13 @@ export interface SupabasePublicConfig {
 
 const PLACEHOLDER_MARKERS = ['REPLACE_WITH_', 'YOUR_', '•'];
 
+function normalizeEnvValue(value: string | undefined): string {
+  if (!value) return '';
+  return value.trim().replace(/^(['"])(.*)\1$/, '$2').trim();
+}
+
 function isConfiguredValue(value: string | undefined): value is string {
-  if (!value) return false;
-  const trimmed = value.trim();
+  const trimmed = normalizeEnvValue(value);
   if (!trimmed) return false;
   return !PLACEHOLDER_MARKERS.some((marker) => trimmed.includes(marker));
 }
@@ -19,23 +23,26 @@ export function getSupabasePublicConfig(
 ): SupabasePublicConfig | null {
   const url = envSource.NEXT_PUBLIC_SUPABASE_URL ?? envSource.SUPABASE_URL;
   const publishableKey =
-    envSource.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? envSource.SUPABASE_PUBLISHABLE_KEY;
+    envSource.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ??
+    envSource.SUPABASE_PUBLISHABLE_KEY ??
+    envSource.NEXT_PUBLIC_SUPABASE_ANON_KEY ??
+    envSource.SUPABASE_ANON_KEY;
 
   if (!isConfiguredValue(url) || !isConfiguredValue(publishableKey)) {
     return null;
   }
 
   return {
-    url: url.trim().replace(/\/+$/, ''),
-    publishableKey: publishableKey.trim(),
+    url: normalizeEnvValue(url).replace(/\/+$/, ''),
+    publishableKey: normalizeEnvValue(publishableKey),
   };
 }
 
 export function getSupabaseSecretKey(
   envSource: Record<string, string | undefined> = process.env,
 ): string | null {
-  const secretKey = envSource.SUPABASE_SECRET_KEY;
-  return isConfiguredValue(secretKey) ? secretKey.trim() : null;
+  const secretKey = envSource.SUPABASE_SECRET_KEY ?? envSource.SUPABASE_SERVICE_ROLE_KEY;
+  return isConfiguredValue(secretKey) ? normalizeEnvValue(secretKey) : null;
 }
 
 export function getSupabaseJwksUrl(
