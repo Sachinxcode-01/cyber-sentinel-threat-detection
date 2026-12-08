@@ -111,3 +111,52 @@ body {
 .cs-auth-input::placeholder {
   color: #6b7476;
 }
+
+.cs-contact-field {
+  border-color: #1c292b;
+}
+
+.cs-contact-field:focus {
+  border-color: #19c0ba;
+}
+
+.cs-contact-field::placeholder {
+  color: #8a9496;
+}
+
+.cs-header-search {
+  border-color: #1a2628;
+}
+
+.cs-header-search:focus {
+  border-color: #19c0ba;
+}
+
+.cs-header-search::placeholder {
+  color: #8a9496;
+}
+
+.cs-scanner-field {
+  border-color: #1b2c2f;
+}
+
+.cs-scanner-field:focus {
+  border-color: #19c0ba;
+}
+
+.cs-scanner-field::placeholder {
+  color: #6b7476;
+}
+
+.cs-danger-input {
+  border-color: #5b2227;
+}
+
+.cs-danger-input:focus {
+  border-color: #ef4444;
+}
+
+.cs-input-error,
+.cs-input-error:focus {
+  border-color: #ef4444;
+}

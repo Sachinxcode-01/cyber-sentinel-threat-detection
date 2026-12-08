@@ -1,0 +1,12 @@
+{
+  "version": "2026.12.0-phase04",
+  "category": "government-and-utility",
+  "patterns": [
+    "electricity connection will be disconnected tonight",
+    "pm kisan kyc update fee",
+    "e-challan pending court notice",
+    "income tax refund claim link",
+    "trai sim deactivation notice",
+    "aadhaar suspended verification"
+  ]
+}

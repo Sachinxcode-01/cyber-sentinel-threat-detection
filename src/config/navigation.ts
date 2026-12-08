@@ -8,6 +8,9 @@ export interface NavItem {
     | 'LayoutGrid'
     | 'ScanSearch'
     | 'MailWarning'
+    | 'MailCheck'
+    | 'Smartphone'
+    | 'MessageSquareWarning'
     | 'Link2'
     | 'ShieldAlert'
     | 'AppWindow'
@@ -45,6 +48,27 @@ export const WORKSPACE_NAV_ITEMS: readonly NavItem[] = [
     label: 'Phishing Detection',
     href: '/scan/phishing',
     iconName: 'MailWarning',
+    group: 'detection',
+  },
+  {
+    id: 'email-security',
+    label: 'Email Security',
+    href: '/scan/email',
+    iconName: 'MailCheck',
+    group: 'detection',
+  },
+  {
+    id: 'sms-fraud',
+    label: 'SMS Fraud Detector',
+    href: '/scan/sms',
+    iconName: 'Smartphone',
+    group: 'detection',
+  },
+  {
+    id: 'whatsapp-security',
+    label: 'WhatsApp & Messaging',
+    href: '/scan/whatsapp',
+    iconName: 'MessageSquareWarning',
     group: 'detection',
   },
   {

@@ -1,0 +1,62 @@
+[
+  {
+    "id": "p4-legit-banking",
+    "channel": "sms",
+    "content": "Your monthly bank account statement for November is ready on the official portal. Please contact your home branch for any questions.",
+    "expectedMaxScore": 19
+  },
+  {
+    "id": "p4-legit-otp-warning",
+    "channel": "sms",
+    "content": "Security warning: Never share your OTP, ATM PIN, UPI PIN, or password with anyone, even if they claim to be bank staff.",
+    "expectedMaxScore": 19
+  },
+  {
+    "id": "p4-legit-payment-reminder",
+    "channel": "email",
+    "content": "Friendly reminder: Your electricity invoice for October ($84.20) is due on Friday. You can view your bill inside your utility account portal.",
+    "expectedMaxScore": 19
+  },
+  {
+    "id": "p4-legit-delivery",
+    "channel": "sms",
+    "content": "Your parcel from Example Store has shipped and is expected to arrive on Thursday between 2 PM and 5 PM.",
+    "expectedMaxScore": 19
+  },
+  {
+    "id": "p4-legit-employment",
+    "channel": "email",
+    "content": "Thank you for interviewing for the Backend Engineer role. Our recruiting coordinator will share next-step interview availability this week.",
+    "expectedMaxScore": 19
+  },
+  {
+    "id": "p4-legit-investment-news",
+    "channel": "general-text",
+    "content": "Market update: Quarterly index fund reports and dividend announcements will be published on Friday after market close.",
+    "expectedMaxScore": 19
+  },
+  {
+    "id": "p4-legit-cyber-article",
+    "channel": "general-text",
+    "content": "News report: According to police, scammers often pretend to be customer support agents, claim KYC is suspended, and pressure victims to share OTPs or install AnyDesk.",
+    "expectedMaxScore": 19
+  },
+  {
+    "id": "p4-legit-account-verification",
+    "channel": "email",
+    "content": "Welcome to Example Workspace! Your sign-up is almost complete. If you did not create this account, you can safely ignore this message.",
+    "expectedMaxScore": 19
+  },
+  {
+    "id": "p4-legit-support",
+    "channel": "whatsapp",
+    "content": "Hi Alex, thanks for contacting Example Support. Your ticket #4412 has been logged and an engineer will reply within one business day.",
+    "expectedMaxScore": 19
+  },
+  {
+    "id": "p4-legit-govt-advisory",
+    "channel": "sms",
+    "content": "Official RBI advisory: Banks will never ask for your password, PIN, or OTP over phone or SMS. Report cyber fraud at 1930 or cybercrime.gov.in.",
+    "expectedMaxScore": 19
+  }
+]

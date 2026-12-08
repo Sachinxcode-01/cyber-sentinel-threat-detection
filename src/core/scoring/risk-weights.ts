@@ -1,5 +1,5 @@
-export const SCORING_ENGINE_VERSION = '3.0.0-phase03';
-export const RULES_VERSION = '2026.12.0-phase03';
+export const SCORING_ENGINE_VERSION = '4.0.0-phase04';
+export const RULES_VERSION = '2026.12.0-phase04';
 
 /**
  * Centralized, versioned heuristic & intelligence signal weights (not statistical probabilities).
@@ -33,6 +33,19 @@ export const SIGNAL_WEIGHTS = {
   'crypto-scam-indicator': 25,
   'newly-registered-domain': 25,
   'external-threat-intelligence': 45,
+  'sender-impersonation': 20,
+  'reply-to-mismatch': 12,
+  'authentication-anomaly': 14,
+  'attachment-risk': 22,
+  'employment-scam': 22,
+  'investment-scam': 24,
+  'delivery-scam': 18,
+  'support-impersonation': 20,
+  'payment-redirection': 22,
+  'bec-indicator': 24,
+  'reward-manipulation': 15,
+  'verification-avoidance': 14,
+  'trust-exploitation': 16,
 } as const;
 
 export type SignalGroupKey = keyof typeof SIGNAL_WEIGHTS;
@@ -66,5 +79,57 @@ export const SIGNAL_GROUP_LABELS: Record<string, { label: string; cap: number }>
   'external-threat-intelligence': {
     label: 'Verified External Threat Listing',
     cap: 45,
+  },
+  'sender-impersonation': {
+    label: 'Sender Domain / Display Name Impersonation',
+    cap: 25,
+  },
+  'reply-to-mismatch': {
+    label: 'Suspicious Reply-To / Return-Path Divergence',
+    cap: 15,
+  },
+  'authentication-anomaly': {
+    label: 'Reported Email Authentication Failure',
+    cap: 16,
+  },
+  'attachment-risk': {
+    label: 'High-Risk Attachment Metadata Indicator',
+    cap: 25,
+  },
+  'employment-scam': {
+    label: 'Unsolicited Job / Task Scam Indicators',
+    cap: 22,
+  },
+  'investment-scam': {
+    label: 'Unrealistic Investment / Crypto Return Lure',
+    cap: 24,
+  },
+  'delivery-scam': {
+    label: 'Fake Delivery / Customs Fee Lure',
+    cap: 20,
+  },
+  'support-impersonation': {
+    label: 'Fake Customer Support Impersonation',
+    cap: 22,
+  },
+  'payment-redirection': {
+    label: 'Payment Redirection / Invoice Diversion',
+    cap: 24,
+  },
+  'bec-indicator': {
+    label: 'Business Email Compromise (BEC) Indicators',
+    cap: 25,
+  },
+  'reward-manipulation': {
+    label: 'Reward / Cashback Manipulation',
+    cap: 16,
+  },
+  'verification-avoidance': {
+    label: 'Verification Avoidance Pressure',
+    cap: 16,
+  },
+  'trust-exploitation': {
+    label: 'Personal Trust / Emergency Impersonation',
+    cap: 18,
   },
 };

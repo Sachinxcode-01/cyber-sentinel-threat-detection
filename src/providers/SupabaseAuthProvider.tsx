@@ -42,18 +42,10 @@ export function SupabaseAuthProvider({ children }: { children: ReactNode }) {
 
     try {
       const {
-        data: { session },
-      } = await supabase.auth.getSession();
-
-      if (!session) {
-        setUser(null);
-        return;
-      }
-
-      const {
         data: { user: verifiedUser },
+        error,
       } = await supabase.auth.getUser();
-      setUser(verifiedUser ?? null);
+      setUser(!error && verifiedUser ? verifiedUser : null);
     } catch {
       setUser(null);
     } finally {
@@ -68,22 +60,16 @@ export function SupabaseAuthProvider({ children }: { children: ReactNode }) {
 
     let cancelled = false;
 
-    async function hydrateSession() {
+    async function hydrateUser() {
       if (!supabase) return;
       try {
         const {
-          data: { session },
-        } = await supabase.auth.getSession();
-
-        if (!session) {
-          if (!cancelled) setUser(null);
-          return;
-        }
-
-        const {
           data: { user: verifiedUser },
+          error,
         } = await supabase.auth.getUser();
-        if (!cancelled) setUser(verifiedUser ?? null);
+        if (!cancelled) {
+          setUser(!error && verifiedUser ? verifiedUser : null);
+        }
       } catch {
         if (!cancelled) setUser(null);
       } finally {
@@ -91,13 +77,33 @@ export function SupabaseAuthProvider({ children }: { children: ReactNode }) {
       }
     }
 
-    void hydrateSession();
+    void hydrateUser();
 
     const {
       data: { subscription },
-    } = supabase.auth.onAuthStateChange((_event, session) => {
-      setUser(session?.user ?? null);
-      setIsLoading(false);
+    } = supabase.auth.onAuthStateChange((event) => {
+      if (event === 'SIGNED_OUT') {
+        setUser(null);
+        setIsLoading(false);
+        return;
+      }
+
+      if (event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED' || event === 'USER_UPDATED') {
+        void supabase.auth
+          .getUser()
+          .then(({ data, error }) => {
+            if (!cancelled) {
+              setUser(!error && data.user ? data.user : null);
+              setIsLoading(false);
+            }
+          })
+          .catch(() => {
+            if (!cancelled) {
+              setUser(null);
+              setIsLoading(false);
+            }
+          });
+      }
     });
 
     return () => {

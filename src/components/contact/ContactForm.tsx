@@ -139,10 +139,8 @@ export function ContactForm() {
             placeholder="Aarav Sharma"
             {...register('name')}
             className={cn(
-              'w-full rounded-[8px] border bg-[#060D0F] px-3 py-2 text-[12.5px] text-[#FBFBFB] placeholder:text-[#8A9496] focus:outline-none',
-              errors.name
-                ? 'border-[#EF4444] focus:border-[#EF4444]'
-                : 'border-[#1C292B] focus:border-[#19C0BA]',
+              'cs-contact-field w-full rounded-lg border bg-[#060D0F] px-3 py-2 text-[12.5px] text-[#FBFBFB] focus:outline-none',
+              errors.name && 'cs-input-error',
             )}
           />
           {errors.name && (
@@ -166,10 +164,8 @@ export function ContactForm() {
             placeholder="name@example.com"
             {...register('email')}
             className={cn(
-              'w-full rounded-[8px] border bg-[#060D0F] px-3 py-2 text-[12.5px] text-[#FBFBFB] placeholder:text-[#8A9496] focus:outline-none',
-              errors.email
-                ? 'border-[#EF4444] focus:border-[#EF4444]'
-                : 'border-[#1C292B] focus:border-[#19C0BA]',
+              'cs-contact-field w-full rounded-lg border bg-[#060D0F] px-3 py-2 text-[12.5px] text-[#FBFBFB] focus:outline-none',
+              errors.email && 'cs-input-error',
             )}
           />
           {errors.email && (
@@ -195,10 +191,8 @@ export function ContactForm() {
             aria-describedby={errors.category ? 'contact-category-error' : undefined}
             {...register('category')}
             className={cn(
-              'w-full rounded-[8px] border bg-[#060D0F] px-3 py-2 text-[12.5px] text-[#FBFBFB] focus:outline-none',
-              errors.category
-                ? 'border-[#EF4444] focus:border-[#EF4444]'
-                : 'border-[#1C292B] focus:border-[#19C0BA]',
+              'cs-contact-field w-full rounded-lg border bg-[#060D0F] px-3 py-2 text-[12.5px] text-[#FBFBFB] focus:outline-none',
+              errors.category && 'cs-input-error',
             )}
           >
             {CONTACT_CATEGORIES.map((opt) => (
@@ -230,10 +224,8 @@ export function ContactForm() {
             placeholder="Brief summary of the issue or scam pattern"
             {...register('subject')}
             className={cn(
-              'w-full rounded-[8px] border bg-[#060D0F] px-3 py-2 text-[12.5px] text-[#FBFBFB] placeholder:text-[#8A9496] focus:outline-none',
-              errors.subject
-                ? 'border-[#EF4444] focus:border-[#EF4444]'
-                : 'border-[#1C292B] focus:border-[#19C0BA]',
+              'cs-contact-field w-full rounded-lg border bg-[#060D0F] px-3 py-2 text-[12.5px] text-[#FBFBFB] focus:outline-none',
+              errors.subject && 'cs-input-error',
             )}
           />
           {errors.subject && (
@@ -262,10 +254,8 @@ export function ContactForm() {
           placeholder="Describe what happened, the domain/sender pattern, or how we can help..."
           {...register('message')}
           className={cn(
-            'w-full resize-y rounded-[8px] border bg-[#060D0F] px-3 py-2 text-[12.5px] leading-relaxed text-[#FBFBFB] placeholder:text-[#8A9496] focus:outline-none',
-            errors.message
-              ? 'border-[#EF4444] focus:border-[#EF4444]'
-              : 'border-[#1C292B] focus:border-[#19C0BA]',
+            'cs-contact-field w-full resize-y rounded-lg border bg-[#060D0F] px-3 py-2 text-[12.5px] leading-relaxed text-[#FBFBFB] focus:outline-none',
+            errors.message && 'cs-input-error',
           )}
         />
         {errors.message && (
@@ -312,7 +302,7 @@ export function ContactForm() {
         <button
           type="submit"
           disabled={isSubmitting}
-          className="inline-flex items-center gap-2 rounded-[8px] bg-[#19C0BA] px-4 py-2 text-[12px] font-medium text-[#020607] transition-colors hover:bg-[#37E5DB] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#37E5DB] disabled:cursor-not-allowed disabled:opacity-60"
+          className="inline-flex items-center gap-2 rounded-lg bg-[#19C0BA] px-4 py-2 text-[12px] font-medium text-[#020607] transition-colors hover:bg-[#37E5DB] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#37E5DB] disabled:cursor-not-allowed disabled:opacity-60"
         >
           {isSubmitting ? (
             <>

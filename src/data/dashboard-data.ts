@@ -2,6 +2,7 @@ import { buildRadarDimensionsForScan } from '@/components/risk/risk-radar';
 import type { ScanResult, ThreatCategory } from '@/core/detection/types';
 import { getRiskLevelMeta } from '@/core/scoring/risk-levels';
 import type {
+  CommunicationSessionStats,
   DashboardDataset,
   DataMode,
   RecentIndicatorSummary,
@@ -57,6 +58,21 @@ function emptyCategoryCounts(): Record<ThreatCategory, number> {
   };
 }
 
+function emptyCommunicationStats(): CommunicationSessionStats {
+  return {
+    phishingAssessments: 0,
+    emailAssessments: 0,
+    smsAssessments: 0,
+    messagingAssessments: 0,
+    highRiskCommunications: 0,
+    criticalFindings: 0,
+    credentialIndicators: 0,
+    impersonationIndicators: 0,
+    financialFraudIndicators: 0,
+    socialEngineeringIndicators: 0,
+  };
+}
+
 function buildEmptyDataset(
   mode: 'live' | 'empty',
   timeRange: TimeRangeFilter,
@@ -66,6 +82,7 @@ function buildEmptyDataset(
     isIllustrative: false,
     sessionCount: 0,
     categoryCounts: emptyCategoryCounts(),
+    communicationStats: emptyCommunicationStats(),
     recentIndicators: [],
     metrics: [
       {
@@ -236,9 +253,45 @@ function buildLiveSessionDataset(
   const lowCount = filtered.filter((r) => r.riskLevel === 'low').length;
 
   const categoryCounts = emptyCategoryCounts();
+  const communicationStats = emptyCommunicationStats();
+
   for (const r of filtered) {
     for (const cat of r.categories) {
       categoryCounts[cat] = (categoryCounts[cat] ?? 0) + 1;
+    }
+
+    const ch = r.channel ?? r.communicationAssessment?.channel ?? 'unknown';
+    const isCommScan =
+      ch === 'email' || ch === 'sms' || ch === 'whatsapp' || ch === 'notification' || r.categories.includes('phishing');
+    if (r.categories.includes('phishing')) communicationStats.phishingAssessments += 1;
+    if (ch === 'email') communicationStats.emailAssessments += 1;
+    if (ch === 'sms') communicationStats.smsAssessments += 1;
+    if (ch === 'whatsapp' || ch === 'notification') communicationStats.messagingAssessments += 1;
+    if (isCommScan && (r.riskLevel === 'high' || r.riskLevel === 'critical')) {
+      communicationStats.highRiskCommunications += 1;
+    }
+
+    for (const f of r.findings) {
+      if (f.severity === 'critical') communicationStats.criticalFindings += 1;
+      if (f.signalGroup === 'credential-solicitation') communicationStats.credentialIndicators += 1;
+      if (
+        f.signalGroup === 'brand-impersonation' ||
+        f.signalGroup === 'sender-impersonation' ||
+        f.signalGroup === 'authority-impersonation' ||
+        f.signalGroup === 'support-impersonation'
+      ) {
+        communicationStats.impersonationIndicators += 1;
+      }
+      if (
+        f.category === 'financial-fraud' ||
+        f.signalGroup === 'financial-demand' ||
+        f.signalGroup === 'payment-redirection'
+      ) {
+        communicationStats.financialFraudIndicators += 1;
+      }
+      if (f.category === 'social-engineering') {
+        communicationStats.socialEngineeringIndicators += 1;
+      }
     }
   }
 
@@ -346,6 +399,7 @@ function buildLiveSessionDataset(
     isIllustrative: false,
     sessionCount: totalScans,
     categoryCounts,
+    communicationStats,
     recentIndicators,
     metrics: [
       {
@@ -494,6 +548,7 @@ export function getDashboardDataset({
       'social-engineering': 709,
       unknown: 0,
     },
+    communicationStats: emptyCommunicationStats(),
     recentIndicators: [],
     metrics: [
       {

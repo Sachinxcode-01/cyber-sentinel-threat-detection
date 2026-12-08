@@ -76,7 +76,7 @@ export function RiskGauge({ score, riskLevel, scanId }: RiskGaugeProps) {
     <div ref={containerRef} className="flex flex-col items-center">
       <svg
         viewBox={`0 0 ${size} ${size}`}
-        className="h-[168px] w-[168px]"
+        className="h-42 w-42"
         role="img"
         aria-label={`Indicator-based risk score ${boundedScore} out of 100, classified as ${meta.label}`}
       >

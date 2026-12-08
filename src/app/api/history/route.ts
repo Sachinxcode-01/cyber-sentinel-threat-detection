@@ -1,4 +1,7 @@
 import { NextResponse } from 'next/server';
+import { validateApiCsrf } from '@/core/security/csrf';
+import { accountMutationRateLimiter } from '@/core/security/rate-limit';
+import { getClientIpKey } from '@/core/security/request-guards';
 import { createSupabaseRequestContext } from '@/lib/supabase/context';
 import {
   persistScanRequestSchema,
@@ -50,6 +53,11 @@ function mapRowToRecord(row: DbScanHistoryRow): ScanHistoryRecord {
 }
 
 export async function GET(request: Request) {
+  const rate = accountMutationRateLimiter.check(`history-read:${getClientIpKey(request)}`);
+  if (!rate.allowed) {
+    return errorResponse('RATE_LIMIT_EXCEEDED', 'Too many requests. Please wait a moment.', 429);
+  }
+
   const { data: ctx, error } = await createSupabaseRequestContext(request);
   if (error || !ctx || !ctx.userClaims) {
     const status = error?.status === 503 ? 503 : 401;
@@ -65,11 +73,12 @@ export async function GET(request: Request) {
     .select(
       'id, scan_id, input_type, risk_score, risk_level, categories, findings_count, analyzed_content_preview, summary_payload, analyzed_at',
     )
+    .eq('user_id', ctx.userClaims.id)
     .order('analyzed_at', { ascending: false })
     .limit(50);
 
   if (dbError) {
-    return errorResponse('HISTORY_FETCH_FAILED', dbError.message, 500);
+    return errorResponse('HISTORY_FETCH_FAILED', 'Unable to load synced scan history.', 500);
   }
 
   const rows = (data ?? []) as DbScanHistoryRow[];
@@ -86,6 +95,16 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
+  const csrf = validateApiCsrf(request);
+  if (!csrf.ok) {
+    return errorResponse('FORBIDDEN_ORIGIN', csrf.reason, 403);
+  }
+
+  const rate = accountMutationRateLimiter.check(`history-write:${getClientIpKey(request)}`);
+  if (!rate.allowed) {
+    return errorResponse('RATE_LIMIT_EXCEEDED', 'Too many requests. Please wait a moment.', 429);
+  }
+
   const contentType = request.headers.get('content-type') ?? '';
   if (!contentType.toLowerCase().includes('application/json')) {
     return errorResponse('UNSUPPORTED_MEDIA_TYPE', 'Content-Type must be application/json.', 415);
@@ -153,7 +172,7 @@ export async function POST(request: Request) {
     .single();
 
   if (dbError) {
-    return errorResponse('HISTORY_SAVE_FAILED', dbError.message, 500);
+    return errorResponse('HISTORY_SAVE_FAILED', 'Unable to save sanitized scan summary.', 500);
   }
 
   return NextResponse.json(
@@ -169,6 +188,16 @@ export async function POST(request: Request) {
 }
 
 export async function DELETE(request: Request) {
+  const csrf = validateApiCsrf(request);
+  if (!csrf.ok) {
+    return errorResponse('FORBIDDEN_ORIGIN', csrf.reason, 403);
+  }
+
+  const rate = accountMutationRateLimiter.check(`history-delete:${getClientIpKey(request)}`);
+  if (!rate.allowed) {
+    return errorResponse('RATE_LIMIT_EXCEEDED', 'Too many requests. Please wait a moment.', 429);
+  }
+
   const { data: ctx, error } = await createSupabaseRequestContext(request);
   if (error || !ctx || !ctx.userClaims) {
     const status = error?.status === 503 ? 503 : 401;
@@ -186,7 +215,7 @@ export async function DELETE(request: Request) {
   const { error: dbError } = scanId ? await query.eq('scan_id', scanId) : await query;
 
   if (dbError) {
-    return errorResponse('HISTORY_DELETE_FAILED', dbError.message, 500);
+    return errorResponse('HISTORY_DELETE_FAILED', 'Unable to delete scan history records.', 500);
   }
 
   return NextResponse.json(

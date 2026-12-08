@@ -53,7 +53,7 @@ export function DetectionEnginePanel({ data, isIllustrative }: DetectionEnginePa
         {tiles.map((tile) => (
           <div
             key={tile.label}
-            className="flex flex-col justify-between rounded-[8px] border border-[#182325] bg-[#0D1416] px-2.5 py-2"
+            className="flex flex-col justify-between rounded-lg border border-[#182325] bg-[#0D1416] px-2.5 py-2"
           >
             <div className="flex items-center justify-between gap-1">
               <span className="text-[10.5px] text-[#8E9597]">{tile.label}</span>
@@ -84,7 +84,7 @@ export function DetectionEnginePanel({ data, isIllustrative }: DetectionEnginePa
                     <span className="truncate text-[#C5CCCD]">{item.label}</span>
                     <span className="cs-mono-meta text-[#9A9E9F]">{item.percent}%</span>
                   </div>
-                  <div className="cs-hatched-track h-[5px] w-full overflow-hidden rounded-full">
+                  <div className="cs-hatched-track h-1.25 w-full overflow-hidden rounded-full">
                     <div
                       className={cn(
                         'h-full rounded-full transition-all duration-300',

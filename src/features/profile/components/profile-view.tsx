@@ -1,0 +1,311 @@
+'use client';
+
+import { useState } from 'react';
+import Image from 'next/image';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { zodResolver } from '@hookform/resolvers/zod';
+import {
+  AlertTriangle,
+  Calendar,
+  CheckCircle2,
+  KeyRound,
+  Loader2,
+  Mail,
+  Settings,
+  ShieldCheck,
+  UserRound,
+} from 'lucide-react';
+import { useForm } from 'react-hook-form';
+import { updateProfileAction } from '@/features/profile/actions/update-profile.action';
+import {
+  updateProfileSchema,
+  type UpdateProfileInput,
+} from '@/features/profile/schemas/profile.schema';
+import type { UserProfileViewData } from '@/features/profile/types/profile.types';
+import { useSupabaseAuth } from '@/providers/SupabaseAuthProvider';
+import { cn } from '@/lib/utils';
+
+interface ProfileViewProps {
+  profile: UserProfileViewData;
+}
+
+function formatProviderName(provider: string): string {
+  if (provider === 'google') return 'Google OAuth';
+  if (provider === 'email') return 'Email & Password';
+  return provider.charAt(0).toUpperCase() + provider.slice(1);
+}
+
+function getInitials(name: string): string {
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  if (parts.length >= 2) {
+    return `${parts[0]?.[0] ?? ''}${parts[1]?.[0] ?? ''}`.toUpperCase();
+  }
+  return name.slice(0, 2).toUpperCase() || 'CS';
+}
+
+export function ProfileView({ profile }: ProfileViewProps) {
+  const router = useRouter();
+  const { refreshUser } = useSupabaseAuth();
+  const [avatarFailed, setAvatarFailed] = useState(false);
+  const [statusMessage, setStatusMessage] = useState<string | null>(null);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+
+  const {
+    register,
+    handleSubmit,
+    formState: { errors, isSubmitting },
+  } = useForm<UpdateProfileInput>({
+    resolver: zodResolver(updateProfileSchema),
+    defaultValues: {
+      fullName: profile.fullName,
+    },
+  });
+
+  const onSubmit = async (values: UpdateProfileInput) => {
+    setStatusMessage(null);
+    setErrorMessage(null);
+
+    const outcome = await updateProfileAction({ fullName: values.fullName });
+    if (!outcome.ok) {
+      setErrorMessage(outcome.message);
+      return;
+    }
+
+    await refreshUser();
+    router.refresh();
+    setStatusMessage('Your profile has been updated.');
+  };
+
+  const formattedCreatedAt = new Date(profile.createdAt).toLocaleDateString('en-US', {
+    year: 'numeric',
+    month: 'short',
+    day: 'numeric',
+  });
+
+  return (
+    <div className="mx-auto w-full max-w-5xl px-4 py-6 md:px-6">
+      <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h1 className="cs-title-page">My Profile</h1>
+          <p className="cs-subtitle-page mt-1">
+            Manage your CyberSentinel display identity, connected providers, and account shortcuts.
+          </p>
+        </div>
+
+        <Link
+          href="/settings/account"
+          className="inline-flex items-center gap-1.5 rounded-lg border border-[#1E3B3E] bg-[#132728] px-3.5 py-2 text-[12px] font-medium text-[#37E5DB] transition-colors hover:bg-[#193537]"
+        >
+          <Settings className="h-3.5 w-3.5" aria-hidden="true" />
+          <span>Account Settings</span>
+        </Link>
+      </div>
+
+      {!profile.schemaReady && (
+        <div
+          role="status"
+          className="mb-4 rounded-lg border border-[#3F3412] bg-[#26200D]/75 p-3 text-[11.5px] text-[#FDE68A]"
+        >
+          Database profile tables (<code className="font-mono">public.profiles</code> /{' '}
+          <code className="font-mono">public.user_preferences</code>) are awaiting SQL migration
+          deployment on this Supabase project. Identity fields continue reading from verified
+          Supabase Auth metadata.
+        </div>
+      )}
+
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
+        {/* Identity Summary Card */}
+        <section className="cs-card p-5 lg:col-span-5" aria-label="Account identity summary">
+          <div className="flex items-center gap-3.5">
+            <div className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-[#1E3B3E] bg-[#102325] text-[15px] font-semibold text-[#37E5DB]">
+              {profile.avatarUrl && !avatarFailed ? (
+                <Image
+                  src={profile.avatarUrl}
+                  alt={profile.fullName}
+                  width={56}
+                  height={56}
+                  unoptimized
+                  onError={() => setAvatarFailed(true)}
+                  className="h-full w-full object-cover"
+                />
+              ) : (
+                <span>{getInitials(profile.fullName)}</span>
+              )}
+            </div>
+
+            <div className="min-w-0">
+              <h2 className="truncate text-[16px] font-semibold text-[#FBFBFB]">
+                {profile.fullName}
+              </h2>
+              <p className="truncate text-[12px] text-[#9A9E9F]">
+                {profile.email ?? 'Email managed by provider'}
+              </p>
+            </div>
+          </div>
+
+          <dl className="mt-5 space-y-3 border-t border-[#162325] pt-4 text-[12px]">
+            <div className="flex items-center justify-between gap-2">
+              <dt className="flex items-center gap-1.5 text-[#8A9496]">
+                <Mail className="h-3.5 w-3.5 text-[#19C0BA]" aria-hidden="true" />
+                <span>Email verification</span>
+              </dt>
+              <dd
+                className={cn(
+                  'rounded px-2 py-0.5 text-[10.5px] font-medium',
+                  profile.emailVerified
+                    ? 'border border-[#1B3A3C] bg-[#102627] text-[#37E5DB]'
+                    : 'border border-[#3F3412] bg-[#26200D] text-[#FDE68A]',
+                )}
+              >
+                {profile.emailVerified ? 'Verified' : 'Pending verification'}
+              </dd>
+            </div>
+
+            <div className="flex items-center justify-between gap-2">
+              <dt className="flex items-center gap-1.5 text-[#8A9496]">
+                <Calendar className="h-3.5 w-3.5 text-[#19C0BA]" aria-hidden="true" />
+                <span>Account created</span>
+              </dt>
+              <dd className="cs-mono-meta text-[#E6EBEB]">{formattedCreatedAt}</dd>
+            </div>
+
+            <div className="flex items-start justify-between gap-2">
+              <dt className="flex items-center gap-1.5 text-[#8A9496]">
+                <KeyRound className="h-3.5 w-3.5 text-[#19C0BA]" aria-hidden="true" />
+                <span>Sign-in providers</span>
+              </dt>
+              <dd className="flex flex-wrap justify-end gap-1.5">
+                {profile.providers.length > 0 ? (
+                  profile.providers.map((provider) => (
+                    <span
+                      key={provider}
+                      className="rounded border border-[#1E3B3E] bg-[#0D1E20] px-2 py-0.5 text-[10.5px] text-[#37E5DB]"
+                    >
+                      {formatProviderName(provider)}
+                    </span>
+                  ))
+                ) : (
+                  <span className="text-[#9A9E9F]">Supabase Auth</span>
+                )}
+              </dd>
+            </div>
+          </dl>
+
+          <div className="mt-5 grid grid-cols-2 gap-2 border-t border-[#162325] pt-4 text-[11.5px]">
+            <Link
+              href="/settings/security"
+              className="rounded-lg border border-[#1C292B] bg-[#0B1113] px-3 py-2 text-center text-[#DDE4E4] transition-colors hover:border-[#19C0BA] hover:text-[#37E5DB]"
+            >
+              Security Settings
+            </Link>
+            <Link
+              href="/settings/privacy"
+              className="rounded-lg border border-[#1C292B] bg-[#0B1113] px-3 py-2 text-center text-[#DDE4E4] transition-colors hover:border-[#19C0BA] hover:text-[#37E5DB]"
+            >
+              Privacy Controls
+            </Link>
+          </div>
+        </section>
+
+        {/* Editable Profile Form */}
+        <section className="cs-card p-5 lg:col-span-7" aria-labelledby="edit-profile-heading">
+          <div className="mb-4 flex items-center gap-2">
+            <UserRound className="h-4 w-4 text-[#19C0BA]" aria-hidden="true" />
+            <h2 id="edit-profile-heading" className="cs-card-title text-[14px]">
+              Profile Details
+            </h2>
+          </div>
+
+          {errorMessage && (
+            <div
+              role="alert"
+              className="mb-4 flex items-start gap-2 rounded-lg border border-[#4A1C20] bg-[#2B1215] px-3 py-2.5 text-[11.5px] text-[#FCA5A5]"
+            >
+              <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              <span>{errorMessage}</span>
+            </div>
+          )}
+
+          {statusMessage && (
+            <div
+              role="status"
+              className="mb-4 flex items-start gap-2 rounded-lg border border-[#1B3A3C] bg-[#102627] px-3 py-2.5 text-[11.5px] text-[#37E5DB]"
+            >
+              <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              <span>{statusMessage}</span>
+            </div>
+          )}
+
+          <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
+            <div>
+              <label
+                htmlFor="profile-full-name"
+                className="mb-1.5 block text-[11.5px] font-medium text-[#C5CDCE]"
+              >
+                Display name
+              </label>
+              <input
+                id="profile-full-name"
+                type="text"
+                autoComplete="name"
+                aria-invalid={Boolean(errors.fullName)}
+                aria-describedby={errors.fullName ? 'profile-name-error' : undefined}
+                className={cn(
+                  'cs-auth-input h-10 w-full rounded-lg border bg-[#070D0E] px-3 text-[12.5px] text-[#FBFBFB] transition-colors focus:outline-none',
+                  errors.fullName ? 'border-[#EF4444]' : 'border-[#1C292B]',
+                )}
+                {...register('fullName')}
+              />
+              {errors.fullName && (
+                <p id="profile-name-error" role="alert" className="mt-1 text-[11px] text-[#FCA5A5]">
+                  {errors.fullName.message}
+                </p>
+              )}
+            </div>
+
+            <div>
+              <label
+                htmlFor="profile-email-readonly"
+                className="mb-1.5 block text-[11.5px] font-medium text-[#C5CDCE]"
+              >
+                Account email (managed via authentication)
+              </label>
+              <input
+                id="profile-email-readonly"
+                type="email"
+                readOnly
+                value={profile.email ?? ''}
+                className="h-10 w-full cursor-not-allowed rounded-lg border border-[#162325] bg-[#060B0C] px-3 text-[12.5px] text-[#8A9496] focus:outline-none"
+              />
+              <p className="mt-1 text-[11px] text-[#8A9496]">
+                To change your authentication email with verification, visit{' '}
+                <Link href="/settings/account" className="text-[#19C0BA] hover:underline">
+                  Account Settings
+                </Link>
+                .
+              </p>
+            </div>
+
+            <div className="flex items-center justify-between gap-3 pt-1">
+              <div className="flex items-center gap-1.5 text-[11px] text-[#8A9496]">
+                <ShieldCheck className="h-3.5 w-3.5 text-[#19C0BA]" aria-hidden="true" />
+                <span>Protected by Supabase Row Level Security</span>
+              </div>
+
+              <button
+                type="submit"
+                disabled={isSubmitting}
+                aria-busy={isSubmitting}
+                className="inline-flex h-9 items-center gap-2 rounded-lg border border-[#19C0BA]/65 bg-[#132E30] px-4 text-[12px] font-medium text-[#37E5DB] transition-colors hover:bg-[#183B3E] disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                {isSubmitting && <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />}
+                <span>{isSubmitting ? 'Saving...' : 'Save Profile'}</span>
+              </button>
+            </div>
+          </form>
+        </section>
+      </div>
+    </div>
+  );
+}

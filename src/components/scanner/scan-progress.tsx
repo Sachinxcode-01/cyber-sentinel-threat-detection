@@ -48,7 +48,7 @@ export function ScanProgress({ isScanning, completedScanId, durationMs }: ScanPr
   return (
     <div
       ref={rootRef}
-      className="flex flex-wrap items-center justify-between gap-2 rounded-[8px] border border-[#16282B] bg-[#071113]/90 px-3 py-1.5 text-[10.5px]"
+      className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#16282B] bg-[#071113]/90 px-3 py-1.5 text-[10.5px]"
     >
       <div className="flex items-center gap-2 text-[#C5CDCE]">
         {isScanning ? (

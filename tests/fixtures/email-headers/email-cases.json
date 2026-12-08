@@ -1,0 +1,26 @@
+[
+  {
+    "id": "email-spoof-auth-fail",
+    "label": "threat",
+    "rawEml": "From: \"State Bank of India Support\" <alert@sbi-verify-desk.example>\nReply-To: helpdesk.collect@gmail.com\nReturn-Path: <bounce@relay-mailer.example>\nSubject: Urgent KYC Suspension Notice\nDate: Tue, 08 Dec 2026 09:00:00 +0530\nMessage-ID: <1234@sbi-verify-desk.example>\nAuthentication-Results: mx.example.org; spf=fail smtp.mailfrom=relay-mailer.example; dkim=fail header.d=sbi-verify-desk.example; dmarc=fail header.from=sbi-verify-desk.example\nContent-Type: text/plain; charset=\"UTF-8\"\n\nDear Customer, your SBI KYC is suspended today. Click http://sbi-verify-desk.example/login and enter your OTP immediately to avoid account freeze.",
+    "expectedMinScore": 60
+  },
+  {
+    "id": "email-bec-redirection",
+    "label": "threat",
+    "rawEml": "From: \"Finance Director\" <director@corp-billing.example>\nReply-To: payments.update@outlook.com\nSubject: =?UTF-8?B?VXJnZW50IHdpcmUgdHJhbnNmZXI=?=\nContent-Type: text/plain; charset=\"UTF-8\"\n\nAre you at your desk for an urgent wire transfer? Bank details have changed—pay to this new account today and keep this transfer confidential until settled.",
+    "expectedMinScore": 50
+  },
+  {
+    "id": "email-malicious-attachment-html",
+    "label": "threat",
+    "rawEml": "From: \"Customs Desk\" <notice@customs-parcel.example>\nSubject: Parcel Clearance Invoice\nContent-Type: multipart/mixed; boundary=\"bnd-01\"\n\n--bnd-01\nContent-Type: text/html; charset=\"UTF-8\"\n\n<html><body><script>alert('xss')</script><img src=\"https://tracker.example/pixel.png\" width=\"1\" height=\"1\" /><p>Your parcel is held at customs. Urgent action required: open the attached invoice immediately.</p></body></html>\n--bnd-01\nContent-Type: application/pdf; name=\"invoice_details.pdf.exe\"\nContent-Disposition: attachment; filename=\"invoice_details.pdf.exe\"; size=42010\n\nTVqQAAMAAAAEAAAA\n--bnd-01--",
+    "expectedMinScore": 45
+  },
+  {
+    "id": "email-legit-newsletter",
+    "label": "benign",
+    "rawEml": "From: \"Example Engineering\" <digest@docs.example.org>\nReturn-Path: <bounces+123@amazonses.com>\nSubject: Weekly Architecture Digest\nDate: Tue, 08 Dec 2026 08:00:00 +0000\nAuthentication-Results: mx.example.org; spf=pass smtp.mailfrom=amazonses.com; dkim=pass header.d=docs.example.org; dmarc=pass header.from=docs.example.org\nContent-Type: text/plain; charset=\"UTF-8\"\n\nHi team, here is this week's engineering release summary and sprint review schedule at https://docs.example.org/releases.",
+    "expectedMaxScore": 19
+  }
+]

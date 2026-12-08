@@ -1,22 +1,34 @@
+import {
+  satisfiesRuleContext,
+  shouldSkipMatchByContext,
+} from '@/core/detection/context/context-matcher';
 import { mapNormalizedRangeToOriginal } from '@/core/detection/normalizer';
 import type {
+  CommunicationChannel,
+  CommunicationThreatCategory,
   DetectionFinding,
   DetectorContext,
   RiskLevel,
   ThreatCategory,
 } from '@/core/detection/types';
-import { redactSensitiveText } from '@/core/security/redaction';
+import { maskSensitiveEvidence } from '@/core/security/sensitive-data-redaction';
 import { truncateSafely } from '@/core/security/sanitization';
 
 export interface TextRuleDefinition {
   ruleId: string;
+  version?: string;
   signalGroup: string;
   category: ThreatCategory;
+  communicationCategory?: CommunicationThreatCategory;
+  channels?: readonly CommunicationChannel[];
   title: string;
   description: string;
   severity: RiskLevel;
   weight: number;
   pattern: RegExp;
+  requiredContext?: readonly string[];
+  exclusionContext?: readonly string[];
+  recommendationIds?: readonly string[];
   /** If true, skip when message is solely protective guidance (e.g. "never share your OTP"). */
   respectProtectiveContext?: boolean;
   /** If true, downgrade/skip when educational/news reporting context is detected. */
@@ -24,8 +36,6 @@ export interface TextRuleDefinition {
   /** If true, skip individual matches preceded by a local negation (e.g. "never share your OTP"). */
   skipWhenNegated?: boolean;
 }
-
-const NEGATION_PREFIX_RE = /\b(?:never|do\s+not|don't|dont|not\s+to|refuse\s+to|avoid)\s+$/i;
 
 const MAX_MATCHES_PER_RULE = 4;
 
@@ -40,10 +50,13 @@ export function evaluateTextRules(
   const findings: DetectionFinding[] = [];
 
   for (const rule of rules) {
-    if (rule.respectProtectiveContext && ctx.hasProtectiveGuidance) {
-      continue;
-    }
-    if (rule.respectEducationalContext && ctx.hasEducationalContext) {
+    if (
+      !satisfiesRuleContext(ctx, {
+        channels: rule.channels,
+        requiredContext: rule.requiredContext,
+        exclusionContext: rule.exclusionContext,
+      })
+    ) {
       continue;
     }
 
@@ -62,13 +75,6 @@ export function evaluateTextRules(
         continue;
       }
 
-      if (rule.skipWhenNegated) {
-        const prefix = ctx.normalized.slice(Math.max(0, match.index - 20), match.index);
-        if (NEGATION_PREFIX_RE.test(prefix)) {
-          continue;
-        }
-      }
-
       const normStart = match.index;
       const normEnd = normStart + match[0].length;
       const { startIndex, endIndex } = mapNormalizedRangeToOriginal(
@@ -78,14 +84,31 @@ export function evaluateTextRules(
         ctx.original.length,
       );
 
+      if (
+        shouldSkipMatchByContext({
+          ctx,
+          options: {
+            respectProtectiveContext: rule.respectProtectiveContext,
+            respectEducationalContext: rule.respectEducationalContext,
+            skipWhenNegated: rule.skipWhenNegated,
+          },
+          normMatchIndex: normStart,
+          origStartIndex: startIndex,
+        })
+      ) {
+        continue;
+      }
+
       const rawSlice = ctx.original.slice(startIndex, endIndex) || match[0];
-      const safeEvidence = truncateSafely(redactSensitiveText(rawSlice), 140);
+      const safeEvidence = truncateSafely(maskSensitiveEvidence(rawSlice), 140);
 
       findings.push({
         id: `${rule.ruleId}-${count + 1}-${startIndex}`,
         ruleId: rule.ruleId,
+        ruleVersion: rule.version ?? '2026.12.0-phase04',
         signalGroup: rule.signalGroup,
         category: rule.category,
+        communicationCategory: rule.communicationCategory,
         title: rule.title,
         description: rule.description,
         evidence: safeEvidence,

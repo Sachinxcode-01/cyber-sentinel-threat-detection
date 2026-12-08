@@ -1,0 +1,12 @@
+{
+  "version": "2026.12.0-phase04",
+  "category": "delivery-and-customs",
+  "patterns": [
+    "parcel held at customs",
+    "incomplete delivery address",
+    "pay redelivery fee",
+    "india post package suspended",
+    "courier customs clearance fee",
+    "fastag blacklisted"
+  ]
+}

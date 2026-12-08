@@ -26,3 +26,4 @@ blob-report/
 npm-debug.log*
 .DS_Store
 Thumbs.db
+supabase/.temp/

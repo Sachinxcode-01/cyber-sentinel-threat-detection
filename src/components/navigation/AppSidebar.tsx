@@ -10,16 +10,20 @@ import {
   History,
   LayoutGrid,
   Link2,
+  MailCheck,
   MailWarning,
+  MessageSquareWarning,
   PhoneCall,
   Scale,
   ScanSearch,
   Settings,
   ShieldAlert,
+  Smartphone,
   Sparkles,
   X,
 } from 'lucide-react';
 import { CyberSentinelLogo } from '@/components/branding/CyberSentinelLogo';
+import { ProtectedNavigation } from '@/components/navigation/protected-navigation';
 import {
   Tooltip,
   TooltipContent,
@@ -33,6 +37,9 @@ const ICON_MAP: Record<NavItem['iconName'], typeof LayoutGrid> = {
   LayoutGrid,
   ScanSearch,
   MailWarning,
+  MailCheck,
+  Smartphone,
+  MessageSquareWarning,
   Link2,
   ShieldAlert,
   AppWindow,
@@ -81,13 +88,13 @@ export function AppSidebar({ mobileOpen, onCloseMobile }: AppSidebarProps) {
             aria-label={item.label}
             aria-current={active ? 'page' : undefined}
             className={cn(
-              'flex h-8 w-8 items-center justify-center rounded-[8px] border transition-colors duration-150 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#19C0BA]',
+              'flex h-8 w-8 items-center justify-center rounded-lg border transition-colors duration-150 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#19C0BA]',
               active
                 ? 'border-[#1E3B3E] bg-[#132728] text-[#2FE3DA] shadow-[inset_0_1px_0_rgba(55,229,219,0.08)]'
                 : 'border-transparent text-[#8A9496] hover:bg-[#0D1618] hover:text-[#DDE4E4]',
             )}
           >
-            <Icon className="h-[16px] w-[16px]" strokeWidth={1.65} />
+            <Icon className="h-4 w-4" strokeWidth={1.65} />
           </Link>
         </TooltipTrigger>
         <TooltipContent side="right">
@@ -103,13 +110,13 @@ export function AppSidebar({ mobileOpen, onCloseMobile }: AppSidebarProps) {
       <TooltipProvider delayDuration={180}>
         <aside
           aria-label="Primary workspace navigation"
-          className="sticky top-0 z-30 hidden h-dvh w-[68px] shrink-0 flex-col items-center justify-between border-r border-[#142022] bg-[#05090A] py-4 md:flex"
+          className="sticky top-0 z-30 hidden h-dvh w-17 shrink-0 flex-col items-center justify-between overflow-y-auto border-r border-[#142022] bg-[#05090A] py-3 md:flex"
         >
           <div className="flex flex-col items-center">
             <Link
               href="/dashboard"
               aria-label="CyberSentinel Home"
-              className="mb-5 flex h-9 w-9 items-center justify-center rounded-[8px] transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#19C0BA]"
+              className="mb-5 flex h-9 w-9 items-center justify-center rounded-lg transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#19C0BA]"
             >
               <CyberSentinelLogo size={28} aria-hidden="true" />
             </Link>
@@ -142,7 +149,7 @@ export function AppSidebar({ mobileOpen, onCloseMobile }: AppSidebarProps) {
             onClick={onCloseMobile}
             aria-hidden="true"
           />
-          <aside className="relative z-10 flex h-full w-[264px] flex-col border-r border-[#1C292B] bg-[#05090A] p-4">
+          <aside className="relative z-10 flex h-full w-66 flex-col border-r border-[#1C292B] bg-[#05090A] p-4">
             <div className="mb-5 flex items-center justify-between">
               <Link
                 href="/dashboard"
@@ -159,7 +166,7 @@ export function AppSidebar({ mobileOpen, onCloseMobile }: AppSidebarProps) {
                 type="button"
                 onClick={onCloseMobile}
                 aria-label="Close navigation menu"
-                className="flex h-8 w-8 items-center justify-center rounded-[6px] border border-[#1C292B] text-[#9A9E9F] hover:text-[#FBFBFB]"
+                className="flex h-8 w-8 items-center justify-center rounded-md border border-[#1C292B] text-[#9A9E9F] hover:text-[#FBFBFB]"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -176,7 +183,7 @@ export function AppSidebar({ mobileOpen, onCloseMobile }: AppSidebarProps) {
                     onClick={onCloseMobile}
                     aria-current={active ? 'page' : undefined}
                     className={cn(
-                      'flex items-center gap-3 rounded-[8px] border px-3 py-2 text-[12.5px] transition-colors',
+                      'flex items-center gap-3 rounded-lg border px-3 py-2 text-[12.5px] transition-colors',
                       active
                         ? 'border-[#1E3B3E] bg-[#132728] text-[#2FE3DA]'
                         : 'border-transparent text-[#9A9E9F] hover:bg-[#0D1618] hover:text-[#FBFBFB]',
@@ -193,7 +200,7 @@ export function AppSidebar({ mobileOpen, onCloseMobile }: AppSidebarProps) {
                 onClick={onCloseMobile}
                 aria-current={pathname === '/contact' ? 'page' : undefined}
                 className={cn(
-                  'flex items-center gap-3 rounded-[8px] border px-3 py-2 text-[12.5px] transition-colors',
+                  'flex items-center gap-3 rounded-lg border px-3 py-2 text-[12.5px] transition-colors',
                   pathname === '/contact'
                     ? 'border-[#1E3B3E] bg-[#132728] text-[#2FE3DA]'
                     : 'border-transparent text-[#9A9E9F] hover:bg-[#0D1618] hover:text-[#FBFBFB]',
@@ -202,6 +209,7 @@ export function AppSidebar({ mobileOpen, onCloseMobile }: AppSidebarProps) {
                 <PhoneCall className="h-4 w-4 shrink-0" strokeWidth={1.65} />
                 <span>Contact &amp; Support</span>
               </Link>
+              <ProtectedNavigation onNavigate={onCloseMobile} />
             </nav>
           </aside>
         </div>

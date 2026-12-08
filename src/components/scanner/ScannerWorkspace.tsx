@@ -29,6 +29,30 @@ const MODE_META: Record<
       'Legitimate protective reminders ("Never share your OTP") are distinguished from credential-stealing prompts.',
     ],
   },
+  email: {
+    title: 'Email Security Scanner',
+    subtitle: 'Inspect email bodies, subjects, headers, reported SPF/DKIM/DMARC provenance, and attachment metadata locally.',
+    guidance: [
+      'Submitted emails are parsed locally without rendering raw HTML, loading remote tracking pixels, or executing attachments.',
+      'Reported authentication results (SPF/DKIM/DMARC) are parsed from headers and not independently verified via DNS.',
+    ],
+  },
+  sms: {
+    title: 'SMS Fraud & Smishing Detector',
+    subtitle: 'Inspect suspicious SMS alerts, utility disconnection threats, KYC traps, and UPI payment lures.',
+    guidance: [
+      'Even alphanumeric SMS sender IDs can be abused or spoofed — evaluate the requested action and URL destination.',
+      'Messages are analyzed locally in transient browser memory with zero inbox access.',
+    ],
+  },
+  whatsapp: {
+    title: 'WhatsApp & Messaging Security',
+    subtitle: 'Evaluate suspicious job offers, investment groups, emergency impersonation, and remote-access scams.',
+    guidance: [
+      'Verify emergency money requests from new numbers via an independent voice call to the person’s known number.',
+      'Never install screen-sharing tools or sideloaded APK files shared over chat.',
+    ],
+  },
   url: {
     title: 'Deceptive URL Scanner',
     subtitle:

@@ -25,13 +25,15 @@ export function RiskAssessmentRadar({
   const rings = [0.33, 0.66, 1];
   const count = dimensions.length;
 
+  // Round SVG coordinates to 2 decimals so SSR and client trig results match during hydration
+  const round = (n: number) => Math.round(n * 100) / 100;
   const angleFor = (idx: number) => (Math.PI * 2 * idx) / count - Math.PI / 2;
 
   const polygonPoints = dimensions
     .map((dim, idx) => {
       const r = (Math.max(0, Math.min(100, dim.score)) / 100) * maxR;
       const a = angleFor(idx);
-      return `${(cx + r * Math.cos(a)).toFixed(1)},${(cy + r * Math.sin(a)).toFixed(1)}`;
+      return `${round(cx + r * Math.cos(a))},${round(cy + r * Math.sin(a))}`;
     })
     .join(' ');
 
@@ -41,10 +43,10 @@ export function RiskAssessmentRadar({
     const inner = maxR + 6;
     const outer = i % 4 === 0 ? maxR + 12 : maxR + 9;
     return {
-      x1: cx + inner * Math.cos(a),
-      y1: cy + inner * Math.sin(a),
-      x2: cx + outer * Math.cos(a),
-      y2: cy + outer * Math.sin(a),
+      x1: round(cx + inner * Math.cos(a)),
+      y1: round(cy + inner * Math.sin(a)),
+      x2: round(cx + outer * Math.cos(a)),
+      y2: round(cy + outer * Math.sin(a)),
       major: i % 4 === 0,
     };
   });
@@ -53,7 +55,7 @@ export function RiskAssessmentRadar({
     <div className="relative flex flex-col items-center">
       <svg
         viewBox={`0 0 ${size} ${size}`}
-        className="h-[192px] w-full max-w-[244px]"
+        className="h-48 w-full max-w-61"
         role="img"
         aria-label="Latest Risk Assessment 6-axis radar"
       >
@@ -87,7 +89,7 @@ export function RiskAssessmentRadar({
             key={idx}
             cx={cx}
             cy={cy}
-            r={maxR * ratio}
+            r={round(maxR * ratio)}
             fill="none"
             stroke="#1A3437"
             strokeWidth={0.9}
@@ -97,7 +99,7 @@ export function RiskAssessmentRadar({
         {/* Restrained animated radar sweep wedge */}
         <g className="cs-radar-sweep" style={{ transformOrigin: `${cx}px ${cy}px` }}>
           <path
-            d={`M ${cx} ${cy} L ${cx} ${cy - maxR} A ${maxR} ${maxR} 0 0 1 ${cx + maxR * 0.65} ${cy - maxR * 0.76} Z`}
+            d={`M ${cx} ${cy} L ${cx} ${cy - maxR} A ${maxR} ${maxR} 0 0 1 ${round(cx + maxR * 0.65)} ${round(cy - maxR * 0.76)} Z`}
             fill="url(#cs-sweep-grad)"
           />
         </g>
@@ -105,10 +107,10 @@ export function RiskAssessmentRadar({
         {/* Axis spoke lines + labels */}
         {dimensions.map((dim, idx) => {
           const a = angleFor(idx);
-          const lx = cx + maxR * Math.cos(a);
-          const ly = cy + maxR * Math.sin(a);
-          const tx = cx + (maxR + 25) * Math.cos(a);
-          const ty = cy + (maxR + 22) * Math.sin(a);
+          const lx = round(cx + maxR * Math.cos(a));
+          const ly = round(cy + maxR * Math.sin(a));
+          const tx = round(cx + (maxR + 25) * Math.cos(a));
+          const ty = round(cy + (maxR + 22) * Math.sin(a) + 3);
 
           const anchor =
             Math.abs(Math.cos(a)) < 0.2 ? 'middle' : Math.cos(a) > 0 ? 'start' : 'end';
@@ -125,7 +127,7 @@ export function RiskAssessmentRadar({
               />
               <text
                 x={tx}
-                y={ty + 3}
+                y={ty}
                 textAnchor={anchor}
                 fill={hoveredDim?.key === dim.key ? '#37E5DB' : '#858E90'}
                 fontSize="8.5"
@@ -153,8 +155,8 @@ export function RiskAssessmentRadar({
         {dimensions.map((dim, idx) => {
           const r = (Math.max(0, Math.min(100, dim.score)) / 100) * maxR;
           const a = angleFor(idx);
-          const vx = cx + r * Math.cos(a);
-          const vy = cy + r * Math.sin(a);
+          const vx = round(cx + r * Math.cos(a));
+          const vy = round(cy + r * Math.sin(a));
           return (
             <circle
               key={dim.key}
@@ -191,7 +193,7 @@ export function RiskAssessmentRadar({
       </svg>
 
       {/* Subtitle or interactive dimension tooltip */}
-      <div className="min-h-[26px] w-full text-center">
+      <div className="min-h-6.5 w-full text-center">
         {hoveredDim ? (
           <p className="truncate text-[10.5px] text-[#37E5DB]">
             {hoveredDim.label}: <span className="font-medium">{hoveredDim.score}/100</span>

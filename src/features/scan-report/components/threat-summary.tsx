@@ -28,7 +28,7 @@ export function ThreatSummary({ result }: { result: ScanResult }) {
         >
           <h2 className="cs-card-title mb-2">Threat Risk Assessment</h2>
           <RiskGauge score={result.riskScore} riskLevel={result.riskLevel} scanId={result.scanId} />
-          <p className="mt-3 rounded-[8px] border border-[#182628] bg-[#081012] p-2.5 text-[11.5px] leading-relaxed text-[#B8C0C1]">
+          <p className="mt-3 rounded-lg border border-[#182628] bg-[#081012] p-2.5 text-[11.5px] leading-relaxed text-[#B8C0C1]">
             {meta.summary}
           </p>
         </section>

@@ -40,7 +40,7 @@ export const COERCION_RULES: readonly TextRuleDefinition[] = [
     severity: 'caution',
     weight: SIGNAL_WEIGHTS['artificial-urgency'],
     pattern:
-      /\b(?:urgent\s*(?:notice|alert|action)?|act\s+immediately|verify\s+immediately|transfer\s+immediately|within\s+\d+\s+(?:minutes?|hours?)|before\s+(?:midnight|tonight|\d{1,2}:\d{2}\s*(?:am|pm))|tonight\s+at\s+\d{1,2}(?::\d{2})?\s*(?:am|pm)?|last\s+(?:warning|chance|notice))\b/i,
+      /\b(?:urgent(?:ly)?(?:\s*(?:notice|alert|action|needed))?|act\s+immediately|verify\s+immediately|transfer\s+immediately|immediately\s+or\s+lose|immediately\b|expires?\s+(?:tonight|today|within\s+\d+\s+hours?)|within\s+\d+\s+(?:minutes?|hours?)|before\s+(?:midnight|tonight|\d{1,2}:\d{2}\s*(?:am|pm))|tonight\s+at\s+\d{1,2}(?::\d{2})?\s*(?:am|pm)?|last\s+(?:warning|chance|notice))\b/i,
     respectProtectiveContext: true,
     respectEducationalContext: true,
   },

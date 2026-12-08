@@ -22,6 +22,13 @@ export function buildSafetyRecommendations(params: {
       signalGroups.has('security-bypass') ||
       signalGroups.has('risky-permissions'),
     hasCredentialAsk: signalGroups.has('credential-solicitation'),
-    hasFinancialDemand: signalGroups.has('financial-demand'),
+    hasFinancialDemand: signalGroups.has('financial-demand') || signalGroups.has('financial-handle-coercion'),
+    hasSuspiciousAttachment: signalGroups.has('attachment-risk'),
+    hasSenderImpersonation:
+      signalGroups.has('sender-impersonation') ||
+      signalGroups.has('brand-impersonation') ||
+      signalGroups.has('reply-to-mismatch'),
+    hasPaymentRedirection:
+      signalGroups.has('payment-redirection') || signalGroups.has('bec-indicator'),
   });
 }

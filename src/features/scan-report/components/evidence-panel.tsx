@@ -13,7 +13,7 @@ export function EvidencePanel({ findings }: { findings: DetectionFinding[] }) {
       </div>
 
       {findings.length === 0 ? (
-        <div className="flex items-start gap-2.5 rounded-[8px] border border-[#182B2D] bg-[#091416] p-3.5 text-[12px] text-[#B8C0C1]">
+        <div className="flex items-start gap-2.5 rounded-lg border border-[#182B2D] bg-[#091416] p-3.5 text-[12px] text-[#B8C0C1]">
           <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#19C0BA]" aria-hidden="true" />
           <div>
             <p className="font-medium text-[#E6EBEB]">No suspicious rule indicators matched</p>
@@ -29,7 +29,7 @@ export function EvidencePanel({ findings }: { findings: DetectionFinding[] }) {
           {findings.map((finding) => (
             <li
               key={finding.id}
-              className="rounded-[8px] border border-[#182628] bg-[#081012] p-3"
+              className="rounded-lg border border-[#182628] bg-[#081012] p-3"
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex flex-wrap items-center gap-2">
@@ -51,7 +51,7 @@ export function EvidencePanel({ findings }: { findings: DetectionFinding[] }) {
                 {finding.description}
               </p>
 
-              <div className="mt-2 flex items-start gap-1.5 rounded-[6px] border border-[#152224] bg-[#050A0B] px-2.5 py-1.5 text-[11px]">
+              <div className="mt-2 flex items-start gap-1.5 rounded-md border border-[#152224] bg-[#050A0B] px-2.5 py-1.5 text-[11px]">
                 <FileWarning
                   className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#19C0BA]"
                   aria-hidden="true"

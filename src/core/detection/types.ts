@@ -1,6 +1,148 @@
+import type {
+  AttachmentIndicator,
+  EmailAuthenticationAssessment,
+  ParsedEmailResult,
+  SenderAssessment,
+} from '@/core/email/types';
 import type { FullUrlAnalysisResult } from '@/core/url/types';
 import type { ReputationResult } from '@/services/intelligence/providers/provider.interface';
 import type { AssessmentCoverageStatus } from '@/services/intelligence/reputation-aggregator';
+
+export type CommunicationChannel =
+  | 'email'
+  | 'sms'
+  | 'whatsapp'
+  | 'notification'
+  | 'general-text'
+  | 'unknown';
+
+export type CommunicationThreatCategory =
+  | 'credential-phishing'
+  | 'banking-phishing'
+  | 'kyc-fraud'
+  | 'fake-account-suspension'
+  | 'refund-fraud'
+  | 'fake-delivery'
+  | 'employment-scam'
+  | 'investment-scam'
+  | 'fake-customer-support'
+  | 'government-impersonation'
+  | 'identity-theft'
+  | 'business-email-compromise'
+  | 'payment-redirection'
+  | 'malicious-app-promotion'
+  | 'financial-coercion'
+  | 'social-engineering'
+  | 'deceptive-url'
+  | 'digital-arrest'
+  | 'insufficient-evidence'
+  | 'unknown';
+
+export type ManipulationDimensionId =
+  | 'urgency'
+  | 'fear'
+  | 'authority'
+  | 'secrecy'
+  | 'financial-pressure'
+  | 'reward-manipulation'
+  | 'trust-exploitation'
+  | 'credential-solicitation'
+  | 'isolation'
+  | 'verification-avoidance';
+
+export interface ManipulationIndicator {
+  dimension: ManipulationDimensionId;
+  label: string;
+  score: number; // 0-100 heuristic indicator strength
+  description: string;
+  evidenceIds: string[];
+  evidenceSnippets: string[];
+}
+
+export type SensitiveDataIntent =
+  | 'informational'
+  | 'protective-warning'
+  | 'suspicious-request'
+  | 'coercive-demand';
+
+export interface SensitiveDataIndicator {
+  id: string;
+  kind:
+    | 'password'
+    | 'otp'
+    | 'atm-pin'
+    | 'upi-pin'
+    | 'banking-credential'
+    | 'cvv-card'
+    | 'recovery-code'
+    | 'auth-token'
+    | 'kyc-id';
+  intent: SensitiveDataIntent;
+  maskedSnippet: string;
+  ruleId: string;
+  explanation: string;
+  startIndex?: number;
+  endIndex?: number;
+}
+
+export interface AssessmentCoverage {
+  channelDetection: 'completed' | 'manual' | 'incomplete';
+  contentAnalysis: 'completed' | 'skipped';
+  urlExtraction: 'completed' | 'skipped';
+  senderAnalysis: 'completed' | 'not-provided' | 'not-applicable';
+  headerAuthentication: 'completed' | 'unavailable' | 'not-applicable';
+  attachmentMetadata: 'completed' | 'none-present' | 'not-applicable';
+  externalReputation: 'completed' | 'partial' | 'declined' | 'not-run';
+  summaryLabel: string;
+  missingInputs: string[];
+}
+
+export interface CommunicationDetectionRule {
+  id: string;
+  version: string;
+  title: string;
+  category: ThreatCategory;
+  communicationCategory: CommunicationThreatCategory;
+  channels: CommunicationChannel[];
+  signalGroup: string;
+  severity: RiskLevel;
+  weight: number;
+  description: string;
+  requiredContext?: string[];
+  exclusionContext?: string[];
+  recommendationIds: string[];
+}
+
+export interface CommunicationAssessment {
+  channel: CommunicationChannel;
+  channelSource: 'auto' | 'manual';
+  channelConfidence: 'high' | 'medium' | 'low';
+  categories: CommunicationThreatCategory[];
+  senderAssessment?: SenderAssessment;
+  emailAuthentication?: EmailAuthenticationAssessment;
+  parsedEmailSummary?: Pick<
+    ParsedEmailResult,
+    | 'inputFormat'
+    | 'subject'
+    | 'fromRaw'
+    | 'replyToRaw'
+    | 'returnPathRaw'
+    | 'toRaw'
+    | 'dateRaw'
+    | 'messageIdSanitized'
+    | 'contentType'
+    | 'headers'
+    | 'receivedHops'
+    | 'warnings'
+    | 'truncated'
+  >;
+  attachmentIndicators: AttachmentIndicator[];
+  manipulationIndicators: ManipulationIndicator[];
+  sensitiveDataIndicators: SensitiveDataIndicator[];
+  findings: DetectionFinding[];
+  coverage: AssessmentCoverage;
+  limitations: string[];
+}
 
 export type ThreatCategory =
   | 'phishing'
@@ -20,6 +162,9 @@ export type InputTypePreference = 'auto' | InputType;
 export type ScannerMode =
   | 'unified'
   | 'phishing'
+  | 'email'
+  | 'sms'
+  | 'whatsapp'
   | 'url'
   | 'digital-arrest'
   | 'application';
@@ -74,8 +219,10 @@ export interface AnalyzedUrlDetails {
 export interface DetectionFinding {
   id: string;
   ruleId: string;
+  ruleVersion?: string;
   signalGroup: string;
   category: ThreatCategory;
+  communicationCategory?: CommunicationThreatCategory;
   title: string;
   description: string;
   evidence: string;
@@ -194,6 +341,8 @@ export interface ScanResult {
   limitations: string[];
   /** Preserved sanitized original content for safe React highlight rendering in transient memory. */
   analyzedContentPreview: string;
+  channel?: CommunicationChannel;
+  communicationAssessment?: CommunicationAssessment;
 }
 
 export interface NormalizedTextResult {
@@ -211,13 +360,24 @@ export interface ExtractedUrlSpan {
   endIndex: number;
 }
 
+export interface CommunicationSenderContext {
+  senderAddress?: string;
+  replyToAddress?: string;
+  subject?: string;
+  smsSenderId?: string;
+  whatsappContactType?: 'unknown' | 'saved' | 'group' | 'unspecified';
+}
+
 export interface DetectorContext {
   original: string;
   normalized: string;
   offsetMap: Array<[number, number]>;
   inputType: InputType;
   mode: ScannerMode;
+  channel: CommunicationChannel;
+  channelSource: 'auto' | 'manual';
   extractedUrls: ExtractedUrlSpan[];
   hasProtectiveGuidance: boolean;
   hasEducationalContext: boolean;
+  senderContext?: CommunicationSenderContext;
 }

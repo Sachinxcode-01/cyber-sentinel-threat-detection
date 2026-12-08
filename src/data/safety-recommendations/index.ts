@@ -73,6 +73,42 @@ export const SAFETY_RECOMMENDATION_CATALOG: Record<string, SafetyRecommendation>
     actionType: 'verify-channel',
     relatedCategories: ['unknown'],
   },
+  'suspicious-email-attachments': {
+    id: 'rec-suspicious-attachment',
+    priority: 'immediate',
+    title: 'Do not open or extract unexpected email attachments',
+    description:
+      'Attachment metadata shows executable, scriptable, archive, or double-extension risks. Never open unexpected attachments or enable document macros; confirm via an independent phone call first.',
+    actionType: 'app-hygiene',
+    relatedCategories: ['malicious-application', 'phishing'],
+  },
+  'impersonated-organization': {
+    id: 'rec-impersonated-org',
+    priority: 'high',
+    title: 'Verify sender identity via the organization’s official portal',
+    description:
+      'Display names and message headers can be spoofed. Open your browser independently and type the official website address or call the customer-care number printed on your card or official statement.',
+    actionType: 'verify-channel',
+    relatedCategories: ['phishing', 'social-engineering'],
+  },
+  'payment-redirection-check': {
+    id: 'rec-payment-redirection',
+    priority: 'immediate',
+    title: 'Confirm bank-detail changes out-of-band before sending money',
+    description:
+      'Never act on an email or message changing beneficiary bank accounts, UPI handles, or invoice payment instructions without calling a previously known trusted contact number.',
+    actionType: 'payment-safety',
+    relatedCategories: ['financial-fraud', 'phishing'],
+  },
+  'account-compromise-action': {
+    id: 'rec-account-compromise',
+    priority: 'high',
+    title: 'If you already replied or entered details, secure your account immediately',
+    description:
+      'Change your password from an official app or bookmark, revoke active sessions, enable hardware/authenticator 2FA, and contact your bank fraud desk immediately if financial details were exposed.',
+    actionType: 'credential-protection',
+    relatedCategories: ['phishing', 'financial-fraud'],
+  },
 };
 
 export function getCatalogRecommendationsForCategories(
@@ -84,6 +120,9 @@ export function getCatalogRecommendationsForCategories(
     hasApk: boolean;
     hasCredentialAsk: boolean;
     hasFinancialDemand: boolean;
+    hasSuspiciousAttachment?: boolean;
+    hasSenderImpersonation?: boolean;
+    hasPaymentRedirection?: boolean;
   },
 ): SafetyRecommendation[] {
   const picked = new Map<string, SafetyRecommendation>();
@@ -99,14 +138,26 @@ export function getCatalogRecommendationsForCategories(
   if (flags.hasRemoteAccess) {
     add('end-remote-access');
   }
+  if (flags.hasSuspiciousAttachment) {
+    add('suspicious-email-attachments');
+  }
   if (flags.hasApk || categories.includes('malicious-application')) {
     add('avoid-apk-sideloading');
   }
   if (flags.hasCredentialAsk || categories.includes('phishing')) {
     add('protect-credentials');
+    if (riskLevel === 'high' || riskLevel === 'critical') {
+      add('account-compromise-action');
+    }
+  }
+  if (flags.hasPaymentRedirection) {
+    add('payment-redirection-check');
   }
   if (flags.hasFinancialDemand || categories.includes('financial-fraud')) {
     add('stop-suspicious-payments');
+  }
+  if (flags.hasSenderImpersonation) {
+    add('impersonated-organization');
   }
   if (flags.hasUrl || categories.includes('deceptive-url')) {
     add('avoid-suspicious-links');

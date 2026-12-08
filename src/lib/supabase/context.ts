@@ -28,8 +28,9 @@ function withStatus(message: string, status: number): Error & { status: number }
 }
 
 /**
- * Composes `@supabase/ssr` cookie sessions (and optional Bearer headers)
+ * Composes `@supabase/ssr` verified cookie sessions (or optional Bearer headers)
  * with `@supabase/server/core` JWKS verification and RLS-scoped client creation.
+ * Never trusts unverified `getSession()` data on the server.
  */
 export async function createSupabaseRequestContext(
   request?: Request,
@@ -51,58 +52,18 @@ export async function createSupabaseRequestContext(
     apikey = extracted.apikey;
   }
 
-  // Prefer explicit Authorization header if provided; otherwise read @supabase/ssr session cookie.
-  const ssrClient = await createSsrServerClient();
-  if (!token && ssrClient) {
-    const {
-      data: { session },
-    } = await ssrClient.auth.getSession();
-    token = session?.access_token ?? null;
-  }
-
-  if (!token) {
-    return {
-      data: null,
-      error: withStatus('Authentication required. Please sign in to access saved history.', 401),
-    };
-  }
-
   const env: Partial<SupabaseEnv> = buildSupabaseServerEnv();
 
-  // Verify JWT cryptographically against SUPABASE_JWKS_URL using @supabase/server/core.
-  const { data: auth, error } = await verifyCredentials(
-    { token, apikey },
-    { auth: 'user', env },
-  );
+  // If explicit Bearer token is provided, verify cryptographically against SUPABASE_JWKS_URL.
+  if (token) {
+    const { data: auth, error } = await verifyCredentials(
+      { token, apikey },
+      { auth: 'user', env },
+    );
 
-  if (!error && auth) {
-    const supabase = createContextClient({
-      auth: { token: auth.token ?? undefined },
-      env,
-    });
-    const supabaseAdmin = isSupabaseAdminConfigured() ? createAdminClient({ env }) : null;
-
-    return {
-      data: {
-        supabase,
-        supabaseAdmin,
-        userClaims: auth.userClaims,
-        jwtClaims: auth.jwtClaims,
-        authMode: auth.authMode,
-      },
-      error: null,
-    };
-  }
-
-  // Fallback to Supabase Auth getUser() verification if JWKS endpoint is temporarily unreachable.
-  if (ssrClient) {
-    const {
-      data: { user },
-      error: userError,
-    } = await ssrClient.auth.getUser(token);
-    if (!userError && user) {
+    if (!error && auth) {
       const supabase = createContextClient({
-        auth: { token },
+        auth: { token: auth.token ?? undefined },
         env,
       });
       const supabaseAdmin = isSupabaseAdminConfigured() ? createAdminClient({ env }) : null;
@@ -111,23 +72,120 @@ export async function createSupabaseRequestContext(
         data: {
           supabase,
           supabaseAdmin,
-          userClaims: {
-            id: user.id,
-            email: user.email,
-            role: user.role,
-            appMetadata: user.app_metadata,
-            userMetadata: user.user_metadata,
-          },
-          jwtClaims: null,
-          authMode: 'user',
+          userClaims: auth.userClaims,
+          jwtClaims: auth.jwtClaims,
+          authMode: auth.authMode,
         },
         error: null,
       };
     }
+
+    const ssrClient = await createSsrServerClient();
+    if (ssrClient) {
+      const {
+        data: { user },
+        error: userError,
+      } = await ssrClient.auth.getUser(token);
+      if (!userError && user) {
+        const supabase = createContextClient({
+          auth: { token },
+          env,
+        });
+        const supabaseAdmin = isSupabaseAdminConfigured() ? createAdminClient({ env }) : null;
+
+        return {
+          data: {
+            supabase,
+            supabaseAdmin,
+            userClaims: {
+              id: user.id,
+              email: user.email,
+              role: user.role,
+              appMetadata: user.app_metadata,
+              userMetadata: user.user_metadata,
+            },
+            jwtClaims: null,
+            authMode: 'user',
+          },
+          error: null,
+        };
+      }
+    }
+
+    return {
+      data: null,
+      error: withStatus(
+        error?.message ?? 'Invalid or expired authentication session.',
+        error?.status ?? 401,
+      ),
+    };
+  }
+
+  // Cookie-based SSR authentication: verify JWT via getClaims(), then authoritative getUser() fallback.
+  const ssrClient = await createSsrServerClient();
+  if (!ssrClient) {
+    return {
+      data: null,
+      error: withStatus('Authentication required. Please sign in to continue.', 401),
+    };
+  }
+
+  const { data: claimsData, error: claimsError } = await ssrClient.auth.getClaims();
+  const claims = claimsData?.claims as Record<string, unknown> | undefined;
+  const sub = claims && typeof claims.sub === 'string' ? claims.sub : null;
+
+  if (!claimsError && sub) {
+    const supabaseAdmin = isSupabaseAdminConfigured() ? createAdminClient({ env }) : null;
+    return {
+      data: {
+        supabase: ssrClient,
+        supabaseAdmin,
+        userClaims: {
+          id: sub,
+          email: typeof claims?.email === 'string' ? claims.email : undefined,
+          role: typeof claims?.role === 'string' ? claims.role : undefined,
+          appMetadata:
+            typeof claims?.app_metadata === 'object' && claims.app_metadata !== null
+              ? (claims.app_metadata as Record<string, unknown>)
+              : undefined,
+          userMetadata:
+            typeof claims?.user_metadata === 'object' && claims.user_metadata !== null
+              ? (claims.user_metadata as Record<string, unknown>)
+              : undefined,
+        },
+        jwtClaims: claims as JWTClaims,
+        authMode: 'user',
+      },
+      error: null,
+    };
+  }
+
+  const {
+    data: { user },
+    error: userError,
+  } = await ssrClient.auth.getUser();
+  if (!userError && user) {
+    const supabaseAdmin = isSupabaseAdminConfigured() ? createAdminClient({ env }) : null;
+    return {
+      data: {
+        supabase: ssrClient,
+        supabaseAdmin,
+        userClaims: {
+          id: user.id,
+          email: user.email,
+          role: user.role,
+          appMetadata: user.app_metadata,
+          userMetadata: user.user_metadata,
+        },
+        jwtClaims: null,
+        authMode: 'user',
+      },
+      error: null,
+    };
   }
 
   return {
     data: null,
-    error: withStatus(error?.message ?? 'Invalid or expired authentication session.', error?.status ?? 401),
+    error: withStatus('Authentication required. Please sign in to access your account.', 401),
   };
 }

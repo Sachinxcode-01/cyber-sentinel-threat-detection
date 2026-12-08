@@ -1,10 +1,13 @@
 import { getIntelligenceRuntimeConfig } from '@/config/intelligence.config';
-import { analyzeThreat, type AnalyzeThreatOptions } from '@/core/detection/engine';
+import {
+  analyzeThreat,
+  type AnalyzeThreatOptions,
+  type AnalyzeThreatOutcome,
+} from '@/core/detection/engine';
 import type {
   DetectionModuleStatus,
   ExtractedIocs,
   ScanReputationSummary,
-  ScanResult,
 } from '@/core/detection/types';
 import { buildSafetyRecommendations } from '@/core/scoring/recommendations';
 import {
@@ -19,9 +22,7 @@ import { runFinancialVerifierEngine } from '@/services/threat-engine/financial-v
 import { runNlpCoercionEngine } from '@/services/threat-engine/nlp-coercion.engine';
 import { runUrlReputationEngine } from '@/services/threat-engine/url-reputation.engine';
 
-export type DeepScanOutcome =
-  | { success: true; data: ScanResult }
-  | { success: false; code: 'INVALID_INPUT'; error: string };
+export type DeepScanOutcome = AnalyzeThreatOutcome;
 
 /**
  * Multi-layered parallel threat detection orchestrator for `/api/scan`.

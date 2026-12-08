@@ -129,11 +129,11 @@ export function HistoryView() {
           <div className="flex flex-wrap items-center gap-2">
             {!user && !authLoading && (
               <Link
-                href="/auth/login?next=/history"
-                className="inline-flex items-center gap-1.5 rounded-[8px] border border-[#1E3B3E] bg-[#132728] px-3 py-1.5 text-[11.5px] font-medium text-[#37E5DB] hover:bg-[#193537]"
+                href="/login?next=/history"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-[#1E3B3E] bg-[#132728] px-3 py-1.5 text-[11.5px] font-medium text-[#37E5DB] hover:bg-[#193537]"
               >
                 <LogIn className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Sign in with Google</span>
+                <span>Sign in</span>
               </Link>
             )}
 
@@ -142,7 +142,7 @@ export function HistoryView() {
                 type="button"
                 onClick={() => void loadCloudHistory()}
                 disabled={cloudLoading}
-                className="inline-flex items-center gap-1.5 rounded-[8px] border border-[#1C292B] bg-[#0B1113] px-3 py-1.5 text-[11.5px] font-medium text-[#DDE4E4] hover:border-[#19C0BA] disabled:opacity-50"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-[#1C292B] bg-[#0B1113] px-3 py-1.5 text-[11.5px] font-medium text-[#DDE4E4] hover:border-[#19C0BA] disabled:opacity-50"
               >
                 <RefreshCw
                   className={`h-3.5 w-3.5 ${cloudLoading ? 'animate-spin' : ''}`}
@@ -156,7 +156,7 @@ export function HistoryView() {
               <button
                 type="button"
                 onClick={resetSession}
-                className="inline-flex items-center gap-1.5 rounded-[8px] border border-[#4A1C20] bg-[#2B1215] px-3 py-1.5 text-[11.5px] font-medium text-[#FCA5A5] hover:bg-[#3B191D]"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-[#4A1C20] bg-[#2B1215] px-3 py-1.5 text-[11.5px] font-medium text-[#FCA5A5] hover:bg-[#3B191D]"
               >
                 <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Clear Session ({scans.length})</span>
@@ -167,7 +167,7 @@ export function HistoryView() {
               <button
                 type="button"
                 onClick={() => void handleClearCloudHistory()}
-                className="inline-flex items-center gap-1.5 rounded-[8px] border border-[#4A1C20] bg-[#2B1215] px-3 py-1.5 text-[11.5px] font-medium text-[#FCA5A5] hover:bg-[#3B191D]"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-[#4A1C20] bg-[#2B1215] px-3 py-1.5 text-[11.5px] font-medium text-[#FCA5A5] hover:bg-[#3B191D]"
               >
                 <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Clear Cloud ({activeCloudRecords.length})</span>
@@ -177,7 +177,7 @@ export function HistoryView() {
         </section>
 
         {activeCloudError && (
-          <section className="rounded-[8px] border border-[#4A1C20] bg-[#2B1215]/70 p-3 text-[12px] text-[#FCA5A5]">
+          <section className="rounded-lg border border-[#4A1C20] bg-[#2B1215]/70 p-3 text-[12px] text-[#FCA5A5]">
             {activeCloudError}
           </section>
         )}
@@ -190,7 +190,7 @@ export function HistoryView() {
             </p>
             <Link
               href="/scan"
-              className="mt-4 inline-flex items-center gap-1.5 rounded-[8px] border border-[#1E3B3E] bg-[#132728] px-3.5 py-2 text-[12px] font-medium text-[#37E5DB] hover:bg-[#193537]"
+              className="mt-4 inline-flex items-center gap-1.5 rounded-lg border border-[#1E3B3E] bg-[#132728] px-3.5 py-2 text-[12px] font-medium text-[#37E5DB] hover:bg-[#193537]"
             >
               <span>Open Unified Scanner</span>
               <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -225,7 +225,17 @@ export function HistoryView() {
                 </div>
 
                 <Link
-                  href={result.inputType === 'url' ? '/scan/url' : '/scan'}
+                  href={
+                    result.channel === 'email'
+                      ? '/scan/email'
+                      : result.channel === 'sms'
+                        ? '/scan/sms'
+                        : result.channel === 'whatsapp'
+                          ? '/scan/whatsapp'
+                          : result.inputType === 'url'
+                            ? '/scan/url'
+                            : '/scan/phishing'
+                  }
                   onClick={() => selectScan(result.scanId)}
                   className="inline-flex items-center gap-1 rounded-[7px] border border-[#1E3B3E] bg-[#0D1E20] px-3 py-1.5 text-[11.5px] font-medium text-[#37E5DB] hover:bg-[#132728]"
                 >

@@ -4,6 +4,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { PhoneCall } from 'lucide-react';
 import { SITE_CONFIG } from '@/config/site';
+import { useSupabaseAuth } from '@/providers/SupabaseAuthProvider';
 import { useComplianceStore } from '@/stores/compliance-store';
 
 const FOOTER_LINKS = [
@@ -17,6 +18,7 @@ const FOOTER_LINKS = [
 
 export function WorkspaceFooter() {
   const reopenBanner = useComplianceStore((s) => s.reopenBanner);
+  const { user } = useSupabaseAuth();
   const { contact } = SITE_CONFIG;
 
   return (
@@ -31,11 +33,11 @@ export function WorkspaceFooter() {
             alt="CyberSentinel Threat Detection Platform emblem"
             width={22}
             height={22}
-            className="mt-0.5 h-[22px] w-[22px] shrink-0 rounded-[5px] border border-[#1C292B]"
+            className="mt-0.5 h-5.5 w-5.5 shrink-0 rounded-[5px] border border-[#1C292B]"
           />
           <div>
             <p className="text-[#9A9E9F]">
-              {SITE_CONFIG.name} · Public Guest Mode · Local-first analysis with zero persistent user tracking.
+              {SITE_CONFIG.name} · {user ? 'Authenticated Workspace · Redacted Sync Only' : 'Public Guest Mode · Local-first analysis with zero persistent user tracking.'}
             </p>
             <p className="mt-0.5 text-[10.5px] text-[#8A9496]">
               Security Desk:{' '}

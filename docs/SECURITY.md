@@ -1,4 +1,4 @@
-# Security Architecture (Phase 03)
+# Security Architecture (Phase 03 & Phase 04)
 
 ## 1. SSRF & Outbound Network Prevention (`src/core/security/ssrf-protection.ts`)
 
@@ -27,6 +27,12 @@
 
 - Credentials (`GOOGLE_SAFE_BROWSING_API_KEY`, `URLHAUS_AUTH_KEY`) are read strictly on the server via `src/config/environment.server.ts`, never prefixed with `NEXT_PUBLIC_`, and never included in API error responses or logs.
 
-## 5. Verification
+## 5. Phase 04 Email & Communication Protections
 
-Security controls are verified in `tests/security/url-security.test.ts` and `tests/unit/security/security-controls.test.ts`, including intercepted-fetch proofs that no outbound request is ever made to user-submitted destinations.
+- **Email & MIME Limits (`src/core/security/processing-limits.ts`):** Enforces 10,000-char text cap, 2 MB `.eml` upload cap (`file-validation.ts`, rejecting MZ/ELF/ZIP binaries), 200 max headers, 20 max embedded URLs per scan, and MIME nesting depth cap (`6`).
+- **Inert Content Rendering (`safe-text-rendering.ts`, `message-inspector.tsx`):** HTML emails are converted to plain text via linear tag/script/style stripping—never rendered via `dangerouslySetInnerHTML`, never loading remote tracking pixels, remote images, or remote fonts, and never executing attachments.
+- **Privacy & Consent Enforcement:** Raw messages, email bodies, and headers are held strictly in transient browser memory, masked in exports/evidence (`sensitive-data-redaction.ts`), and **never** transmitted to URL reputation providers. Only user-selected eligible public URLs are checked after explicit per-lookup consent.
+
+## 6. Verification
+
+Security controls are verified in `tests/security/url-security.test.ts`, `tests/security/phase04-email-security.test.ts`, and `tests/unit/security/security-controls.test.ts`, including intercepted-fetch proofs that no outbound request is ever made to user-submitted destinations, embedded URLs, image hosts, or sender infrastructure.

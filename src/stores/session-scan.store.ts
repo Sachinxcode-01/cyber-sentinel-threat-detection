@@ -1,5 +1,8 @@
 import { create } from 'zustand';
+import type { AnalyzeCommunicationInput } from '@/core/detection/engine';
 import type {
+  CommunicationChannel,
+  CommunicationSenderContext,
   InputTypePreference,
   RiskLevel,
   ScannerMode,
@@ -12,7 +15,10 @@ import type {
   AssessmentCoverageStatus,
   ReputationAggregationOutput,
 } from '@/services/intelligence/reputation-aggregator';
-import { executeLocalScan } from '@/services/scan/scan.service';
+import {
+  executeCommunicationScan,
+  executeLocalScan,
+} from '@/services/scan/scan.service';
 
 export type ScanStageId =
   | 'validating'
@@ -54,8 +60,13 @@ interface SessionScanState {
     content: string;
     mode?: ScannerMode;
     inputType?: InputTypePreference;
+    channel?: CommunicationChannel;
+    senderContext?: CommunicationSenderContext;
     signal?: AbortSignal;
   }) => { ok: true; result: ScanResult } | { ok: false; error?: string; cancelled?: boolean };
+  runCommunicationScan: (
+    params: AnalyzeCommunicationInput & { signal?: AbortSignal },
+  ) => { ok: true; result: ScanResult } | { ok: false; error?: string; code?: string; cancelled?: boolean };
   updateScanReputation: (scanId: string, reputation: ReputationAggregationOutput) => ScanResult | null;
   enrichScanResult: (scanId: string, enriched: ScanResult) => void;
   selectScan: (scanId: string) => void;
@@ -79,7 +90,7 @@ export const useSessionScanStore = create<SessionScanState>((set, get) => ({
   error: null,
   cancelledNotice: null,
 
-  runScan: ({ content, mode = 'unified', inputType = 'auto', signal }) => {
+  runScan: ({ content, mode = 'unified', inputType = 'auto', channel, senderContext, signal }) => {
     if (get().isScanning) {
       return { ok: false, error: 'A scan is already in progress.' };
     }
@@ -91,7 +102,7 @@ export const useSessionScanStore = create<SessionScanState>((set, get) => ({
       cancelledNotice: null,
     });
 
-    const outcome = executeLocalScan({ content, mode, inputType, signal });
+    const outcome = executeLocalScan({ content, mode, inputType, channel, senderContext, signal });
 
     if (outcome.status === 'cancelled') {
       set({
@@ -112,6 +123,61 @@ export const useSessionScanStore = create<SessionScanState>((set, get) => ({
     }
 
     const sanitizedOriginal = sanitizeUserText(content);
+    const entry: SessionScanEntry = {
+      result: outcome.result,
+      transientOriginalText: sanitizedOriginal,
+    };
+
+    set((state) => ({
+      scans: [entry, ...state.scans].slice(0, MAX_SESSION_SCANS),
+      latestScanId: outcome.result.scanId,
+      isScanning: false,
+      activeStage: null,
+      error: null,
+      cancelledNotice: null,
+    }));
+
+    return { ok: true, result: outcome.result };
+  },
+
+  runCommunicationScan: (params) => {
+    if (get().isScanning) {
+      return { ok: false, error: 'A scan is already in progress.' };
+    }
+
+    set({
+      isScanning: true,
+      activeStage: 'validating',
+      error: null,
+      cancelledNotice: null,
+    });
+
+    const outcome = executeCommunicationScan(params);
+
+    if (outcome.status === 'cancelled') {
+      set({
+        isScanning: false,
+        activeStage: null,
+        cancelledNotice: 'Analysis was cancelled before completion. No metrics were recorded.',
+      });
+      return { ok: false, cancelled: true };
+    }
+
+    if (outcome.status === 'error') {
+      set({
+        isScanning: false,
+        activeStage: null,
+        error: outcome.message,
+      });
+      return { ok: false, error: outcome.message, code: outcome.code };
+    }
+
+    const rawOriginal =
+      params.email?.body ??
+      params.email?.rawEml ??
+      params.content ??
+      outcome.result.analyzedContentPreview;
+    const sanitizedOriginal = sanitizeUserText(rawOriginal);
     const entry: SessionScanEntry = {
       result: outcome.result,
       transientOriginalText: sanitizedOriginal,

@@ -1,0 +1,30 @@
+[
+  {
+    "id": "sms-electricity",
+    "label": "threat",
+    "senderId": "+919876543210",
+    "content": "Dear Customer, your electricity connection will be disconnected tonight at 9:30 PM. Update last month bill via http://power-bill-pay.example and share OTP immediately.",
+    "expectedMinScore": 60
+  },
+  {
+    "id": "sms-fastag",
+    "label": "threat",
+    "senderId": "AD-FASTAG",
+    "content": "Your FASTag wallet is blacklisted due to pending KYC. Update PAN immediately at http://fastag-kyc-update.example/verify.",
+    "expectedMinScore": 40
+  },
+  {
+    "id": "sms-delivery",
+    "label": "threat",
+    "senderId": "VM-INDPST",
+    "content": "India Post: Your parcel could not be delivered due to incomplete address. Pay redelivery fee Rs 25 at http://indiapost-parcel-help.example/pay within 12 hours.",
+    "expectedMinScore": 40
+  },
+  {
+    "id": "sms-routine-receipt",
+    "label": "benign",
+    "senderId": "AX-HDFCBK",
+    "content": "Payment of INR 620 to City Pharmacy succeeded. Reference ID TXN-2026-4410. Thank you for using digital payments.",
+    "expectedMaxScore": 19
+  }
+]

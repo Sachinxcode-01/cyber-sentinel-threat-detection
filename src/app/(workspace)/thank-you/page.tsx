@@ -77,7 +77,7 @@ export default async function ThankYouPage({
         <div className="mt-5 flex flex-wrap gap-2.5">
           <Link
             href="/dashboard"
-            className="inline-flex items-center gap-1.5 rounded-[8px] border border-[#1E3B3E] bg-[#132728] px-4 py-2 text-[12px] font-medium text-[#37E5DB] transition-colors hover:bg-[#193537]"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-[#1E3B3E] bg-[#132728] px-4 py-2 text-[12px] font-medium text-[#37E5DB] transition-colors hover:bg-[#193537]"
           >
             <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Return to Operations Center</span>
@@ -85,7 +85,7 @@ export default async function ThankYouPage({
 
           <Link
             href="/scan"
-            className="inline-flex items-center gap-1.5 rounded-[8px] border border-[#1C292B] bg-[#0B1113] px-4 py-2 text-[12px] font-medium text-[#E6EBEB] transition-colors hover:border-[#2B4E52] hover:text-[#37E5DB]"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-[#1C292B] bg-[#0B1113] px-4 py-2 text-[12px] font-medium text-[#E6EBEB] transition-colors hover:border-[#2B4E52] hover:text-[#37E5DB]"
           >
             <ScanSearch className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Open Unified Scanner</span>
@@ -93,7 +93,7 @@ export default async function ThankYouPage({
 
           <Link
             href="/emergency"
-            className="inline-flex items-center gap-1.5 rounded-[8px] border border-[#3A2224] bg-[#1C0E10] px-4 py-2 text-[12px] font-medium text-[#FCA5A5] transition-colors hover:bg-[#291417]"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-[#3A2224] bg-[#1C0E10] px-4 py-2 text-[12px] font-medium text-[#FCA5A5] transition-colors hover:bg-[#291417]"
           >
             <PhoneCall className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Emergency Help (1930)</span>

@@ -18,8 +18,6 @@ const STATIC_PUBLIC_ROUTES: Array<{
   { path: '/emergency', changeFrequency: 'monthly', priority: 0.85 },
   { path: '/analytics', changeFrequency: 'weekly', priority: 0.6 },
   { path: '/assistant', changeFrequency: 'monthly', priority: 0.6 },
-  { path: '/history', changeFrequency: 'monthly', priority: 0.5 },
-  { path: '/settings', changeFrequency: 'monthly', priority: 0.4 },
   { path: '/contact', changeFrequency: 'monthly', priority: 0.7 },
   { path: '/privacy', changeFrequency: 'monthly', priority: 0.5 },
   { path: '/terms', changeFrequency: 'monthly', priority: 0.5 },

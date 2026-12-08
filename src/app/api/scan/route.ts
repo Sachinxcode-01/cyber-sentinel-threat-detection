@@ -93,6 +93,7 @@ export async function POST(request: Request) {
     const outcome = await runDeepThreatScan(validated.data.content, {
       mode: validated.data.mode,
       inputType: validated.data.inputType,
+      channel: validated.data.channel,
       signal: request.signal,
     });
 

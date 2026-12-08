@@ -37,14 +37,14 @@ export default function NotFoundPage() {
         <div className="mt-6 flex flex-col gap-2 sm:flex-row sm:justify-center">
           <Link
             href="/dashboard"
-            className="inline-flex items-center justify-center gap-1.5 rounded-[8px] border border-[#1E3B3E] bg-[#132728] px-4 py-2 text-[12.5px] font-medium text-[#2FE3DA] transition-colors hover:bg-[#193537] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#19C0BA]"
+            className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-[#1E3B3E] bg-[#132728] px-4 py-2 text-[12.5px] font-medium text-[#2FE3DA] transition-colors hover:bg-[#193537] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#19C0BA]"
           >
             <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Operations Center</span>
           </Link>
           <Link
             href="/scan"
-            className="inline-flex items-center justify-center gap-1.5 rounded-[8px] border border-[#1C292B] bg-[#0B1113] px-4 py-2 text-[12.5px] font-medium text-[#E6EBEB] transition-colors hover:border-[#2B4E52] hover:text-[#37E5DB] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#19C0BA]"
+            className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-[#1C292B] bg-[#0B1113] px-4 py-2 text-[12.5px] font-medium text-[#E6EBEB] transition-colors hover:border-[#2B4E52] hover:text-[#37E5DB] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#19C0BA]"
           >
             <ScanSearch className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Open Threat Scanner</span>

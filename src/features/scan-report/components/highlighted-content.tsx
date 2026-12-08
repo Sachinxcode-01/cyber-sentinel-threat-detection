@@ -85,7 +85,7 @@ export function HighlightedContent({ originalText, findings }: HighlightedConten
       <TooltipProvider delayDuration={120}>
         <div
           dir="auto"
-          className="cs-mono-meta whitespace-pre-wrap break-words rounded-[8px] border border-[#182628] bg-[#060C0E] p-3.5 text-[12.5px] leading-relaxed text-[#DDE4E4]"
+          className="cs-mono-meta whitespace-pre-wrap wrap-break-word rounded-lg border border-[#182628] bg-[#060C0E] p-3.5 text-[12.5px] leading-relaxed text-[#DDE4E4]"
         >
           {segments.map((seg, idx) => {
             if (!seg.finding) {
@@ -99,7 +99,7 @@ export function HighlightedContent({ originalText, findings }: HighlightedConten
                     tabIndex={0}
                     aria-label={`${f.title}: ${seg.text}`}
                     className={cn(
-                      'cursor-help rounded-[3px] px-0.5 py-0.25 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#37E5DB]',
+                      'cursor-help rounded-[3px] px-0.5 py-px focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#37E5DB]',
                       HIGHLIGHT_CLASSES[f.severity],
                     )}
                   >

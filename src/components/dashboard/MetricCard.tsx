@@ -21,7 +21,7 @@ export function MetricCard({ metric, className }: MetricCardProps) {
     <section
       aria-label={metric.title}
       className={cn(
-        'cs-card-metric flex min-h-[112px] flex-col justify-between p-3.5 transition-colors hover:border-[#243B3E]',
+        'cs-card-metric flex min-h-28 flex-col justify-between p-3.5 transition-colors hover:border-[#243B3E]',
         className,
       )}
     >

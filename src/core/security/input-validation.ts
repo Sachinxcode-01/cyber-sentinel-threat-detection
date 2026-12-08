@@ -1,16 +1,33 @@
 import { z } from 'zod';
+import { PROCESSING_LIMITS } from '@/core/security/processing-limits';
 import { sanitizeUserText } from '@/core/security/sanitization';
-import type { InputTypePreference, ScannerMode } from '@/core/detection/types';
+import type {
+  CommunicationChannel,
+  InputTypePreference,
+  ScannerMode,
+} from '@/core/detection/types';
 
-export const SCANNER_MAX_LENGTH = 10000;
-export const SCANNER_MIN_LENGTH = 4;
+export const SCANNER_MAX_LENGTH = PROCESSING_LIMITS.maxTextChars;
+export const SCANNER_MIN_LENGTH = PROCESSING_LIMITS.minTextChars;
 
 export const scannerModeSchema = z.enum([
   'unified',
   'phishing',
+  'email',
+  'sms',
+  'whatsapp',
   'url',
   'digital-arrest',
   'application',
+]);
+
+export const communicationChannelSchema = z.enum([
+  'email',
+  'sms',
+  'whatsapp',
+  'notification',
+  'general-text',
+  'unknown',
 ]);
 
 export const inputTypePreferenceSchema = z.enum(['auto', 'text', 'url', 'apk', 'mixed']);
@@ -46,12 +63,14 @@ export const apiScanRequestSchema = z.object({
     }),
   inputType: z.union([apiInputTypeSchema, z.literal('auto')]).optional().default('auto'),
   mode: scannerModeSchema.optional().default('unified'),
+  channel: communicationChannelSchema.optional(),
 });
 
 export interface ValidatedScanRequest {
   content: string;
   mode: ScannerMode;
   inputType: InputTypePreference;
+  channel?: CommunicationChannel;
 }
 
 export function validateScanInput(

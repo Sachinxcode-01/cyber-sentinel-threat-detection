@@ -26,6 +26,56 @@ export function AnalyticsView() {
         </div>
 
         <section className="cs-card p-5">
+          <h2 className="cs-card-title mb-3">
+            Communication Channel &amp; Phishing Indicator Breakdown
+          </h2>
+          {dataset.isIllustrative ? (
+            <p className="text-[12px] text-[#9A9E9F]">
+              Switch to Live Session mode and run scans in Email, SMS, WhatsApp, or Phishing
+              workspaces to populate genuine session counts.
+            </p>
+          ) : (
+            <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-5">
+              {[
+                { label: 'Phishing Scans', value: dataset.communicationStats.phishingAssessments },
+                { label: 'Email Scans', value: dataset.communicationStats.emailAssessments },
+                { label: 'SMS Scans', value: dataset.communicationStats.smsAssessments },
+                { label: 'Messaging Scans', value: dataset.communicationStats.messagingAssessments },
+                {
+                  label: 'High-Risk Comm.',
+                  value: dataset.communicationStats.highRiskCommunications,
+                },
+                { label: 'Critical Findings', value: dataset.communicationStats.criticalFindings },
+                {
+                  label: 'Credential Cues',
+                  value: dataset.communicationStats.credentialIndicators,
+                },
+                {
+                  label: 'Impersonation Cues',
+                  value: dataset.communicationStats.impersonationIndicators,
+                },
+                {
+                  label: 'Financial Cues',
+                  value: dataset.communicationStats.financialFraudIndicators,
+                },
+                {
+                  label: 'Social Eng. Cues',
+                  value: dataset.communicationStats.socialEngineeringIndicators,
+                },
+              ].map((stat) => (
+                <div
+                  key={stat.label}
+                  className="rounded-lg border border-[#182628] bg-[#081012] p-3"
+                >
+                  <p className="text-[10.5px] text-[#8A9496]">{stat.label}</p>
+                  <p className="cs-metric-value mt-1 text-[18px]">{stat.value}</p>
+                </div>
+              ))}
+            </div>
+          )}
+        </section>
+
+        <section className="cs-card p-5">
           <h2 className="cs-card-title mb-3">Threat Category Distribution</h2>
           {categories.length === 0 ? (
             <p className="text-[12.5px] text-[#9A9E9F]">
@@ -40,7 +90,7 @@ export function AnalyticsView() {
               {categories.map(([cat, count]) => (
                 <div
                   key={cat}
-                  className="flex items-center justify-between rounded-[8px] border border-[#182628] bg-[#081012] px-3 py-2 text-[12px]"
+                  className="flex items-center justify-between rounded-lg border border-[#182628] bg-[#081012] px-3 py-2 text-[12px]"
                 >
                   <span className="uppercase tracking-wide text-[#E6EBEB]">{cat}</span>
                   <span className="cs-mono-meta font-medium text-[#37E5DB]">{count}</span>

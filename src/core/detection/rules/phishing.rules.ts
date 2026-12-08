@@ -14,6 +14,7 @@ export const PHISHING_RULES: readonly TextRuleDefinition[] = [
     pattern:
       /\b(?:send|share|enter|provide|verify|submit|confirm|tell|forward|type|reply(?:\s+with)?)\s+(?:your\s+|the\s+)?(?:otp|one[\s-]time\s+password|upi\s*pin|atm\s*pin|mpin|pin\s+number|cvv|card\s+(?:number|details)|netbanking\s+(?:id|password)|login\s+(?:password|credentials)|bank\s+password)\b/i,
     skipWhenNegated: true,
+    respectEducationalContext: true,
   },
   {
     ruleId: 'PHISH-002',
@@ -78,7 +79,7 @@ export const PHISHING_RULES: readonly TextRuleDefinition[] = [
     severity: 'high',
     weight: SIGNAL_WEIGHTS['financial-demand'],
     pattern:
-      /\b(?:pay|transfer|deposit|send)\s+(?:a\s+)?(?:processing\s+fee|customs\s+(?:fee|duty|charge)|clearance\s+fee|security\s+deposit|verification\s+(?:amount|deposit|fee)|fine|penalty|rs\.?\s*\d+|inr\s*\d+|\$\s*\d+)\b/i,
+      /\b(?:pay|transfer|deposit|send)\s+(?:a\s+)?(?:processing\s+fee|redelivery\s+fee|customs\s+(?:fee|duty|charge)|clearance\s+fee|security\s+deposit|prepaid\s+task\s+deposit|verification\s+(?:amount|deposit|fee)|fine|penalty|rs\.?\s*\d+|inr\s*\d+|\$\s*\d+)\b/i,
     respectEducationalContext: true,
   },
   {

@@ -14,12 +14,12 @@ export function IntelligenceActivity({ records }: { records: SanitizedIntelligen
       </div>
 
       {records.length === 0 ? (
-        <p className="rounded-[8px] border border-[#182628] bg-[#081012] p-4 text-[12px] text-[#7D8587]">
+        <p className="rounded-lg border border-[#182628] bg-[#081012] p-4 text-[12px] text-[#7D8587]">
           No authorized external reputation checks have been executed in this browser session yet.
         </p>
       ) : (
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[540px] border-collapse text-left text-[11.5px]">
+          <table className="w-full min-w-135 border-collapse text-left text-[11.5px]">
             <thead>
               <tr className="border-b border-[#182628] text-[10.5px] uppercase tracking-wider text-[#7D8587]">
                 <th className="py-2 pr-3 font-medium">Lookup Time</th>

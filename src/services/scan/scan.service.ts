@@ -1,5 +1,12 @@
-import { analyzeThreat } from '@/core/detection/engine';
+import {
+  analyzeCommunication,
+  analyzeThreat,
+  type AnalyzeCommunicationInput,
+  type AnalyzeThreatOptions,
+} from '@/core/detection/engine';
 import type {
+  CommunicationChannel,
+  CommunicationSenderContext,
   InputTypePreference,
   ScannerMode,
   ScanResult,
@@ -14,7 +21,36 @@ export interface ExecuteScanParams {
   content: string;
   mode?: ScannerMode;
   inputType?: InputTypePreference;
+  channel?: CommunicationChannel;
+  senderContext?: CommunicationSenderContext;
   signal?: AbortSignal;
+}
+
+export function executeCommunicationScan(
+  params: AnalyzeCommunicationInput & { signal?: AbortSignal },
+): ScanExecutionOutcome {
+  if (params.signal?.aborted) {
+    return { status: 'cancelled' };
+  }
+
+  const outcome = analyzeCommunication(params);
+
+  if (params.signal?.aborted) {
+    return { status: 'cancelled' };
+  }
+
+  if (!outcome.success) {
+    return {
+      status: 'error',
+      code: outcome.code,
+      message: outcome.error,
+    };
+  }
+
+  return {
+    status: 'success',
+    result: outcome.data,
+  };
 }
 
 /**
@@ -30,7 +66,9 @@ export function executeLocalScan(params: ExecuteScanParams): ScanExecutionOutcom
   const outcome = analyzeThreat(params.content, {
     mode: params.mode ?? 'unified',
     inputType: params.inputType ?? 'auto',
-  });
+    channel: params.channel,
+    senderContext: params.senderContext,
+  } satisfies AnalyzeThreatOptions);
 
   if (params.signal?.aborted) {
     return { status: 'cancelled' };

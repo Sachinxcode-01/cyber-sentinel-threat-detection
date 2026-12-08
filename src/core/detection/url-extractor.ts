@@ -1,6 +1,7 @@
 import type { ExtractedUrlSpan } from '@/core/detection/types';
+import { PROCESSING_LIMITS } from '@/core/security/processing-limits';
 
-const MAX_EXTRACTED_URLS = 25;
+const MAX_EXTRACTED_URLS = PROCESSING_LIMITS.maxEmbeddedUrls;
 
 // Bounded linear patterns: explicit schemes (including defanged hxxp/hxxps), dangerous schemes,
 // www.* links, or bare domains with known path/query/port.

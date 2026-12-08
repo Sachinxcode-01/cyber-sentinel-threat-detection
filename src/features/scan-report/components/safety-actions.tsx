@@ -24,7 +24,7 @@ export function SafetyActions({ recommendations, riskLevel, categories }: Safety
         {showEmergencyShortcut && (
           <Link
             href="/emergency"
-            className="inline-flex items-center gap-1.5 rounded-[6px] border border-[#4A1C20] bg-[#2B1215] px-2.5 py-1 text-[11px] font-medium text-[#FCA5A5] transition-colors hover:bg-[#3B191D] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#EF4444]"
+            className="inline-flex items-center gap-1.5 rounded-md border border-[#4A1C20] bg-[#2B1215] px-2.5 py-1 text-[11px] font-medium text-[#FCA5A5] transition-colors hover:bg-[#3B191D] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#EF4444]"
           >
             <PhoneCall className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Emergency Help &amp; Helpline 1930</span>
@@ -44,7 +44,7 @@ export function SafetyActions({ recommendations, riskLevel, categories }: Safety
           return (
             <li
               key={rec.id}
-              className="rounded-[8px] border border-[#182628] bg-[#081012] p-3"
+              className="rounded-lg border border-[#182628] bg-[#081012] p-3"
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h3 className="text-[12.5px] font-medium text-[#FBFBFB]">{rec.title}</h3>

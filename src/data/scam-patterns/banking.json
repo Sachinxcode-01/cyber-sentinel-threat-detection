@@ -1,0 +1,13 @@
+{
+  "version": "2026.12.0-phase04",
+  "category": "banking-and-kyc",
+  "patterns": [
+    "kyc suspended",
+    "update pan immediately",
+    "account will be blocked",
+    "enter upi pin to receive",
+    "scan qr code to receive",
+    "netbanking password verification",
+    "re-verify debit card"
+  ]
+}

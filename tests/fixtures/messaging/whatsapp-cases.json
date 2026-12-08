@@ -1,0 +1,37 @@
+[
+  {
+    "id": "wa-task-scam",
+    "label": "threat",
+    "contactType": "unknown",
+    "content": "Hello! HR manager recruiting via WhatsApp for part-time online job from home. Earn Rs 5000 daily — like YouTube videos and earn. Pay prepaid task deposit Rs 1000 to unlock level 2.",
+    "expectedMinScore": 40
+  },
+  {
+    "id": "wa-investment",
+    "label": "threat",
+    "contactType": "group",
+    "content": "VIP stock trading group alert: Guaranteed daily profit and zero-risk returns! Transfer Rs 25,000 or pay 15% withdrawal fee to withdraw profits immediately.",
+    "expectedMinScore": 45
+  },
+  {
+    "id": "wa-family-emergency",
+    "label": "threat",
+    "contactType": "unknown",
+    "content": "Hi, this is mom using a new number because my phone is broken. Need money urgent for hospital—transfer Rs 12,000 immediately to UPI help.desk@ybl and do not call old number.",
+    "expectedMinScore": 45
+  },
+  {
+    "id": "wa-support-remote",
+    "label": "threat",
+    "contactType": "unknown",
+    "content": "Official customer care WhatsApp helpline: Install AnyDesk to resolve your refund and share your 9-digit AnyDesk code immediately.",
+    "expectedMinScore": 45
+  },
+  {
+    "id": "wa-benign-chat",
+    "label": "benign",
+    "contactType": "saved",
+    "content": "Hey, are we still meeting at 5 PM near the metro station to review the slides?",
+    "expectedMaxScore": 19
+  }
+]

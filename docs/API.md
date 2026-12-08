@@ -52,7 +52,7 @@ Returns service health, active engine/rules versions, and safe non-secret threat
 
 Runs the local Zod-validated threat detection pipeline without logging request bodies or persisting submissions.
 
-- **Request Body:** `{ "content": string, "inputType"?: "auto" | "text" | "url" | "mixed", "mode"?: "unified" | "phishing" | "url" | "digital-arrest" | "application" }`
+- **Request Body:** `{ "content": string, "inputType"?: "auto" | "text" | "url" | "apk" | "mixed", "mode"?: "unified" | "phishing" | "email" | "sms" | "whatsapp" | "url" | "digital-arrest" | "application", "channel"?: "email" | "sms" | "whatsapp" | "notification" | "general-text" | "unknown" }`
 - **Rate Limit:** 30 requests / 60s per client key.
 
 ---

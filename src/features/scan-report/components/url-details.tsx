@@ -20,7 +20,7 @@ export function UrlDetails({ urls }: { urls: AnalyzedUrlDetails[] }) {
         {urls.map((url) => (
           <article
             key={url.id}
-            className="rounded-[8px] border border-[#182628] bg-[#081012] p-3 text-[11.5px]"
+            className="rounded-lg border border-[#182628] bg-[#081012] p-3 text-[11.5px]"
           >
             <p className="cs-mono-meta mb-2 break-all rounded border border-[#193033] bg-[#050B0D] px-2.5 py-1.5 text-[11px] text-[#37E5DB]">
               {url.rawDefanged}

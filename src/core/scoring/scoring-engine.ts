@@ -7,6 +7,7 @@ import type {
   ThreatCategory,
   ThreatVectorScores,
 } from '@/core/detection/types';
+import { evaluateCommunicationContextualModifiers } from '@/core/scoring/contextual-scoring';
 import {
   aggregateSignalContributions,
   deduplicateFindings,
@@ -123,6 +124,8 @@ export function calculateExplainableScore(rawFindings: DetectionFinding[]): Scor
     });
   }
 
+  contextualModifiers.push(...evaluateCommunicationContextualModifiers(groups));
+
   const baseSum = scoreContributions.reduce((acc, c) => acc + c.appliedWeight, 0);
   const modifierSum = Math.min(
     25,
@@ -219,6 +222,11 @@ export function computeThreatVectorScores(
       g === 'credential-solicitation' ||
       g === 'account-threat' ||
       g === 'brand-impersonation' ||
+      g === 'sender-impersonation' ||
+      g === 'reply-to-mismatch' ||
+      g === 'authentication-anomaly' ||
+      g === 'delivery-scam' ||
+      g === 'bec-indicator' ||
       contrib.category === 'phishing'
     ) {
       phishing += contrib.appliedWeight * 2.5;
@@ -255,6 +263,7 @@ export function computeThreatVectorScores(
       g === 'permission-combo' ||
       g === 'third-party-app-store' ||
       g === 'c2-webhook' ||
+      g === 'attachment-risk' ||
       (g === 'external-threat-intelligence' && contrib.category === 'malicious-application')
     ) {
       maliciousApp += contrib.appliedWeight * 2.0;
@@ -268,7 +277,14 @@ export function computeThreatVectorScores(
       g === 'crypto-scam-indicator' ||
       g === 'coercive-isolation' ||
       g === 'secrecy-pressure' ||
-      g === 'fear-manipulation'
+      g === 'fear-manipulation' ||
+      g === 'payment-redirection' ||
+      g === 'employment-scam' ||
+      g === 'investment-scam' ||
+      g === 'support-impersonation' ||
+      g === 'reward-manipulation' ||
+      g === 'verification-avoidance' ||
+      g === 'trust-exploitation'
     ) {
       socialEngineering += contrib.appliedWeight * 1.8;
     }

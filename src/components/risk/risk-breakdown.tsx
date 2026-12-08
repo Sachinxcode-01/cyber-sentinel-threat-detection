@@ -9,7 +9,7 @@ interface RiskBreakdownProps {
 export function RiskBreakdown({ contributions, modifiers, totalScore }: RiskBreakdownProps) {
   if (contributions.length === 0 && modifiers.length === 0) {
     return (
-      <div className="rounded-[8px] border border-[#182628] bg-[#091214] p-3.5 text-[12px] text-[#9A9E9F]">
+      <div className="rounded-lg border border-[#182628] bg-[#091214] p-3.5 text-[12px] text-[#9A9E9F]">
         No weighted risk signals were triggered. Score remains <span className="cs-mono-meta text-[#37E5DB]">0 / 100</span>.
       </div>
     );
@@ -23,7 +23,7 @@ export function RiskBreakdown({ contributions, modifiers, totalScore }: RiskBrea
           return (
             <div
               key={item.signalGroup}
-              className="rounded-[8px] border border-[#182628] bg-[#091214] px-3 py-2.5"
+              className="rounded-lg border border-[#182628] bg-[#091214] px-3 py-2.5"
             >
               <div className="mb-1.5 flex items-center justify-between gap-2 text-[11.5px]">
                 <span className="font-medium text-[#E6EBEB]">{item.label}</span>
@@ -38,7 +38,7 @@ export function RiskBreakdown({ contributions, modifiers, totalScore }: RiskBrea
                   </span>
                 </div>
               </div>
-              <div className="cs-hatched-track h-[5px] w-full overflow-hidden rounded-full">
+              <div className="cs-hatched-track h-1.25 w-full overflow-hidden rounded-full">
                 <div
                   className="h-full rounded-full bg-[#19C0BA]"
                   style={{ width: `${widthPct}%` }}
@@ -57,7 +57,7 @@ export function RiskBreakdown({ contributions, modifiers, totalScore }: RiskBrea
           {modifiers.map((mod) => (
             <div
               key={mod.id}
-              className="rounded-[8px] border border-[#2C2414] bg-[#16120B] px-3 py-2 text-[11.5px]"
+              className="rounded-lg border border-[#2C2414] bg-[#16120B] px-3 py-2 text-[11.5px]"
             >
               <div className="flex items-center justify-between gap-2">
                 <span className="font-medium text-[#F59E0B]">{mod.label}</span>

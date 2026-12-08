@@ -1,9 +1,10 @@
 'use client';
 
-import { useState, type ReactNode } from 'react';
+import { Suspense, useState, type ReactNode } from 'react';
 import { AppHeader } from '@/components/layout/AppHeader';
 import { StickyMobileCta } from '@/components/layout/StickyMobileCta';
 import { WorkspaceFooter } from '@/components/layout/WorkspaceFooter';
+import { AccountDeletedBanner } from '@/components/navigation/account-deleted-banner';
 import { AppSidebar } from '@/components/navigation/AppSidebar';
 import { CloudHistorySync } from '@/components/history/CloudHistorySync';
 import { CookieConsentBanner } from '@/features/legal/components/CookieConsentBanner';
@@ -21,6 +22,9 @@ export function WorkspaceShell({ children }: { children: ReactNode }) {
           <AppSidebar mobileOpen={mobileOpen} onCloseMobile={() => setMobileOpen(false)} />
           <div className="flex min-w-0 flex-1 flex-col">
             <AppHeader onOpenMobileNav={() => setMobileOpen(true)} />
+            <Suspense fallback={null}>
+              <AccountDeletedBanner />
+            </Suspense>
             <main className="relative flex-1">{children}</main>
             <WorkspaceFooter />
           </div>

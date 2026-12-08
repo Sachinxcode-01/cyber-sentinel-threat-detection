@@ -71,7 +71,7 @@ export function ScamActivityChart({
       <div>
         <svg
           viewBox={`0 0 ${w} ${barH + 14}`}
-          className="h-[88px] w-full overflow-visible"
+          className="h-22 w-full overflow-visible"
           role="img"
           aria-label="Scam detection activity histogram"
         >
@@ -161,7 +161,7 @@ export function ScamActivityChart({
       <div>
         <svg
           viewBox={`0 0 ${w} ${waveH + 14}`}
-          className="h-[82px] w-full overflow-visible"
+          className="h-20.5 w-full overflow-visible"
           role="img"
           aria-label="Scam detection wave distribution"
         >

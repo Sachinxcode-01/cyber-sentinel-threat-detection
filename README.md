@@ -30,7 +30,7 @@
 
 ## Overview
 
-**CyberSentinel** (`v0.3.0`) helps everyday citizens, students, working professionals, and senior citizens inspect suspicious messages, deceptive URLs, coercive **"digital arrest"** impersonation attempts, and risky mobile applications with transparent, indicator-based risk scoring (`0–100`) and optional, explicitly consented threat intelligence.
+**CyberSentinel** (`v0.4.0`) helps everyday citizens, students, working professionals, and senior citizens inspect suspicious emails, SMS messages, WhatsApp chats, deceptive URLs, coercive **"digital arrest"** impersonation attempts, and risky mobile applications with transparent, indicator-based risk scoring (`0–100`) and optional, explicitly consented threat intelligence.
 
 ### Problem Statement
 
@@ -64,19 +64,27 @@ Navigating to `/` automatically redirects to `/dashboard`.
 | :--- | :--- | :--- |
 | `/dashboard` | **Overview** | Operations center dashboard with 3D globe, metrics, charts, and compact scanner |
 | `/scan` | **Unified Scanner** | Multi-category threat scanner and explainable risk analysis report |
-| `/scan/phishing` | **Phishing Detection** | Inspect suspicious SMS, emails, OTP lures, and financial phishing |
+| `/scan/phishing` | **Phishing Detection** | Multi-channel contextual phishing workspace, evidence inspector & manipulation radar |
+| `/scan/email` | **Email Security** | Safe RFC 5322 header, sender, reported SPF/DKIM/DMARC, `.eml`, and attachment metadata inspection |
+| `/scan/sms` | **SMS Fraud Detector** | Indian-context smishing detection (KYC, electricity, FASTag, delivery, UPI lures) |
+| `/scan/whatsapp` | **WhatsApp & Messaging** | Task/job scams, VIP investment groups, family impersonation, and remote-support lures |
 | `/scan/url` | **URL Scanner** | Deep structural domain, IP, Unicode homograph, and brand-impersonation analysis |
 | `/scan/digital-arrest` | **Digital Arrest Detection** | Detect authority impersonation, arrest threats, and video-call isolation scams |
 | `/scan/application` | **Application Risk Checker** | Inspect APK sideloading, risky Android permissions, and remote-access lures |
 | `/intelligence` | **Threat Intelligence** | Provider configuration status, consented reputation lookups, and telemetry insights |
 | `/analytics` | **Analytics** | Trend, radar, and detection-sequence analytics |
-| `/history` | **Scan History** | Volatile in-memory session scan log (resets on refresh; zero persistence) |
+| `/history` | **Scan History (Protected)** | Authenticated synced scan summaries protected by RLS (redirects to `/login?next=/history` for guests) |
+| `/profile` | **My Profile (Protected)** | Authenticated identity summary, connected providers, and display name management |
+| `/settings/*` | **Settings (Protected)** | Account, Security, Privacy, and Workspace Preferences routes |
+| `/login`, `/register` | **Authentication** | Email/password and Supabase Google OAuth sign-in and registration |
+| `/forgot-password`, `/reset-password`, `/verify-email` | **Recovery & Verification** | Enumeration-resistant password recovery, OTP reset, and email confirmation |
 | `/awareness` | **Awareness Centre** | Educational guides for recognizing and preventing online scams |
 | `/emergency` | **Emergency Help** | Immediate response steps and cybercrime helpline guidance |
 | `/assistant` | **AI Security Assistant** | Guided security assistance workspace |
 | `/legal` | **Legal & Compliance** | Platform legal disclosures and compliance information |
 | `/privacy`, `/terms`, `/contact` | **Trust & Support** | Privacy policy, terms of use, and validated contact workflow (`/thank-you`) |
-| `/settings` | **Settings** | Workspace preferences and data-mode controls |
+
+> **Authentication & Public Guest Mode (Phase 05):** Core scanning (`/dashboard`, `/scan/*`) remains accessible to guests without login. Protected workspace routes (`/profile`, `/history`, `/settings/*`) use Supabase Auth (`@supabase/ssr`, Email + Google OAuth PKCE) with PostgreSQL Row Level Security. See [`docs/AUTHENTICATION.md`](docs/AUTHENTICATION.md) and [`docs/GOOGLE_OAUTH_SETUP.md`](docs/GOOGLE_OAUTH_SETUP.md).
 
 ---
 
@@ -92,6 +100,8 @@ Local heuristic and URL structural analysis run client-side by default with zero
 | `GET /api/telemetry` | Live attack telemetry feed (`?refresh=true` supported) | `Cache-Control: no-store` |
 | `POST /api/analytics` | Privacy-safe client interaction event intake | `2 KB` payload cap, strict Zod event enum, `Cache-Control: no-store` |
 | `POST /api/contact` | Validated support/security contact form submission | `application/json`, Zod schema, `10 req / 60s` per-IP rate limit |
+| `GET / POST / DELETE /api/history` | Authenticated synced scan summary history | JWKS / `@supabase/ssr` verification, RLS-scoped queries, redaction, CSRF & `no-store` |
+| `POST /api/account/delete` | Authorized permanent account deletion | Verified session, `DELETE MY ACCOUNT` confirmation, reauth check, `SUPABASE_SECRET_KEY` admin delete |
 
 ---
 
@@ -243,8 +253,18 @@ cyber-sentinel/
 - [API.md](docs/API.md)
 - [SCORING_METHODOLOGY.md](docs/SCORING_METHODOLOGY.md)
 - [DETECTION_ENGINE.md](docs/DETECTION_ENGINE.md)
+- [PHISHING_DETECTION.md](docs/PHISHING_DETECTION.md)
+- [EMAIL_SECURITY.md](docs/EMAIL_SECURITY.md)
+- [SOCIAL_ENGINEERING.md](docs/SOCIAL_ENGINEERING.md)
+- [DETECTION_RULES.md](docs/DETECTION_RULES.md)
+- [EVALUATION.md](docs/EVALUATION.md)
 - [TESTING.md](docs/TESTING.md)
 - [DESIGN_SYSTEM.md](docs/DESIGN_SYSTEM.md)
 - [DESIGN_REFERENCE.md](docs/DESIGN_REFERENCE.md)
 - [DESIGN_SKILLS.md](docs/DESIGN_SKILLS.md)
 - [ROADMAP.md](docs/ROADMAP.md)
+- [AUTHENTICATION.md](docs/AUTHENTICATION.md)
+- [GOOGLE_OAUTH_SETUP.md](docs/GOOGLE_OAUTH_SETUP.md)
+- [DATABASE.md](docs/DATABASE.md)
+- [AUTH_SECURITY.md](docs/AUTH_SECURITY.md)
+- [SECURITY_AUDIT.md](docs/SECURITY_AUDIT.md)

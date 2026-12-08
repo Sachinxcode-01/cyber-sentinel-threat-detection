@@ -76,7 +76,7 @@ export function OperationsCenterDashboard() {
               <div className="mt-3 flex flex-wrap items-center gap-2">
                 <Link
                   href="/scan"
-                  className="inline-flex items-center gap-1.5 rounded-[8px] bg-[#19C0BA] px-3.5 py-1.5 text-[12px] font-medium text-[#020607] transition-colors hover:bg-[#37E5DB] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#37E5DB]"
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-[#19C0BA] px-3.5 py-1.5 text-[12px] font-medium text-[#020607] transition-colors hover:bg-[#37E5DB] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#37E5DB]"
                 >
                   <ScanSearch className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Scan Threat Now</span>
@@ -84,7 +84,7 @@ export function OperationsCenterDashboard() {
                 </Link>
                 <Link
                   href="/emergency"
-                  className="inline-flex items-center gap-1.5 rounded-[8px] border border-[#3A2224] bg-[#170D0F]/90 px-3 py-1.5 text-[12px] font-medium text-[#FCA5A5] transition-colors hover:bg-[#241316] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EF4444]"
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-[#3A2224] bg-[#170D0F]/90 px-3 py-1.5 text-[12px] font-medium text-[#FCA5A5] transition-colors hover:bg-[#241316] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EF4444]"
                 >
                   <PhoneCall className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Emergency Help (1930)</span>
@@ -202,7 +202,7 @@ export function OperationsCenterDashboard() {
                           <span className="text-[#9A9E9F]">{row.label}</span>
                           <span className="cs-mono-meta text-[#E6EBEB]">{row.score}%</span>
                         </div>
-                        <div className="h-[4px] w-full overflow-hidden rounded-full bg-[#111E20]">
+                        <div className="h-1 w-full overflow-hidden rounded-full bg-[#111E20]">
                           <div
                             className="h-full rounded-full bg-[#2CE0D6] transition-all duration-300"
                             style={{ width: `${row.score}%` }}

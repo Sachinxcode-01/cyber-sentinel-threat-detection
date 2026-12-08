@@ -48,7 +48,7 @@ export function DetectionSequenceChart({
           <span className="text-[11px] text-[#7D8587]">{alertsLabel}</span>
         </div>
 
-        <span className="inline-flex items-center gap-1 rounded-[6px] border border-[#1B282A] bg-[#0D1517] px-2.5 py-1 text-[11px] text-[#B8C0C1]">
+        <span className="inline-flex items-center gap-1 rounded-md border border-[#1B282A] bg-[#0D1517] px-2.5 py-1 text-[11px] text-[#B8C0C1]">
           <span>{windowLabel}</span>
           <ChevronDown className="h-3 w-3 text-[#8A9496]" />
         </span>
@@ -69,7 +69,7 @@ export function DetectionSequenceChart({
       <div className="relative w-full">
         <svg
           viewBox={`0 0 ${w} ${h}`}
-          className="h-[112px] w-full"
+          className="h-28 w-full"
           role="img"
           aria-label="Detection sequence timeline"
         >

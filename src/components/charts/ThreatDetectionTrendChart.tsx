@@ -40,7 +40,7 @@ export function ThreatDetectionTrendChart({
         <span className="text-[11px] text-[#7D8587]">{unitLabel}</span>
       </div>
 
-      <div className="h-[104px] w-full">
+      <div className="h-26 w-full">
         <ResponsiveContainer width="100%" height="100%" minWidth={180} minHeight={96}>
           <BarChart data={bars} margin={{ top: 6, right: 2, left: -24, bottom: 0 }} barCategoryGap={3}>
             <XAxis

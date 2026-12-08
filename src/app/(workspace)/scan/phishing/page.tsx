@@ -1,12 +1,12 @@
 import type { Metadata } from 'next';
-import { ScannerWorkspace } from '@/components/scanner/ScannerWorkspace';
+import { PhishingScanner } from '@/features/phishing/components/phishing-scanner';
 
 export const metadata: Metadata = {
-  title: 'Phishing Detection',
+  title: 'Phishing Security Scanner',
   description:
-    'Detect credential-harvesting phishing messages, OTP lures, urgent bank warnings, and lookalike links with explainable evidence.',
+    'Analyze suspicious emails, SMS, WhatsApp messages, OTP lures, brand impersonation, and social engineering tactics locally.',
 };
 
 export default function PhishingScanPage() {
-  return <ScannerWorkspace mode="phishing" />;
+  return <PhishingScanner />;
 }

@@ -1,47 +1,74 @@
 import { NextResponse } from 'next/server';
+import { AUTH_CONFIG } from '@/config/auth.config';
+import { mapSupabaseAuthError } from '@/core/auth/auth-errors';
+import { sanitizeRedirectPath } from '@/core/auth/redirect-policy';
+import { SESSION_CACHE_HEADERS } from '@/core/auth/session-policy';
+import { getTrustedCallbackOrigin } from '@/core/security/origin-validation';
+import { ensureUserProfileAndPreferences } from '@/features/auth/services/profile-init.server';
 import { createClient } from '@/lib/supabase/server';
 
-export function sanitizeRedirectPath(rawNext: string | null): string {
-  if (!rawNext) return '/dashboard';
-  const trimmed = rawNext.trim();
-  if (!trimmed.startsWith('/') || trimmed.startsWith('//') || trimmed.startsWith('/\\')) {
-    return '/dashboard';
-  }
-  return trimmed;
+export { sanitizeRedirectPath };
+
+function redirectWithNoStore(url: string): NextResponse {
+  return NextResponse.redirect(url, {
+    headers: { ...SESSION_CACHE_HEADERS },
+  });
 }
 
 export async function GET(request: Request) {
   const requestUrl = new URL(request.url);
   const code = requestUrl.searchParams.get('code');
-  const oauthError = requestUrl.searchParams.get('error_description') ?? requestUrl.searchParams.get('error');
-  const nextPath = sanitizeRedirectPath(requestUrl.searchParams.get('next'));
+  const oauthErrorCode = requestUrl.searchParams.get('error');
+  const oauthErrorDesc = requestUrl.searchParams.get('error_description');
+  const nextRaw = requestUrl.searchParams.get('next');
+  const nextPath =
+    nextRaw === AUTH_CONFIG.routes.resetPassword
+      ? AUTH_CONFIG.routes.resetPassword
+      : sanitizeRedirectPath(nextRaw);
 
-  const forwardedHost = request.headers.get('x-forwarded-host');
-  const isLocalEnv = process.env.NODE_ENV === 'development';
-  const redirectOrigin =
-    !isLocalEnv && forwardedHost ? `https://${forwardedHost}` : requestUrl.origin;
+  const redirectOrigin = getTrustedCallbackOrigin(request);
 
-  if (oauthError) {
-    return NextResponse.redirect(
-      `${redirectOrigin}/auth/error?reason=${encodeURIComponent(oauthError)}`,
+  if (oauthErrorCode || oauthErrorDesc) {
+    const mapped = mapSupabaseAuthError(oauthErrorCode ?? oauthErrorDesc);
+    return redirectWithNoStore(
+      `${redirectOrigin}${AUTH_CONFIG.routes.authError}?code=${encodeURIComponent(mapped.code)}`,
     );
   }
 
   if (!code) {
-    return NextResponse.redirect(`${redirectOrigin}/auth/error?reason=missing_auth_code`);
+    return redirectWithNoStore(
+      `${redirectOrigin}${AUTH_CONFIG.routes.authError}?code=missing_auth_code`,
+    );
   }
 
   const supabase = await createClient();
   if (!supabase) {
-    return NextResponse.redirect(`${redirectOrigin}/auth/error?reason=supabase_not_configured`);
+    return redirectWithNoStore(
+      `${redirectOrigin}${AUTH_CONFIG.routes.authError}?code=supabase_not_configured`,
+    );
   }
 
   const { error } = await supabase.auth.exchangeCodeForSession(code);
   if (error) {
-    return NextResponse.redirect(
-      `${redirectOrigin}/auth/error?reason=${encodeURIComponent(error.message)}`,
+    const mapped = mapSupabaseAuthError(error);
+    return redirectWithNoStore(
+      `${redirectOrigin}${AUTH_CONFIG.routes.authError}?code=${encodeURIComponent(mapped.code)}`,
     );
   }
 
-  return NextResponse.redirect(`${redirectOrigin}${nextPath}`);
+  // Verify user identity server-side after code exchange and ensure profile exists.
+  const {
+    data: { user },
+    error: userError,
+  } = await supabase.auth.getUser();
+
+  if (userError || !user) {
+    return redirectWithNoStore(
+      `${redirectOrigin}${AUTH_CONFIG.routes.authError}?code=oauth_failed`,
+    );
+  }
+
+  await ensureUserProfileAndPreferences(supabase, user);
+
+  return redirectWithNoStore(`${redirectOrigin}${nextPath}`);
 }

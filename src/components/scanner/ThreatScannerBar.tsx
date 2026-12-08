@@ -19,7 +19,6 @@ import {
 } from '@/components/ui/dropdown-menu';
 import type { InputTypePreference, ScannerMode, ScanResult } from '@/core/detection/types';
 import { SCANNER_MAX_LENGTH } from '@/core/security/input-validation';
-import { executeApiScan } from '@/services/scan/scan.service';
 import { trackEvent } from '@/lib/analytics';
 import { useSessionScanStore } from '@/stores/session-scan.store';
 import { useWorkspaceStore } from '@/stores/workspace-store';
@@ -55,6 +54,12 @@ const SAMPLE_PROMPTS: Record<ScannerMode, string> = {
   unified: SAMPLE_THREAT_PRESETS[0]!.value,
   phishing:
     'Dear Customer, your SBI YONO KYC is suspended. Verify via https://sbi-kyc.paypa1-verify.xyz/auth/login and share your OTP immediately.',
+  email:
+    'From: "SBI Support" <alert@sbi-kyc-portal.example>\nSubject: Urgent KYC Suspension\n\nDear Customer, your SBI YONO KYC is suspended. Verify via https://sbi-kyc.paypa1-verify.xyz/auth/login and share your OTP immediately.',
+  sms:
+    'Dear Customer, your electricity connection will be disconnected tonight at 9:30 PM. Update bill via http://power-desk-pay.example and enter your OTP.',
+  whatsapp:
+    'Hi, I am HR manager recruiting for part-time online job from home. Earn Rs 5000 daily liking videos on Telegram. Pay registration fee Rs 500 to start.',
   url: SAMPLE_THREAT_PRESETS[1]!.value,
   'digital-arrest': SAMPLE_THREAT_PRESETS[0]!.value,
   application: SAMPLE_THREAT_PRESETS[2]!.value,
@@ -89,7 +94,6 @@ export function ThreatScannerBar({
   const setDataMode = useWorkspaceStore((s) => s.setDataMode);
 
   const runScan = useSessionScanStore((s) => s.runScan);
-  const enrichScanResult = useSessionScanStore((s) => s.enrichScanResult);
   const isScanning = useSessionScanStore((s) => s.isScanning);
   const storeError = useSessionScanStore((s) => s.error);
   const cancelledNotice = useSessionScanStore((s) => s.cancelledNotice);
@@ -104,10 +108,8 @@ export function ThreatScannerBar({
   const [pasteNotice, setPasteNotice] = useState<string | null>(null);
   const [isFocused, setIsFocused] = useState(false);
   const [presetIndex, setPresetIndex] = useState(0);
-  const [isEnriching, setIsEnriching] = useState(false);
 
   const abortControllerRef = useRef<AbortController | null>(null);
-  const mountedRef = useRef(true);
   const containerRef = useRef<HTMLDivElement>(null);
   const formRef = useRef<HTMLFormElement>(null);
   const verdictRef = useRef<HTMLDivElement>(null);
@@ -128,9 +130,7 @@ export function ThreatScannerBar({
   }, [searchQuery, setSearchQuery]);
 
   useEffect(() => {
-    mountedRef.current = true;
     return () => {
-      mountedRef.current = false;
       abortControllerRef.current?.abort();
     };
   }, []);
@@ -206,23 +206,6 @@ export function ThreatScannerBar({
       riskLevel: outcome.result.riskLevel,
       inputType: outcome.result.inputType,
     });
-
-    // Run parallel backend threat-intelligence & RDAP enrichment asynchronously without blocking UI
-    if (typeof window !== 'undefined' && typeof fetch === 'function' && !process.env.VITEST) {
-      setIsEnriching(true);
-      void executeApiScan({
-        content: value,
-        mode,
-        inputType: inputTypePref,
-        signal: controller.signal,
-      }).then((apiOutcome) => {
-        if (!mountedRef.current || controller.signal.aborted) return;
-        if (apiOutcome.status === 'success') {
-          enrichScanResult(outcome.result.scanId, apiOutcome.result);
-        }
-        setIsEnriching(false);
-      });
-    }
   };
 
   const handleCancel = () => {
@@ -386,7 +369,7 @@ export function ThreatScannerBar({
                     <ChevronDown className="h-3 w-3" aria-hidden="true" />
                   </button>
                 </DropdownMenuTrigger>
-                <DropdownMenuContent align="start" className="w-[260px]">
+                <DropdownMenuContent align="start" className="w-65">
                   <DropdownMenuLabel>Threat Test Presets</DropdownMenuLabel>
                   {SAMPLE_THREAT_PRESETS.map((preset) => (
                     <DropdownMenuItem
@@ -482,7 +465,6 @@ export function ThreatScannerBar({
               {activeScan.findings.length === 0
                 ? 'No threat pattern indicators detected (not proof of safety)'
                 : `${activeScan.findings.length} indicator${activeScan.findings.length === 1 ? '' : 's'} · ${activeScan.categories.slice(0, 2).join(', ')}`}
-              {isEnriching ? ' · Running deep checks…' : ''}
             </span>
           </div>
 

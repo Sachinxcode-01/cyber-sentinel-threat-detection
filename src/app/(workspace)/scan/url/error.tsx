@@ -24,14 +24,14 @@ export default function UrlScanError({
           <button
             type="button"
             onClick={reset}
-            className="inline-flex items-center gap-1.5 rounded-[8px] border border-[#1E3B3E] bg-[#0D1E20] px-3 py-1.5 text-[12px] font-medium text-[#37E5DB] hover:bg-[#132728]"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-[#1E3B3E] bg-[#0D1E20] px-3 py-1.5 text-[12px] font-medium text-[#37E5DB] hover:bg-[#132728]"
           >
             <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Retry Workspace</span>
           </button>
           <Link
             href="/dashboard"
-            className="inline-flex items-center rounded-[8px] border border-[#1C292B] bg-[#0B1113] px-3 py-1.5 text-[12px] text-[#C5CDCE] hover:text-[#FBFBFB]"
+            className="inline-flex items-center rounded-lg border border-[#1C292B] bg-[#0B1113] px-3 py-1.5 text-[12px] text-[#C5CDCE] hover:text-[#FBFBFB]"
           >
             Return to Operations Center
           </Link>

@@ -21,7 +21,7 @@ export function StickyMobileCta() {
         <Link
           href={primaryHref}
           onClick={() => trackEvent('cta_clicked', { cta: 'sticky_mobile_scan', route: pathname })}
-          className="inline-flex min-h-[40px] flex-1 items-center justify-center gap-1.5 rounded-[8px] bg-[#19C0BA] px-3 text-[12px] font-medium text-[#020607] transition-colors hover:bg-[#37E5DB]"
+          className="inline-flex min-h-10 flex-1 items-center justify-center gap-1.5 rounded-lg bg-[#19C0BA] px-3 text-[12px] font-medium text-[#020607] transition-colors hover:bg-[#37E5DB]"
         >
           <ScanSearch className="h-4 w-4" aria-hidden="true" />
           <span>{primaryLabel}</span>
@@ -32,7 +32,7 @@ export function StickyMobileCta() {
           onClick={() =>
             trackEvent('cta_clicked', { cta: 'sticky_mobile_emergency', route: pathname })
           }
-          className="inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-[8px] border border-[#4A1C20] bg-[#220F12] px-3 text-[12px] font-medium text-[#FCA5A5] transition-colors hover:bg-[#32161A]"
+          className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-lg border border-[#4A1C20] bg-[#220F12] px-3 text-[12px] font-medium text-[#FCA5A5] transition-colors hover:bg-[#32161A]"
         >
           <PhoneCall className="h-3.5 w-3.5" aria-hidden="true" />
           <span>1930 Help</span>

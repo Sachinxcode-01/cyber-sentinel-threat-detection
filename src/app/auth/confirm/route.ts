@@ -1,0 +1,74 @@
+import type { EmailOtpType } from '@supabase/supabase-js';
+import { NextResponse } from 'next/server';
+import { AUTH_CONFIG } from '@/config/auth.config';
+import { mapSupabaseAuthError } from '@/core/auth/auth-errors';
+import { sanitizeRedirectPath } from '@/core/auth/redirect-policy';
+import { SESSION_CACHE_HEADERS } from '@/core/auth/session-policy';
+import { getTrustedCallbackOrigin } from '@/core/security/origin-validation';
+import { ensureUserProfileAndPreferences } from '@/features/auth/services/profile-init.server';
+import { createClient } from '@/lib/supabase/server';
+
+const ALLOWED_OTP_TYPES = new Set<EmailOtpType>([
+  'signup',
+  'recovery',
+  'email_change',
+  'email',
+]);
+
+function redirectWithNoStore(url: string): NextResponse {
+  return NextResponse.redirect(url, {
+    headers: { ...SESSION_CACHE_HEADERS },
+  });
+}
+
+export async function GET(request: Request) {
+  const requestUrl = new URL(request.url);
+  const tokenHash = requestUrl.searchParams.get('token_hash');
+  const rawType = requestUrl.searchParams.get('type') as EmailOtpType | null;
+  const nextRaw = requestUrl.searchParams.get('next');
+  const redirectOrigin = getTrustedCallbackOrigin(request);
+
+  if (!tokenHash || !rawType || !ALLOWED_OTP_TYPES.has(rawType)) {
+    return redirectWithNoStore(
+      `${redirectOrigin}${AUTH_CONFIG.routes.authError}?code=expired_link`,
+    );
+  }
+
+  const supabase = await createClient();
+  if (!supabase) {
+    return redirectWithNoStore(
+      `${redirectOrigin}${AUTH_CONFIG.routes.authError}?code=supabase_not_configured`,
+    );
+  }
+
+  const { error } = await supabase.auth.verifyOtp({
+    type: rawType,
+    token_hash: tokenHash,
+  });
+
+  if (error) {
+    const mapped = mapSupabaseAuthError(error);
+    return redirectWithNoStore(
+      `${redirectOrigin}${AUTH_CONFIG.routes.authError}?code=${encodeURIComponent(mapped.code)}`,
+    );
+  }
+
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (user) {
+    await ensureUserProfileAndPreferences(supabase, user);
+  }
+
+  if (rawType === 'recovery') {
+    return redirectWithNoStore(`${redirectOrigin}${AUTH_CONFIG.routes.resetPassword}`);
+  }
+
+  if (rawType === 'email_change') {
+    return redirectWithNoStore(`${redirectOrigin}/settings/account?status=email_updated`);
+  }
+
+  const nextPath = sanitizeRedirectPath(nextRaw);
+  return redirectWithNoStore(`${redirectOrigin}${nextPath}`);
+}

@@ -81,11 +81,25 @@ export interface RecentIndicatorSummary {
   analyzedAt: string;
 }
 
+export interface CommunicationSessionStats {
+  phishingAssessments: number;
+  emailAssessments: number;
+  smsAssessments: number;
+  messagingAssessments: number;
+  highRiskCommunications: number;
+  criticalFindings: number;
+  credentialIndicators: number;
+  impersonationIndicators: number;
+  financialFraudIndicators: number;
+  socialEngineeringIndicators: number;
+}
+
 export interface DashboardDataset {
   mode: DataMode;
   isIllustrative: boolean;
   sessionCount: number;
   categoryCounts: Record<ThreatCategory, number>;
+  communicationStats: CommunicationSessionStats;
   recentIndicators: RecentIndicatorSummary[];
   metrics: MetricSummary[];
   scamActivity: {

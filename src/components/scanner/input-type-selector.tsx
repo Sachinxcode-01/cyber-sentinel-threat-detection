@@ -22,7 +22,7 @@ export function InputTypeSelector({ value, onChange, disabled }: InputTypeSelect
     <div
       role="group"
       aria-label="Input type"
-      className="inline-flex items-center rounded-[6px] border border-[#17282A] bg-[#081012] p-0.5"
+      className="inline-flex items-center rounded-md border border-[#17282A] bg-[#081012] p-0.5"
     >
       {OPTIONS.map((opt) => {
         const active = value === opt.id;
@@ -34,7 +34,7 @@ export function InputTypeSelector({ value, onChange, disabled }: InputTypeSelect
             aria-pressed={active}
             onClick={() => onChange(opt.id)}
             className={cn(
-              'rounded-[4px] px-2 py-0.5 text-[10px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#19C0BA] disabled:opacity-50',
+              'rounded-sm px-2 py-0.5 text-[10px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#19C0BA] disabled:opacity-50',
               active
                 ? 'bg-[#132728] text-[#37E5DB]'
                 : 'text-[#7D8587] hover:text-[#DDE4E4]',

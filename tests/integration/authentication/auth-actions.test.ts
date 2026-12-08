@@ -1,0 +1,264 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+const headersMock = vi.fn();
+const revalidatePathMock = vi.fn();
+
+vi.mock('next/headers', () => ({
+  headers: () => headersMock(),
+}));
+
+vi.mock('next/cache', () => ({
+  revalidatePath: (...args: unknown[]) => revalidatePathMock(...args),
+}));
+
+import { startGoogleOAuthAction } from '@/features/auth/actions/google-auth.action';
+import {
+  completePasswordResetAction,
+  requestPasswordResetAction,
+} from '@/features/auth/actions/password-recovery.action';
+import { signInAction } from '@/features/auth/actions/sign-in.action';
+import { signOutAction } from '@/features/auth/actions/sign-out.action';
+import { signUpAction } from '@/features/auth/actions/sign-up.action';
+import * as supabaseServer from '@/lib/supabase/server';
+
+function makeMockHeaders(ip = '198.51.100.1') {
+  return new Headers({
+    host: 'localhost:3000',
+    origin: 'http://localhost:3000',
+    'x-forwarded-for': ip,
+  });
+}
+
+describe('Authentication Server Actions integration', () => {
+  beforeEach(() => {
+    vi.restoreAllMocks();
+    headersMock.mockResolvedValue(makeMockHeaders());
+  });
+
+  it('signs in valid user, verifies identity via getUser(), and returns safe redirect path', async () => {
+    const upsertMock = vi.fn().mockResolvedValue({ error: null });
+    const mockSupabase = {
+      auth: {
+        signInWithPassword: vi.fn().mockResolvedValue({
+          data: { user: { id: 'user-1', email: 'analyst@example.com' } },
+          error: null,
+        }),
+        getUser: vi.fn().mockResolvedValue({
+          data: {
+            user: {
+              id: 'user-1',
+              email: 'analyst@example.com',
+              user_metadata: { full_name: 'Aarav Mehta' },
+            },
+          },
+          error: null,
+        }),
+      },
+      from: vi.fn().mockReturnValue({ upsert: upsertMock }),
+    };
+
+    vi.spyOn(supabaseServer, 'createClient').mockResolvedValue(mockSupabase as never);
+
+    const res = await signInAction({
+      email: 'analyst@example.com',
+      password: 'correct horse battery staple',
+      next: '/profile',
+    });
+
+    expect(res).toEqual({ ok: true, data: { redirectTo: '/profile' } });
+    expect(mockSupabase.auth.getUser).toHaveBeenCalledTimes(1);
+    expect(upsertMock).toHaveBeenCalled();
+  });
+
+  it('returns safe non-enumerating error on invalid credentials', async () => {
+    headersMock.mockResolvedValue(makeMockHeaders('198.51.100.2'));
+    const mockSupabase = {
+      auth: {
+        signInWithPassword: vi.fn().mockResolvedValue({
+          data: { user: null },
+          error: { code: 'invalid_credentials', message: 'Invalid login credentials' },
+        }),
+      },
+    };
+    vi.spyOn(supabaseServer, 'createClient').mockResolvedValue(mockSupabase as never);
+
+    const res = await signInAction({
+      email: 'analyst@example.com',
+      password: 'wrong-password-123',
+    });
+
+    expect(res.ok).toBe(false);
+    if (!res.ok) {
+      expect(res.code).toBe('invalid_credentials');
+      expect(res.message).not.toContain('Invalid login credentials');
+    }
+  });
+
+  it('redirects email registration to verification page when confirmation is enabled', async () => {
+    headersMock.mockResolvedValue(makeMockHeaders('198.51.100.3'));
+    const mockSupabase = {
+      auth: {
+        signUp: vi.fn().mockResolvedValue({
+          data: { session: null, user: { id: 'user-2' } },
+          error: null,
+        }),
+      },
+    };
+    vi.spyOn(supabaseServer, 'createClient').mockResolvedValue(mockSupabase as never);
+
+    const res = await signUpAction({
+      fullName: 'Meera Nair',
+      email: 'meera@example.com',
+      password: 'strong passphrase 2027',
+      confirmPassword: 'strong passphrase 2027',
+      acceptedTerms: true,
+      next: '/history',
+    });
+
+    expect(res.ok).toBe(true);
+    if (res.ok) {
+      expect(res.data.requiresEmailVerification).toBe(true);
+      expect(res.data.redirectTo).toContain('/verify-email?email=meera%40example.com');
+    }
+  });
+
+  it('prevents account enumeration on duplicate email signup', async () => {
+    headersMock.mockResolvedValue(makeMockHeaders('198.51.100.4'));
+    const mockSupabase = {
+      auth: {
+        signUp: vi.fn().mockResolvedValue({
+          data: { session: null, user: null },
+          error: { code: 'user_already_exists', message: 'User already registered' },
+        }),
+      },
+    };
+    vi.spyOn(supabaseServer, 'createClient').mockResolvedValue(mockSupabase as never);
+
+    const res = await signUpAction({
+      fullName: 'Existing User',
+      email: 'existing@example.com',
+      password: 'strong passphrase 2027',
+      confirmPassword: 'strong passphrase 2027',
+      acceptedTerms: true,
+    });
+
+    expect(res.ok).toBe(true);
+    if (res.ok) {
+      expect(res.data.requiresEmailVerification).toBe(true);
+    }
+  });
+
+  it('generates real Google OAuth URL via Supabase signInWithOAuth and handles unavailable provider', async () => {
+    const mockSupabase = {
+      auth: {
+        signInWithOAuth: vi.fn().mockResolvedValue({
+          data: { url: 'https://vvqrxjktuqwlhofayzqz.supabase.co/auth/v1/authorize?provider=google' },
+          error: null,
+        }),
+      },
+    };
+    vi.spyOn(supabaseServer, 'createClient').mockResolvedValue(mockSupabase as never);
+
+    const okRes = await startGoogleOAuthAction({ next: '/settings/account' });
+    expect(okRes.ok).toBe(true);
+    if (okRes.ok) {
+      expect(okRes.data.url).toContain('provider=google');
+    }
+    expect(mockSupabase.auth.signInWithOAuth).toHaveBeenCalledWith({
+      provider: 'google',
+      options: {
+        redirectTo: 'http://localhost:3000/auth/callback?next=%2Fsettings%2Faccount',
+        queryParams: { prompt: 'select_account' },
+      },
+    });
+
+    mockSupabase.auth.signInWithOAuth.mockResolvedValueOnce({
+      data: { url: null },
+      error: { code: 'unsupported_provider', message: 'Unsupported provider: google' },
+    });
+    const errRes = await startGoogleOAuthAction({ next: '/dashboard' });
+    expect(errRes.ok).toBe(false);
+    if (!errRes.ok) {
+      expect(errRes.code).toBe('provider_unavailable');
+    }
+  });
+
+  it('returns generic enumeration-resistant message on password recovery request', async () => {
+    headersMock.mockResolvedValue(makeMockHeaders('198.51.100.5'));
+    const mockSupabase = {
+      auth: {
+        resetPasswordForEmail: vi.fn().mockResolvedValue({
+          error: { message: 'User not found' },
+        }),
+      },
+    };
+    vi.spyOn(supabaseServer, 'createClient').mockResolvedValue(mockSupabase as never);
+
+    const res = await requestPasswordResetAction({ email: 'unknown@example.com' });
+    expect(res.ok).toBe(true);
+    if (res.ok) {
+      expect(res.data.message).toContain('If an account exists for this email address');
+    }
+  });
+
+  it('rejects password reset without verified recovery session and signs out globally on completion', async () => {
+    const mockSupabaseNoUser = {
+      auth: {
+        getUser: vi.fn().mockResolvedValue({ data: { user: null }, error: null }),
+      },
+    };
+    vi.spyOn(supabaseServer, 'createClient').mockResolvedValue(mockSupabaseNoUser as never);
+
+    const noSessionRes = await completePasswordResetAction({
+      password: 'new strong passphrase 2027',
+      confirmPassword: 'new strong passphrase 2027',
+    });
+    expect(noSessionRes.ok).toBe(false);
+    if (!noSessionRes.ok) {
+      expect(noSessionRes.code).toBe('invalid_recovery_session');
+    }
+
+    const mockSupabaseValid = {
+      auth: {
+        getUser: vi.fn().mockResolvedValue({
+          data: { user: { id: 'user-1', email: 'analyst@example.com' } },
+          error: null,
+        }),
+        updateUser: vi.fn().mockResolvedValue({ error: null }),
+        signOut: vi.fn().mockResolvedValue({ error: null }),
+      },
+    };
+    vi.spyOn(supabaseServer, 'createClient').mockResolvedValue(mockSupabaseValid as never);
+
+    const okReset = await completePasswordResetAction({
+      password: 'new strong passphrase 2027',
+      confirmPassword: 'new strong passphrase 2027',
+    });
+    expect(okReset).toEqual({
+      ok: true,
+      data: { redirectTo: '/login?status=password_reset' },
+    });
+    expect(mockSupabaseValid.auth.signOut).toHaveBeenCalledWith({ scope: 'global' });
+  });
+
+  it('rejects cross-site sign-out and allows same-origin sign-out', async () => {
+    headersMock.mockResolvedValueOnce(
+      new Headers({
+        host: 'localhost:3000',
+        origin: 'https://evil.example',
+        'sec-fetch-site': 'cross-site',
+      }),
+    );
+    const rejected = await signOutAction('local');
+    expect(rejected.ok).toBe(false);
+
+    headersMock.mockResolvedValueOnce(makeMockHeaders('198.51.100.6'));
+    const mockSupabase = {
+      auth: { signOut: vi.fn().mockResolvedValue({ error: null }) },
+    };
+    vi.spyOn(supabaseServer, 'createClient').mockResolvedValue(mockSupabase as never);
+    const ok = await signOutAction('global');
+    expect(ok).toEqual({ ok: true });
+    expect(mockSupabase.auth.signOut).toHaveBeenCalledWith({ scope: 'global' });
+  });
+});

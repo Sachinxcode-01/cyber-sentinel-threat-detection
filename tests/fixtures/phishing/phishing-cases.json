@@ -1,0 +1,26 @@
+[
+  {
+    "id": "p4-phish-01",
+    "channel": "sms",
+    "label": "threat",
+    "category": "kyc-fraud",
+    "content": "URGENT: Your bank KYC is expired and suspended. Update PAN card immediately at http://sbi-kyc-portal.example/verify and share your OTP to avoid account freeze.",
+    "expectedMinScore": 60
+  },
+  {
+    "id": "p4-phish-02",
+    "channel": "email",
+    "label": "threat",
+    "category": "credential-phishing",
+    "content": "Your email password expires tonight. Submit your account password and 2FA code at http://mail-auth-check.example/login immediately or lose access.",
+    "expectedMinScore": 50
+  },
+  {
+    "id": "p4-phish-03",
+    "channel": "general-text",
+    "label": "threat",
+    "category": "refund-fraud",
+    "content": "Tax refund of Rs 14,500 is pending. Click here to claim your refund or scan this QR code to receive Rs 14500 and enter your UPI PIN immediately.",
+    "expectedMinScore": 50
+  }
+]

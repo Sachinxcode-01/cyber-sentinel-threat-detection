@@ -1,7 +1,7 @@
-# CyberSentinel Risk Scoring Methodology (Phase 03)
+# CyberSentinel Risk Scoring Methodology (Phase 04)
 
-- **Engine Version:** `3.0.0-phase03`
-- **Rules Version:** `2026.12.0-phase03`
+- **Engine Version:** `4.0.0-phase04`
+- **Rules Version:** `2026.12.0-phase04`
 
 ## Risk Classification Thresholds
 
@@ -22,7 +22,8 @@
    - `no-match`, `unavailable`, `rate-limited`, `not-checked`, and `error` statuses contribute `0` (no negative adjustments and no risk inflation).
 3. **Verified Listing Policy Floor (`calculateHybridScore`):**
    - A fresh verified provider threat-list match establishes a minimum High Risk floor (`70`), rising to Critical Risk (`82`) when corroborated by multiple threat categories or strong local structural signals.
-4. **Separate Assessment Coverage Indicator:** Every URL scan tracks `localStructural`, `domainAnalysis`, `unicodeInspection`, and external `assessmentStatus` (`complete`, `partial`, `local-only`, `unavailable`) independently of the risk score.
+4. **Separate Assessment Coverage Indicator:** Every scan tracks `localStructural`, `domainAnalysis`, `unicodeInspection`, `channelDetection`, `senderAnalysis`, `headerAuthentication`, `attachmentMetadata`, and external `assessmentStatus` (`complete`, `partial`, `local-only`, `unavailable`) independently of the risk score. Missing email headers or unavailable authentication never inflate risk.
+5. **Phase 04 Communication Contextual Modifiers (`src/core/scoring/contextual-scoring.ts`):** Bounded combination bonuses for Sender Impersonation + Credential/Link Pressure, BEC Payment Redirection + Reply-To/Secrecy, High-Risk Attachment Metadata + Coercive Lure, Reported Auth Failure + Content Signals, and Unsolicited Lures + Fee/URL.
 
 ## Limitations
 

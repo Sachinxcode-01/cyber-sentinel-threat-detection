@@ -39,7 +39,8 @@ describe('API route /api/history', () => {
       error: null,
     });
     const orderMock = vi.fn().mockReturnValue({ limit: limitMock });
-    const selectMock = vi.fn().mockReturnValue({ order: orderMock });
+    const eqMock = vi.fn().mockReturnValue({ order: orderMock });
+    const selectMock = vi.fn().mockReturnValue({ eq: eqMock });
     const fromMock = vi.fn().mockReturnValue({ select: selectMock });
 
     vi.spyOn(supabaseContext, 'createSupabaseRequestContext').mockResolvedValue({

@@ -16,7 +16,7 @@ export function CyberGlobeFallback({ message }: CyberGlobeFallbackProps) {
     >
       <svg
         viewBox="0 0 360 360"
-        className="h-[88%] w-[88%] max-h-[420px] max-w-[420px]"
+        className="h-[88%] w-[88%] max-h-105 max-w-105"
         fill="none"
         aria-hidden="true"
       >
@@ -71,7 +71,7 @@ export function CyberGlobeFallback({ message }: CyberGlobeFallbackProps) {
         <circle cx="186" cy="134" r="3" fill="#37E5DB" />
       </svg>
       {message && (
-        <span className="absolute bottom-3 rounded-[6px] border border-[#1C292B] bg-[#0B1113]/90 px-2.5 py-1 text-[10.5px] text-[#9A9E9F]">
+        <span className="absolute bottom-3 rounded-md border border-[#1C292B] bg-[#0B1113]/90 px-2.5 py-1 text-[10.5px] text-[#9A9E9F]">
           {message}
         </span>
       )}
