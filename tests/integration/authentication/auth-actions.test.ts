@@ -12,6 +12,7 @@ vi.mock('next/cache', () => ({
 }));
 
 import { startGoogleOAuthAction } from '@/features/auth/actions/google-auth.action';
+import { startGitHubOAuthAction } from '@/features/auth/actions/oauth.action';
 import {
   completePasswordResetAction,
   requestPasswordResetAction,
@@ -177,6 +178,40 @@ describe('Authentication Server Actions integration', () => {
       error: { code: 'unsupported_provider', message: 'Unsupported provider: google' },
     });
     const errRes = await startGoogleOAuthAction({ next: '/dashboard' });
+    expect(errRes.ok).toBe(false);
+    if (!errRes.ok) {
+      expect(errRes.code).toBe('provider_unavailable');
+    }
+  });
+
+  it('generates real GitHub OAuth URL via Supabase signInWithOAuth and handles unavailable provider', async () => {
+    const mockSupabase = {
+      auth: {
+        signInWithOAuth: vi.fn().mockResolvedValue({
+          data: { url: 'https://vvqrxjktuqwlhofayzqz.supabase.co/auth/v1/authorize?provider=github' },
+          error: null,
+        }),
+      },
+    };
+    vi.spyOn(supabaseServer, 'createClient').mockResolvedValue(mockSupabase as never);
+
+    const okRes = await startGitHubOAuthAction({ next: '/profile' });
+    expect(okRes.ok).toBe(true);
+    if (okRes.ok) {
+      expect(okRes.data.url).toContain('provider=github');
+    }
+    expect(mockSupabase.auth.signInWithOAuth).toHaveBeenCalledWith({
+      provider: 'github',
+      options: {
+        redirectTo: 'http://localhost:3000/auth/callback?next=%2Fprofile',
+      },
+    });
+
+    mockSupabase.auth.signInWithOAuth.mockResolvedValueOnce({
+      data: { url: null },
+      error: { code: 'unsupported_provider', message: 'Unsupported provider: github' },
+    });
+    const errRes = await startGitHubOAuthAction({ next: '/dashboard' });
     expect(errRes.ok).toBe(false);
     if (!errRes.ok) {
       expect(errRes.code).toBe('provider_unavailable');

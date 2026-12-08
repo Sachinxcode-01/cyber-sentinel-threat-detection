@@ -71,9 +71,11 @@ describe('Redirect policy, route policy, and origin validation', () => {
     expect(getTrustedCallbackOrigin(localReq)).toBe('http://127.0.0.1:3100');
   });
 
-  it('validates allowed Google avatar URLs over HTTPS only', () => {
+  it('validates allowed Google and GitHub avatar URLs over HTTPS only', () => {
     expect(isAllowedAvatarUrl('https://lh3.googleusercontent.com/a/avatar123')).toBe(true);
+    expect(isAllowedAvatarUrl('https://avatars.githubusercontent.com/u/12345?v=4')).toBe(true);
     expect(isAllowedAvatarUrl('http://lh3.googleusercontent.com/a/avatar123')).toBe(false);
+    expect(isAllowedAvatarUrl('http://avatars.githubusercontent.com/u/12345?v=4')).toBe(false);
     expect(isAllowedAvatarUrl('https://evil.example/tracker.png')).toBe(false);
     expect(isAllowedAvatarUrl('javascript:alert(1)')).toBe(false);
   });

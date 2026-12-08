@@ -9,6 +9,7 @@ import { useForm } from 'react-hook-form';
 import { sanitizeRedirectPath } from '@/core/auth/redirect-policy';
 import { signInAction } from '@/features/auth/actions/sign-in.action';
 import { GoogleSignInButton } from '@/features/auth/components/google-sign-in-button';
+import { GitHubSignInButton } from '@/features/auth/components/oauth-sign-in-button';
 import { PasswordInput } from '@/features/auth/components/password-input';
 import { loginSchema, type LoginInput } from '@/features/auth/schemas/login.schema';
 import { cn } from '@/lib/utils';
@@ -133,13 +134,22 @@ export function LoginForm({ supabaseConfigured = true }: LoginFormProps) {
         </div>
       )}
 
-      <GoogleSignInButton
-        nextPath={nextPath}
-        disabled={!supabaseConfigured || isSubmitting}
-        onError={(msg) => {
-          setServerError(msg);
-        }}
-      />
+      <div className="space-y-2.5">
+        <GoogleSignInButton
+          nextPath={nextPath}
+          disabled={!supabaseConfigured || isSubmitting}
+          onError={(msg) => {
+            setServerError(msg);
+          }}
+        />
+        <GitHubSignInButton
+          nextPath={nextPath}
+          disabled={!supabaseConfigured || isSubmitting}
+          onError={(msg) => {
+            setServerError(msg);
+          }}
+        />
+      </div>
 
       <div className="my-4 flex items-center gap-3">
         <div className="h-px flex-1 bg-[#182628]" />

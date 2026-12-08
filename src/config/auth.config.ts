@@ -9,12 +9,13 @@ export const AUTH_CONFIG = {
   recentAuthMaxAgeSeconds: 15 * 60,
   /** Explicit account deletion confirmation phrase. */
   deleteConfirmationPhrase: 'DELETE MY ACCOUNT',
-  /** Approved external avatar hosts (e.g., Google OAuth profile images). */
+  /** Approved external avatar hosts (e.g., Google and GitHub OAuth profile images). */
   allowedAvatarHosts: [
     'lh3.googleusercontent.com',
     'lh4.googleusercontent.com',
     'lh5.googleusercontent.com',
     'lh6.googleusercontent.com',
+    'avatars.githubusercontent.com',
   ] as readonly string[],
   /** Callback and confirmation paths registered with Supabase Auth. */
   routes: {

@@ -22,11 +22,11 @@ const AUTH_ERROR_MESSAGES: Record<AuthErrorCode, string> = {
   email_not_confirmed:
     'Please verify your email address before signing in. You can request a new confirmation link below.',
   oauth_cancelled:
-    'Google sign-in was cancelled. You can try again or use your email.',
+    'Sign-in was cancelled. You can try again or use your email.',
   oauth_failed:
-    'Google authentication could not be completed. Please try signing in again.',
+    'OAuth authentication could not be completed. Please try signing in again.',
   provider_unavailable:
-    'Google sign-in is not enabled on this authentication server yet. Please use email sign-in or verify Supabase provider settings.',
+    'This sign-in provider is not enabled on this authentication server yet. Please use email sign-in or verify Supabase provider settings.',
   missing_auth_code:
     'The authentication callback did not include a valid verification code. Please start sign-in again.',
   expired_link:

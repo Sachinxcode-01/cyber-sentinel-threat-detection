@@ -27,7 +27,7 @@ const securityHeaders = [
       "default-src 'self'",
       "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
       "style-src 'self' 'unsafe-inline'",
-      "img-src 'self' data: blob: https://*.googleusercontent.com",
+      "img-src 'self' data: blob: https://*.googleusercontent.com https://avatars.githubusercontent.com",
       "font-src 'self' data:",
       "connect-src 'self' https://vvqrxjktuqwlhofayzqz.supabase.co wss://vvqrxjktuqwlhofayzqz.supabase.co https://*.supabase.co wss://*.supabase.co",
       "frame-ancestors 'none'",

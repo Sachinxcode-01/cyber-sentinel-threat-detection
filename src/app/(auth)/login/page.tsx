@@ -12,7 +12,7 @@ export const dynamic = 'force-dynamic';
 export const metadata: Metadata = {
   title: 'Sign In',
   description:
-    'Sign in with Google or email to manage your CyberSentinel cybersecurity assessments and preferences.',
+    'Sign in with Google, GitHub, or email to manage your CyberSentinel cybersecurity assessments and preferences.',
 };
 
 export default async function LoginPage({
