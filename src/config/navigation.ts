@@ -17,6 +17,7 @@ export interface NavItem {
     | 'BookOpenCheck'
     | 'Sparkles'
     | 'PhoneCall'
+    | 'Scale'
     | 'Settings';
   group: NavGroup;
   shortcut?: string;
@@ -107,6 +108,13 @@ export const WORKSPACE_NAV_ITEMS: readonly NavItem[] = [
     label: 'AI Security Assistant',
     href: '/assistant',
     iconName: 'Sparkles',
+    group: 'utility',
+  },
+  {
+    id: 'legal-compliance',
+    label: 'Legal & Compliance',
+    href: '/legal',
+    iconName: 'Scale',
     group: 'utility',
   },
   {

@@ -15,3 +15,4 @@ export function getLocalEngineStatusMetadata(lastCheckedAt: string | null = null
     dataSharedSummary: 'None — all structural, domain, brand, and Unicode inspection runs locally.',
   };
 }
+

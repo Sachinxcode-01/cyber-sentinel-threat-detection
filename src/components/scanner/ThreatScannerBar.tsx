@@ -4,37 +4,66 @@ import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useGSAP } from '@gsap/react';
 import gsap from 'gsap';
-import { ArrowRight, RotateCcw, ShieldCheck, Sparkles } from 'lucide-react';
+import { ArrowRight, ChevronDown, RotateCcw, ShieldCheck, Sparkles } from 'lucide-react';
 import { RiskBadge } from '@/components/risk/risk-badge';
 import { InputTypeSelector } from '@/components/scanner/input-type-selector';
 import { ScanProgress } from '@/components/scanner/scan-progress';
 import { ScannerActions } from '@/components/scanner/scanner-actions';
 import { ScannerError } from '@/components/scanner/scanner-error';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 import type { InputTypePreference, ScannerMode, ScanResult } from '@/core/detection/types';
 import { SCANNER_MAX_LENGTH } from '@/core/security/input-validation';
+import { executeApiScan } from '@/services/scan/scan.service';
+import { trackEvent } from '@/lib/analytics';
 import { useSessionScanStore } from '@/stores/session-scan.store';
 import { useWorkspaceStore } from '@/stores/workspace-store';
 import { cn } from '@/lib/utils';
 
 gsap.registerPlugin(useGSAP);
 
+export const SAMPLE_THREAT_PRESETS: Array<{ id: string; label: string; category: string; value: string }> = [
+  {
+    id: 'digital-arrest-upi',
+    label: '1. Digital Arrest + TRAI & UPI',
+    category: 'Digital Arrest',
+    value:
+      'URGENT TRAI & CBI Notice: Your Aadhaar and mobile number are linked to money laundering Case #CBI-2026-8472. Arrest warrant issued — stay on WhatsApp video call within 2 hours and transfer verification deposit Rs. 25,000 to UPI ID cbi.escrow-verify@ybl immediately. Kisi ko mat batana warna turant giraftari hogi.',
+  },
+  {
+    id: 'typosquat-banking-url',
+    label: '2. Typosquatted Banking URL',
+    category: 'URL Phishing',
+    value:
+      'https://sbi-kyc.paypa1-verify.xyz/auth/login?session=94821',
+  },
+  {
+    id: 'banking-trojan-apk',
+    label: '3. Banking Trojan APK + C2',
+    category: 'Malicious APK',
+    value:
+      'Download RBI Banking Security Update https://apkpure-mirror.xyz/downloads/rbi-protect-v4.apk (SHA256: 4a7f9c12e8b3d0194f2a6c8e1d7b5a3c9e0f2b4d6a8c1e3f5a7b9d0c2e4f6a8b). Enable unknown sources and grant READ_SMS, RECEIVE_SMS, BIND_ACCESSIBILITY_SERVICE, SYSTEM_ALERT_WINDOW, REQUEST_INSTALL_PACKAGES. C2: https://api.telegram.org/bot7123456:AAFakeToken/sendMessage',
+  },
+];
+
 const SAMPLE_PROMPTS: Record<ScannerMode, string> = {
-  unified:
-    'URGENT: Your bank KYC is suspended. Send your OTP immediately at http://kyc-verify-update-alert.example/login to avoid account freeze.',
+  unified: SAMPLE_THREAT_PRESETS[0]!.value,
   phishing:
-    'Dear Customer, your electricity connection will be disconnected tonight at 9:30 PM. Update bill via http://power-desk-pay.example and share your OTP.',
-  url: 'http://sbi-reward-claims-portal.example/auth?token=94821',
-  'digital-arrest':
-    'CBI Cyber Cell Notice: Your Aadhaar is linked to illegal parcel #8472. Stay on Skype video call and transfer security deposit immediately to avoid digital arrest.',
-  application:
-    'Install com.fastloan.instantcash.apk from unknown sources and grant READ_SMS, SYSTEM_ALERT_WINDOW, BIND_ACCESSIBILITY_SERVICE permissions.',
+    'Dear Customer, your SBI YONO KYC is suspended. Verify via https://sbi-kyc.paypa1-verify.xyz/auth/login and share your OTP immediately.',
+  url: SAMPLE_THREAT_PRESETS[1]!.value,
+  'digital-arrest': SAMPLE_THREAT_PRESETS[0]!.value,
+  application: SAMPLE_THREAT_PRESETS[2]!.value,
 };
 
 const QUICK_EXAMPLES: { label: string; value: string }[] = [
-  { label: 'Phishing SMS', value: SAMPLE_PROMPTS.phishing },
-  { label: 'Deceptive URL', value: SAMPLE_PROMPTS.url },
-  { label: 'Digital Arrest', value: SAMPLE_PROMPTS['digital-arrest'] },
-  { label: 'Risky APK', value: SAMPLE_PROMPTS.application },
+  { label: 'Digital Arrest + UPI', value: SAMPLE_THREAT_PRESETS[0]!.value },
+  { label: 'Typosquatted URL', value: SAMPLE_THREAT_PRESETS[1]!.value },
+  { label: 'Trojan APK + C2', value: SAMPLE_THREAT_PRESETS[2]!.value },
   {
     label: 'Legitimate Notice',
     value: 'Security reminder: Never share your OTP, UPI PIN, or password with anyone claiming to be bank staff.',
@@ -60,6 +89,7 @@ export function ThreatScannerBar({
   const setDataMode = useWorkspaceStore((s) => s.setDataMode);
 
   const runScan = useSessionScanStore((s) => s.runScan);
+  const enrichScanResult = useSessionScanStore((s) => s.enrichScanResult);
   const isScanning = useSessionScanStore((s) => s.isScanning);
   const storeError = useSessionScanStore((s) => s.error);
   const cancelledNotice = useSessionScanStore((s) => s.cancelledNotice);
@@ -73,8 +103,11 @@ export function ThreatScannerBar({
   const [localError, setLocalError] = useState<string | null>(null);
   const [pasteNotice, setPasteNotice] = useState<string | null>(null);
   const [isFocused, setIsFocused] = useState(false);
+  const [presetIndex, setPresetIndex] = useState(0);
+  const [isEnriching, setIsEnriching] = useState(false);
 
   const abortControllerRef = useRef<AbortController | null>(null);
+  const mountedRef = useRef(true);
   const containerRef = useRef<HTMLDivElement>(null);
   const formRef = useRef<HTMLFormElement>(null);
   const verdictRef = useRef<HTMLDivElement>(null);
@@ -95,7 +128,9 @@ export function ThreatScannerBar({
   }, [searchQuery, setSearchQuery]);
 
   useEffect(() => {
+    mountedRef.current = true;
     return () => {
+      mountedRef.current = false;
       abortControllerRef.current?.abort();
     };
   }, []);
@@ -165,6 +200,29 @@ export function ThreatScannerBar({
     if (dataMode === 'sample') {
       setDataMode('live');
     }
+
+    trackEvent('scan_completed', {
+      mode,
+      riskLevel: outcome.result.riskLevel,
+      inputType: outcome.result.inputType,
+    });
+
+    // Run parallel backend threat-intelligence & RDAP enrichment asynchronously without blocking UI
+    if (typeof window !== 'undefined' && typeof fetch === 'function' && !process.env.VITEST) {
+      setIsEnriching(true);
+      void executeApiScan({
+        content: value,
+        mode,
+        inputType: inputTypePref,
+        signal: controller.signal,
+      }).then((apiOutcome) => {
+        if (!mountedRef.current || controller.signal.aborted) return;
+        if (apiOutcome.status === 'success') {
+          enrichScanResult(outcome.result.scanId, apiOutcome.result);
+        }
+        setIsEnriching(false);
+      });
+    }
   };
 
   const handleCancel = () => {
@@ -199,8 +257,16 @@ export function ThreatScannerBar({
     clearActiveReport();
   };
 
-  const handleLoadSample = (sampleText = SAMPLE_PROMPTS[mode]) => {
-    setValue(sampleText);
+  const handleLoadSample = (sampleText?: string) => {
+    if (sampleText) {
+      setValue(sampleText);
+    } else if (mode === 'unified') {
+      const preset = SAMPLE_THREAT_PRESETS[presetIndex % SAMPLE_THREAT_PRESETS.length];
+      setValue(preset?.value ?? SAMPLE_PROMPTS.unified);
+      setPresetIndex((prev) => (prev + 1) % SAMPLE_THREAT_PRESETS.length);
+    } else {
+      setValue(SAMPLE_PROMPTS[mode]);
+    }
     setLocalError(null);
     setPasteNotice(null);
     clearError();
@@ -234,6 +300,14 @@ export function ThreatScannerBar({
         aria-label="Suspicious Text or URL Scanner"
         className="cs-scanner-form overflow-hidden rounded-xl border bg-linear-to-b from-[#0E1E22]/95 to-[#081012]/95 shadow-[0_12px_36px_rgba(0,0,0,0.72)] transition-colors"
       >
+        <input
+          type="text"
+          name="website"
+          tabIndex={-1}
+          autoComplete="off"
+          aria-hidden="true"
+          className="sr-only"
+        />
         {/* Top input row */}
         <div className="flex items-start gap-2.5 px-3.5 py-2.5">
           <Sparkles
@@ -292,14 +366,39 @@ export function ThreatScannerBar({
         {/* Bottom toolbar row matching reference */}
         <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#142629] bg-[#070F11]/85 px-3.5 py-2 text-[11px]">
           <div className="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              onClick={() => handleLoadSample()}
-              disabled={isScanning}
-              className="inline-flex items-center gap-1 rounded-[5px] border border-[#1B2D30] bg-[#0C1719] px-2 py-0.5 text-[10.5px] text-[#C5CDCE] transition-colors hover:border-[#19C0BA] hover:text-[#37E5DB] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#19C0BA] disabled:opacity-50"
-            >
-              <span>+ Sample input</span>
-            </button>
+            <div className="inline-flex items-center">
+              <button
+                type="button"
+                onClick={() => handleLoadSample()}
+                disabled={isScanning}
+                className="inline-flex items-center gap-1 rounded-l-[5px] border border-[#1B2D30] bg-[#0C1719] px-2 py-0.5 text-[10.5px] text-[#C5CDCE] transition-colors hover:border-[#19C0BA] hover:text-[#37E5DB] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#19C0BA] disabled:opacity-50"
+              >
+                <span>+ Sample input</span>
+              </button>
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <button
+                    type="button"
+                    aria-label="Sample threat scenarios"
+                    disabled={isScanning}
+                    className="inline-flex items-center rounded-r-[5px] border border-l-0 border-[#1B2D30] bg-[#0C1719] px-1 py-0.5 text-[#9A9E9F] transition-colors hover:border-[#19C0BA] hover:text-[#37E5DB] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#19C0BA] disabled:opacity-50"
+                  >
+                    <ChevronDown className="h-3 w-3" aria-hidden="true" />
+                  </button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="start" className="w-[260px]">
+                  <DropdownMenuLabel>Threat Test Presets</DropdownMenuLabel>
+                  {SAMPLE_THREAT_PRESETS.map((preset) => (
+                    <DropdownMenuItem
+                      key={preset.id}
+                      onSelect={() => handleLoadSample(preset.value)}
+                    >
+                      <span className="truncate">{preset.label}</span>
+                    </DropdownMenuItem>
+                  ))}
+                </DropdownMenuContent>
+              </DropdownMenu>
+            </div>
 
             <InputTypeSelector
               value={inputTypePref}
@@ -310,7 +409,7 @@ export function ThreatScannerBar({
             <span
               className={cn(
                 'cs-mono-meta text-[10.5px]',
-                overLimit ? 'text-[#EF4444]' : 'text-[#667072]',
+                overLimit ? 'text-[#EF4444]' : 'text-[#8A9496]',
               )}
             >
               {charCount.toLocaleString('en-US')} / {SCANNER_MAX_LENGTH.toLocaleString('en-US')}
@@ -372,21 +471,22 @@ export function ThreatScannerBar({
           ref={verdictRef}
           role="region"
           aria-label="Latest Threat Assessment Summary"
-          className="flex flex-wrap items-center justify-between gap-2.5 rounded-lg border border-[#1E3B3E] bg-[#091517]/95 px-3.5 py-2.5 text-[11.5px] text-[#D8E0E0]"
+          className="flex flex-col gap-2.5 rounded-lg border border-[#1E3B3E] bg-[#091517]/95 px-3.5 py-2.5 text-[11.5px] text-[#D8E0E0] sm:flex-row sm:items-center sm:justify-between"
         >
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
             <RiskBadge level={activeScan.riskLevel} />
-            <span className="cs-mono-meta font-medium text-[#FBFBFB]">
+            <span className="cs-mono-meta shrink-0 font-medium text-[#FBFBFB]">
               {activeScan.riskScore}/100
             </span>
-            <span className="text-[#9A9E9F]">
+            <span className="min-w-0 truncate text-[#9A9E9F]">
               {activeScan.findings.length === 0
                 ? 'No threat pattern indicators detected (not proof of safety)'
                 : `${activeScan.findings.length} indicator${activeScan.findings.length === 1 ? '' : 's'} · ${activeScan.categories.slice(0, 2).join(', ')}`}
+              {isEnriching ? ' · Running deep checks…' : ''}
             </span>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex shrink-0 items-center gap-2">
             <button
               type="button"
               onClick={clearActiveReport}

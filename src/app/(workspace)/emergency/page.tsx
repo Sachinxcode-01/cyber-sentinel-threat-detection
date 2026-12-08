@@ -4,6 +4,8 @@ import { WorkspacePlaceholder } from '@/components/layout/WorkspacePlaceholder';
 
 export const metadata: Metadata = {
   title: 'Emergency Help',
+  description:
+    'Immediate containment steps and official reporting helplines (India 1930 and international fraud centers) for active cyber fraud incidents.',
 };
 
 export default function EmergencyPage() {

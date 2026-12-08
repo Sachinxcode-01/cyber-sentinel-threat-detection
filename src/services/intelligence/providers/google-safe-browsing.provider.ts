@@ -286,3 +286,4 @@ export class GoogleSafeBrowsingProvider implements ReputationProvider {
     }
   }
 }
+

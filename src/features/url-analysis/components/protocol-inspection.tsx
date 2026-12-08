@@ -13,24 +13,24 @@ export function ProtocolInspection({ analysis }: { analysis: FullUrlAnalysisResu
 
       <dl className="grid grid-cols-2 gap-x-3 gap-y-2 text-[11.5px]">
         <div>
-          <dt className="text-[#6E7678]">Scheme / Protocol</dt>
+          <dt className="text-[#8A9496]">Scheme / Protocol</dt>
           <dd className="cs-mono-meta text-[#FBFBFB]">{protocolInfo.protocol}</dd>
         </div>
         <div>
-          <dt className="text-[#6E7678]">Port</dt>
+          <dt className="text-[#8A9496]">Port</dt>
           <dd className="cs-mono-meta text-[#E6EBEB]">
             {protocolInfo.port ? `:${protocolInfo.port}` : 'Default'}
             {protocolInfo.isUnusualPort ? ' (Non-standard)' : ''}
           </dd>
         </div>
         <div>
-          <dt className="text-[#6E7678]">Embedded Credentials (@)</dt>
+          <dt className="text-[#8A9496]">Embedded Credentials (@)</dt>
           <dd className="cs-mono-meta text-[#E6EBEB]">
             {protocolInfo.hasEmbeddedCredentials ? 'Detected (Warning)' : 'None'}
           </dd>
         </div>
         <div>
-          <dt className="text-[#6E7678]">Dangerous Scheme</dt>
+          <dt className="text-[#8A9496]">Dangerous Scheme</dt>
           <dd className="cs-mono-meta text-[#E6EBEB]">
             {protocolInfo.isDangerousScheme ? 'Yes (Executable/Inline)' : 'No'}
           </dd>

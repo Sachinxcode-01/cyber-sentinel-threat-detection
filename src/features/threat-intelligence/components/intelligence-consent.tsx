@@ -72,7 +72,7 @@ export function IntelligenceConsent({
           return (
             <label
               key={id}
-              className="flex cursor-pointer items-start gap-2.5 rounded-[8px] border border-[#18292B] bg-[#0A1417] p-2.5 text-[11.5px] transition-colors hover:border-[#244145]"
+              className="flex cursor-pointer items-start gap-2.5 rounded-lg border border-[#18292B] bg-[#0A1417] p-2.5 text-[11.5px] transition-colors hover:border-[#244145]"
             >
               <input
                 type="checkbox"
@@ -107,8 +107,8 @@ export function IntelligenceConsent({
       </div>
 
       <p className="mt-2.5 text-[11px] text-[#8E9698]">
-        External checks are strictly optional. Submitted URLs may contain sensitive context; declining
-        keeps all analysis local without penalty. Consent applies only to this lookup.
+        External checks are strictly optional. Submitted URLs may contain sensitive context;
+        declining keeps all analysis local without penalty. Consent applies only to this lookup.
       </p>
 
       <div className="mt-3 flex flex-wrap items-center gap-2">
@@ -116,7 +116,7 @@ export function IntelligenceConsent({
           type="button"
           onClick={onApprove}
           disabled={isLoading || selectedProviders.length === 0}
-          className="inline-flex items-center gap-1.5 rounded-[8px] bg-[#19C0BA] px-3 py-1.5 text-[11.5px] font-medium text-[#040B0C] transition-colors hover:bg-[#37E5DB] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#37E5DB] disabled:opacity-50"
+          className="inline-flex items-center gap-1.5 rounded-lg bg-[#19C0BA] px-3 py-1.5 text-[11.5px] font-medium text-[#040B0C] transition-colors hover:bg-[#37E5DB] focus-visible:ring-2 focus-visible:ring-[#37E5DB] focus-visible:outline-none disabled:opacity-50"
         >
           <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
           <span>{isLoading ? 'Checking Reputation...' : 'Approve & Check Reputation'}</span>
@@ -126,7 +126,7 @@ export function IntelligenceConsent({
           type="button"
           onClick={onDecline}
           disabled={isLoading}
-          className="inline-flex items-center gap-1.5 rounded-[8px] border border-[#1E3B3E] bg-[#0C191B] px-3 py-1.5 text-[11.5px] font-medium text-[#C5CDCE] transition-colors hover:border-[#2E585D] hover:text-[#FBFBFB] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#19C0BA]"
+          className="inline-flex items-center gap-1.5 rounded-lg border border-[#1E3B3E] bg-[#0C191B] px-3 py-1.5 text-[11.5px] font-medium text-[#C5CDCE] transition-colors hover:border-[#2E585D] hover:text-[#FBFBFB] focus-visible:ring-2 focus-visible:ring-[#19C0BA] focus-visible:outline-none"
         >
           <XCircle className="h-3.5 w-3.5" aria-hidden="true" />
           <span>Keep Local Only (Decline)</span>

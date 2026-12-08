@@ -33,7 +33,7 @@ export function MetricCard({ metric, className }: MetricCardProps) {
         <span
           className={cn(
             'cs-metric-value text-[20px] xl:text-[24px]',
-            metric.unavailable && 'text-[#6A7173]',
+            metric.unavailable && 'text-[#8A9496]',
           )}
         >
           {metric.value}

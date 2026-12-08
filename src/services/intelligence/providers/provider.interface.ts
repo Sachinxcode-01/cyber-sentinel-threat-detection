@@ -59,3 +59,4 @@ export interface ReputationProvider {
   isConfigured(): boolean;
   lookup(request: ReputationRequest, signal?: AbortSignal): Promise<ReputationResult>;
 }
+

@@ -17,7 +17,7 @@ export function QueryAnalysis({ analysis }: { analysis: FullUrlAnalysisResult })
       </div>
 
       {queryInfo.redactedParams.length === 0 ? (
-        <p className="rounded-[8px] border border-[#182628] bg-[#081012] p-3 text-[11.5px] text-[#9A9E9F]">
+        <p className="rounded-lg border border-[#182628] bg-[#081012] p-3 text-[11.5px] text-[#9A9E9F]">
           No query parameters present in this URL.
         </p>
       ) : (
@@ -46,7 +46,7 @@ export function QueryAnalysis({ analysis }: { analysis: FullUrlAnalysisResult })
       )}
 
       {eligibility.hasSensitiveComponents && (
-        <div className="mt-2.5 rounded-[8px] border border-[#3F3412] bg-[#1E180A] p-2.5 text-[11px] text-[#FDE047]">
+        <div className="mt-2.5 rounded-lg border border-[#3F3412] bg-[#1E180A] p-2.5 text-[11px] text-[#FDE047]">
           <p className="font-medium">Sensitive URL Protection Active</p>
           <p className="mt-0.5 text-[#E5D38A]">
             {eligibility.sensitiveReasons.join('. ')}. External reputation lookups are skipped by

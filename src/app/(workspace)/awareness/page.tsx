@@ -3,6 +3,8 @@ import { WorkspacePlaceholder } from '@/components/layout/WorkspacePlaceholder';
 
 export const metadata: Metadata = {
   title: 'Awareness Centre',
+  description:
+    'Plain-language cybersecurity awareness guides covering digital arrest scams, suspicious links, mobile app hygiene, and family safety.',
 };
 
 const AWARENESS_TOPICS = [

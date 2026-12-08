@@ -1,9 +1,11 @@
 import type {
   ContextualModifier,
   DetectionFinding,
+  ExtractedIocs,
   RiskLevel,
   ScoreContribution,
   ThreatCategory,
+  ThreatVectorScores,
 } from '@/core/detection/types';
 import {
   aggregateSignalContributions,
@@ -193,4 +195,151 @@ export function calculateHybridScore(
   }
 
   return outcome;
+}
+
+/**
+ * Computes normalized 0-100 confidence scores across 5 major threat vectors
+ * from deduplicated score contributions and findings.
+ */
+export function computeThreatVectorScores(
+  scoreContributions: ScoreContribution[],
+  findings: DetectionFinding[],
+): ThreatVectorScores {
+  const clamp = (n: number) => Math.max(0, Math.min(100, Math.round(n)));
+
+  let phishing = 0;
+  let urlDeception = 0;
+  let authorityCoercion = 0;
+  let maliciousApp = 0;
+  let socialEngineering = 0;
+
+  for (const contrib of scoreContributions) {
+    const g = contrib.signalGroup;
+    if (
+      g === 'credential-solicitation' ||
+      g === 'account-threat' ||
+      g === 'brand-impersonation' ||
+      contrib.category === 'phishing'
+    ) {
+      phishing += contrib.appliedWeight * 2.5;
+    }
+
+    if (
+      g === 'deceptive-domain' ||
+      g === 'dangerous-url-scheme' ||
+      g === 'suspicious-url-structure' ||
+      g === 'shortened-url' ||
+      g === 'newly-registered-domain' ||
+      (g === 'external-threat-intelligence' &&
+        (contrib.category === 'deceptive-url' || contrib.category === 'phishing'))
+    ) {
+      urlDeception += contrib.appliedWeight * 2.5;
+    }
+
+    if (
+      g === 'authority-impersonation' ||
+      g === 'arrest-threat' ||
+      g === 'coercive-isolation' ||
+      g === 'secrecy-pressure' ||
+      g === 'fear-manipulation' ||
+      contrib.category === 'digital-arrest'
+    ) {
+      authorityCoercion += contrib.appliedWeight * 2.0;
+    }
+
+    if (
+      g === 'apk-installation' ||
+      g === 'security-bypass' ||
+      g === 'risky-permissions' ||
+      g === 'remote-access' ||
+      g === 'permission-combo' ||
+      g === 'third-party-app-store' ||
+      g === 'c2-webhook' ||
+      (g === 'external-threat-intelligence' && contrib.category === 'malicious-application')
+    ) {
+      maliciousApp += contrib.appliedWeight * 2.0;
+    }
+
+    if (
+      g === 'artificial-urgency' ||
+      g === 'unsolicited-lure' ||
+      g === 'financial-demand' ||
+      g === 'financial-handle-coercion' ||
+      g === 'crypto-scam-indicator' ||
+      g === 'coercive-isolation' ||
+      g === 'secrecy-pressure' ||
+      g === 'fear-manipulation'
+    ) {
+      socialEngineering += contrib.appliedWeight * 1.8;
+    }
+  }
+
+  for (const f of findings) {
+    if (f.ruleId === 'APK-MB-001') {
+      maliciousApp = Math.max(maliciousApp, 80);
+    }
+    if (f.signalGroup === 'c2-webhook') {
+      maliciousApp += 15;
+    }
+  }
+
+  return {
+    phishing: clamp(phishing),
+    urlDeception: clamp(urlDeception),
+    authorityCoercion: clamp(authorityCoercion),
+    maliciousApp: clamp(maliciousApp),
+    socialEngineering: clamp(socialEngineering),
+  };
+}
+
+/**
+ * Produces concise, plain-English explanations ("Why Flagged") summarizing
+ * the highest-impact findings, newly registered domains, and contextual combinations.
+ */
+export function buildPlainEnglishExplanations(
+  findings: DetectionFinding[],
+  modifiers: ContextualModifier[],
+  iocs?: ExtractedIocs,
+): string[] {
+  const explanations: string[] = [];
+  const seen = new Set<string>();
+
+  const pushUnique = (text: string) => {
+    const cleaned = text.trim();
+    if (!cleaned || seen.has(cleaned)) return;
+    seen.add(cleaned);
+    explanations.push(cleaned);
+  };
+
+  if (iocs) {
+    for (const d of iocs.domains) {
+      if (d.newlyRegistered && d.ageDays !== null) {
+        pushUnique(
+          `Domain ${d.domain} was registered only ${d.ageDays} day${d.ageDays === 1 ? '' : 's'} ago (< 30 days).`,
+        );
+      }
+    }
+  }
+
+  const orderedFindings = [...findings].sort((a, b) => b.weight - a.weight);
+  for (const f of orderedFindings) {
+    pushUnique(`${f.title}: ${f.description}`);
+    if (explanations.length >= 6) break;
+  }
+
+  for (const mod of modifiers) {
+    if (explanations.length >= 8) break;
+    pushUnique(`${mod.label}: ${mod.reason}`);
+  }
+
+  if (iocs && explanations.length < 8) {
+    if (iocs.claimedAgencies.length > 0) {
+      pushUnique(`Claims authority from ${iocs.claimedAgencies.join(', ')}.`);
+    }
+    if (iocs.upiIds.length > 0 || iocs.cryptoAddresses.some((c) => c.flagged)) {
+      pushUnique('Extracts direct payment handles (UPI, bank/IFSC, or crypto wallet) under pressure.');
+    }
+  }
+
+  return explanations;
 }

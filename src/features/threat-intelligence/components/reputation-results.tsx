@@ -72,13 +72,13 @@ export function ReputationResults({ results }: { results: ReputationResult[] }) 
           return (
             <article
               key={item.providerId}
-              className="flex flex-col justify-between rounded-[8px] border border-[#182628] bg-[#081012] p-3.5 text-[11.5px]"
+              className="flex flex-col justify-between rounded-lg border border-[#182628] bg-[#081012] p-3.5 text-[11.5px]"
             >
               <div>
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <div>
                     <h3 className="font-medium text-[#FBFBFB]">{item.providerName}</h3>
-                    <span className="cs-mono-meta text-[10px] uppercase text-[#7D8587]">
+                    <span className="cs-mono-meta text-[10px] text-[#7D8587] uppercase">
                       Scope: {item.scope}
                       {item.cached ? ' · Cached Result' : ''}
                     </span>
@@ -86,7 +86,7 @@ export function ReputationResults({ results }: { results: ReputationResult[] }) 
 
                   <span
                     className={cn(
-                      'inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded border px-2 py-0.5 text-[10.5px] font-medium',
+                      'inline-flex shrink-0 items-center gap-1 rounded border px-2 py-0.5 text-[10.5px] font-medium whitespace-nowrap',
                       meta.className,
                     )}
                   >
@@ -118,14 +118,14 @@ export function ReputationResults({ results }: { results: ReputationResult[] }) 
                   <div className="mt-2 grid grid-cols-2 gap-2 rounded border border-[#142022] bg-[#050B0D] px-2.5 py-1.5 text-[10.5px]">
                     {item.listingTimestamp && (
                       <div>
-                        <span className="text-[#6E7678]">First Listed: </span>
+                        <span className="text-[#8A9496]">First Listed: </span>
                         <span className="cs-mono-meta text-[#E6EBEB]">{item.listingTimestamp}</span>
                       </div>
                     )}
                     {item.urlStatus && (
                       <div>
-                        <span className="text-[#6E7678]">URL Status: </span>
-                        <span className="cs-mono-meta uppercase text-[#E6EBEB]">
+                        <span className="text-[#8A9496]">URL Status: </span>
+                        <span className="cs-mono-meta text-[#E6EBEB] uppercase">
                           {item.urlStatus}
                         </span>
                       </div>
@@ -159,7 +159,7 @@ export function ReputationResults({ results }: { results: ReputationResult[] }) 
                 </div>
 
                 {item.attribution && (
-                  <p className="text-[10px] text-[#6E7678]">Attribution: {item.attribution}</p>
+                  <p className="text-[10px] text-[#8A9496]">Attribution: {item.attribution}</p>
                 )}
 
                 {item.limitations.length > 0 && (

@@ -55,4 +55,29 @@ export const APPLICATION_RULES: readonly TextRuleDefinition[] = [
     respectProtectiveContext: true,
     respectEducationalContext: true,
   },
+  {
+    ruleId: 'APP-005',
+    signalGroup: 'third-party-app-store',
+    category: 'malicious-application',
+    title: 'Third-party APK store or file-mirror distribution link',
+    description:
+      'References an unofficial Android app store or direct file-hosting mirror (APKPure, Aptoide, HappyMod, MediaFire, Telegram) commonly used for trojanized APKs.',
+    severity: 'high',
+    weight: SIGNAL_WEIGHTS['third-party-app-store'],
+    pattern:
+      /\b(?:apkpure|apkmirror|aptoide|happymod|uptodown|apkcombo|apkmonk|mediafire\.com|t\.me\/[^\s]+apk)\b/i,
+    respectEducationalContext: true,
+  },
+  {
+    ruleId: 'APP-006',
+    signalGroup: 'c2-webhook',
+    category: 'malicious-application',
+    title: 'Hardcoded C2 webhook or exfiltration endpoint',
+    description:
+      'Contains a Telegram Bot API URL, Discord webhook, or dynamic tunnel endpoint commonly embedded in Android banking trojans to exfiltrate SMS/OTPs.',
+    severity: 'critical',
+    weight: SIGNAL_WEIGHTS['c2-webhook'],
+    pattern:
+      /(?:https?:\/\/api\.telegram\.org\/bot[^\s<>"']+|https?:\/\/(?:discord(?:app)?\.com)\/api\/webhooks\/[^\s<>"']+|https?:\/\/[^\s/]*\.(?:ngrok\.io|ngrok-free\.app|trycloudflare\.com|serveo\.net)[^\s<>"']*)/i,
+  },
 ];

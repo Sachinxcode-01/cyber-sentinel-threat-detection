@@ -3,14 +3,20 @@ import {
   detectEducationalContext,
   detectProtectiveGuidance,
 } from '@/core/detection/classifier';
-import { runApplicationDetector } from '@/core/detection/detectors/application.detector';
+import {
+  runApplicationDetector,
+  extractApkIndicators,
+} from '@/core/detection/detectors/application.detector';
 import { runDigitalArrestDetector } from '@/core/detection/detectors/digital-arrest.detector';
+import { extractCoercionEntities } from '@/core/detection/detectors/entity-extractor';
+import { extractAndVerifyFinancialHandles } from '@/core/detection/detectors/financial-verifier';
 import { runPhishingDetector } from '@/core/detection/detectors/phishing.detector';
 import { runSocialEngineeringDetector } from '@/core/detection/detectors/social-engineering.detector';
 import { runUrlDetector } from '@/core/detection/detectors/url.detector';
 import { normalizeTextForDetection } from '@/core/detection/normalizer';
 import type {
   DetectorContext,
+  ExtractedIocs,
   InputTypePreference,
   ScannerMode,
   ScanResult,
@@ -18,7 +24,11 @@ import type {
 import { extractUrlsWithSpans } from '@/core/detection/url-extractor';
 import { buildSafetyRecommendations } from '@/core/scoring/recommendations';
 import { RULES_VERSION, SCORING_ENGINE_VERSION } from '@/core/scoring/risk-weights';
-import { calculateExplainableScore } from '@/core/scoring/scoring-engine';
+import {
+  buildPlainEnglishExplanations,
+  calculateExplainableScore,
+  computeThreatVectorScores,
+} from '@/core/scoring/scoring-engine';
 import { validateScanInput } from '@/core/security/input-validation';
 import { redactSensitiveText } from '@/core/security/redaction';
 import { truncateSafely } from '@/core/security/sanitization';
@@ -92,7 +102,7 @@ export function analyzeThreat(
   };
 
   const urlOutput = runUrlDetector(ctx);
-  const rawFindings = [
+  const initialFindings = [
     ...runPhishingDetector(ctx),
     ...urlOutput.findings,
     ...runDigitalArrestDetector(ctx),
@@ -100,7 +110,67 @@ export function analyzeThreat(
     ...runSocialEngineeringDetector(ctx),
   ];
 
+  const hasUrgencyOrCoercionContext = initialFindings.some((f) =>
+    f.signalGroup === 'artificial-urgency' ||
+    f.signalGroup === 'arrest-threat' ||
+    f.signalGroup === 'coercive-isolation' ||
+    f.signalGroup === 'authority-impersonation' ||
+    f.signalGroup === 'financial-demand' ||
+    f.signalGroup === 'account-threat',
+  );
+
+  const coercionEntities = extractCoercionEntities(original);
+  const financialOut = extractAndVerifyFinancialHandles(
+    original,
+    hasUrgencyOrCoercionContext,
+    hasProtectiveGuidance || hasEducationalContext,
+  );
+  const apkIndicators = extractApkIndicators(original);
+
+  const rawFindings = [...initialFindings, ...financialOut.findings];
   const scoring = calculateExplainableScore(rawFindings);
+  const extractedUrlsList = urlOutput.urlDetails.map((u) => u.rawDefanged);
+
+  const uniqueDomains = Array.from(
+    new Set(
+      urlOutput.urlAnalyses
+        .map((a) => a.domainInfo.registrableDomain)
+        .filter((d): d is string => Boolean(d)),
+    ),
+  );
+
+  const extractedIocs: ExtractedIocs = {
+    urls: extractedUrlsList,
+    domains: uniqueDomains.map((domain) => ({
+      domain,
+      ageDays: null,
+      createdAt: null,
+      rdapStatus: 'skipped',
+      newlyRegistered: false,
+    })),
+    upiIds: financialOut.upiIds,
+    bankAccounts: financialOut.bankAccounts,
+    ifscCodes: financialOut.ifscCodes,
+    cryptoAddresses: financialOut.cryptoAddresses,
+    phoneNumbers: coercionEntities.phoneNumbers,
+    claimedAgencies: coercionEntities.claimedAgencies,
+    badgeOrCaseNumbers: coercionEntities.badgeOrCaseNumbers,
+    apkPermissions: apkIndicators.permissions,
+    c2Webhooks: apkIndicators.c2Webhooks,
+    suspiciousIps: apkIndicators.suspiciousIps,
+    sha256Hashes: apkIndicators.sha256Hashes,
+  };
+
+  const vectorScores = computeThreatVectorScores(
+    scoring.scoreContributions,
+    scoring.deduplicatedFindings,
+  );
+  const explanations = buildPlainEnglishExplanations(
+    scoring.deduplicatedFindings,
+    scoring.contextualModifiers,
+    extractedIocs,
+  );
+
   const recommendations = buildSafetyRecommendations({
     categories: scoring.categories,
     riskLevel: scoring.riskLevel,
@@ -124,9 +194,13 @@ export function analyzeThreat(
     scoreContributions: scoring.scoreContributions,
     contextualModifiers: scoring.contextualModifiers,
     recommendations,
-    extractedUrls: urlOutput.urlDetails.map((u) => u.rawDefanged),
+    extractedUrls: extractedUrlsList,
     urlDetails: urlOutput.urlDetails,
     urlAnalyses: urlOutput.urlAnalyses,
+    detectedLanguageHints: coercionEntities.languageHints,
+    vectorScores,
+    explanations,
+    extractedIocs,
     reputation: hasUrls
       ? {
           assessmentStatus: 'local-only',

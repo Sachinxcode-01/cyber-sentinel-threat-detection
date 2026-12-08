@@ -3,7 +3,11 @@
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { ArrowLeft, ArrowRight, Globe2 } from 'lucide-react';
-import { RULES_VERSION, SCORING_ENGINE_VERSION, SIGNAL_GROUP_LABELS } from '@/core/scoring/risk-weights';
+import {
+  RULES_VERSION,
+  SCORING_ENGINE_VERSION,
+  SIGNAL_GROUP_LABELS,
+} from '@/core/scoring/risk-weights';
 import { IntelligenceActivity } from '@/features/threat-intelligence/components/intelligence-activity';
 import { IntelligenceLimitations } from '@/features/threat-intelligence/components/intelligence-limitations';
 import { IntelligenceOverview } from '@/features/threat-intelligence/components/intelligence-overview';
@@ -64,7 +68,11 @@ export function IntelligenceDashboard() {
             if (lower.includes('phish') || lower.includes('social')) {
               counts['Phishing Listings'] += 1;
             }
-            if (lower.includes('malware') || lower.includes('unwanted') || lower.includes('harmful')) {
+            if (
+              lower.includes('malware') ||
+              lower.includes('unwanted') ||
+              lower.includes('harmful')
+            ) {
               counts['Malware Listings'] += 1;
             }
           }
@@ -95,7 +103,7 @@ export function IntelligenceDashboard() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Link
           href="/dashboard"
-          className="inline-flex items-center gap-1.5 text-[12px] text-[#9A9E9F] transition-colors hover:text-[#19C0BA] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#19C0BA]"
+          className="inline-flex items-center gap-1.5 text-[12px] text-[#9A9E9F] transition-colors hover:text-[#19C0BA] focus-visible:ring-1 focus-visible:ring-[#19C0BA] focus-visible:outline-none"
         >
           <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
           <span>Back to Operations Center</span>
@@ -103,7 +111,7 @@ export function IntelligenceDashboard() {
 
         <Link
           href="/scan/url"
-          className="inline-flex items-center gap-1.5 rounded-[8px] border border-[#1E3B3E] bg-[#0D1E20] px-3 py-1.5 text-[11.5px] font-medium text-[#37E5DB] transition-colors hover:bg-[#132728]"
+          className="inline-flex items-center gap-1.5 rounded-lg border border-[#1E3B3E] bg-[#0D1E20] px-3 py-1.5 text-[11.5px] font-medium text-[#37E5DB] transition-colors hover:bg-[#132728]"
         >
           <span>Open URL Security Scanner</span>
           <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -162,8 +170,9 @@ export function IntelligenceDashboard() {
             </p>
           </div>
 
-          <div className="mt-3 rounded-[8px] border border-[#182628] bg-[#081012] p-3 text-[11px] text-[#7D8587]">
-            Session reputation checks stay strictly in transient browser memory and reset on refresh.
+          <div className="mt-3 rounded-lg border border-[#182628] bg-[#081012] p-3 text-[11px] text-[#7D8587]">
+            Session reputation checks stay strictly in transient browser memory and reset on
+            refresh.
           </div>
         </section>
       </div>

@@ -4,6 +4,8 @@ import { WorkspacePlaceholder } from '@/components/layout/WorkspacePlaceholder';
 
 export const metadata: Metadata = {
   title: 'AI Security Assistant',
+  description:
+    'Step-by-step security guidance and deterministic threat scanner companion for evaluating suspicious calls, messages, and URLs.',
 };
 
 export default function AssistantPage() {

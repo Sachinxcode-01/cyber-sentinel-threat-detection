@@ -16,9 +16,13 @@ test.describe('Phase 03 Threat Intelligence Dashboard E2E', () => {
     await page.goto('/intelligence', { waitUntil: 'networkidle' });
 
     await expect(page.getByRole('heading', { name: 'Threat Intelligence' })).toBeVisible();
-    await expect(page.getByText('Google Safe Browsing (v5 Hash-Prefix)')).toBeVisible();
-    await expect(page.getByText('abuse.ch URLhaus')).toBeVisible();
-    await expect(page.getByText('Local URL & Heuristic Detection Engine')).toBeVisible();
+    await expect(
+      page.getByRole('heading', { name: 'Google Safe Browsing (v5 Hash-Prefix)' }),
+    ).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'abuse.ch URLhaus' })).toBeVisible();
+    await expect(
+      page.getByRole('heading', { name: 'Local URL & Heuristic Detection Engine' }),
+    ).toBeVisible();
     await expect(page.getByText('Geographic Telemetry Policy')).toBeVisible();
     await expect(page.getByText('Intelligence Scope & Limitations')).toBeVisible();
 

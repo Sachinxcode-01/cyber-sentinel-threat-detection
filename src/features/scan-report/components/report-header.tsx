@@ -1,6 +1,7 @@
-import { Clock, Cpu, RotateCcw, Tag } from 'lucide-react';
+import { Clock, Cpu, Download, FileText, RotateCcw, Tag } from 'lucide-react';
 import { RiskBadge } from '@/components/risk/risk-badge';
 import type { ScanResult } from '@/core/detection/types';
+import { downloadJsonReport, downloadPdfReport } from '@/lib/export-report';
 
 interface ReportHeaderProps {
   result: ScanResult;
@@ -47,14 +48,32 @@ export function ReportHeader({ result, onReset }: ReportHeaderProps) {
         </div>
       </div>
 
-      <button
-        type="button"
-        onClick={onReset}
-        className="inline-flex items-center gap-1.5 rounded-[8px] border border-[#1E3B3E] bg-[#0C191B] px-3 py-1.5 text-[11.5px] font-medium text-[#DDE4E4] transition-colors hover:border-[#2E585D] hover:text-[#37E5DB] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#19C0BA]"
-      >
-        <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-        <span>Clear Assessment</span>
-      </button>
+      <div className="flex flex-wrap items-center gap-2">
+        <button
+          type="button"
+          onClick={() => downloadJsonReport(result)}
+          className="inline-flex items-center gap-1.5 rounded-[8px] border border-[#1A2D30] bg-[#0B1416] px-2.5 py-1.5 text-[11px] font-medium text-[#C5CDCE] transition-colors hover:border-[#19C0BA] hover:text-[#37E5DB] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#19C0BA]"
+        >
+          <Download className="h-3.5 w-3.5" aria-hidden="true" />
+          <span>Export JSON</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => downloadPdfReport(result)}
+          className="inline-flex items-center gap-1.5 rounded-[8px] border border-[#1E3B3E] bg-[#102426] px-2.5 py-1.5 text-[11px] font-medium text-[#37E5DB] transition-colors hover:bg-[#173235] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#19C0BA]"
+        >
+          <FileText className="h-3.5 w-3.5" aria-hidden="true" />
+          <span>Export PDF</span>
+        </button>
+        <button
+          type="button"
+          onClick={onReset}
+          className="inline-flex items-center gap-1.5 rounded-[8px] border border-[#1E3B3E] bg-[#0C191B] px-3 py-1.5 text-[11.5px] font-medium text-[#DDE4E4] transition-colors hover:border-[#2E585D] hover:text-[#37E5DB] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#19C0BA]"
+        >
+          <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+          <span>Clear Assessment</span>
+        </button>
+      </div>
     </header>
   );
 }

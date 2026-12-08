@@ -1,7 +1,12 @@
 import { NextResponse } from 'next/server';
-import { analyzeThreat } from '@/core/detection/engine';
 import { apiScanRequestSchema } from '@/core/security/input-validation';
 import { scanApiRateLimiter } from '@/core/security/rate-limiter';
+import {
+  getClientIpKey,
+  hasTriggeredHoneypot,
+  isSameOriginRequest,
+} from '@/core/security/request-guards';
+import { runDeepThreatScan } from '@/services/threat-engine/deep-scan.service';
 
 const MAX_BODY_BYTES = 32 * 1024; // 32 KB strict request cap
 
@@ -24,19 +29,12 @@ function errorResponse(code: string, message: string, status: number, extraHeade
   );
 }
 
-function getClientKey(request: Request): string {
-  const forwarded = request.headers.get('x-forwarded-for');
-  if (forwarded) {
-    const first = forwarded.split(',')[0]?.trim();
-    if (first) return first.slice(0, 64);
-  }
-  const realIp = request.headers.get('x-real-ip');
-  if (realIp) return realIp.trim().slice(0, 64);
-  return 'local-client';
-}
-
 export async function POST(request: Request) {
   try {
+    if (!isSameOriginRequest(request)) {
+      return errorResponse('FORBIDDEN_ORIGIN', 'Cross-origin requests are not permitted.', 403);
+    }
+
     const contentType = request.headers.get('content-type') ?? '';
     if (!contentType.toLowerCase().includes('application/json')) {
       return errorResponse(
@@ -46,7 +44,7 @@ export async function POST(request: Request) {
       );
     }
 
-    const rateDecision = scanApiRateLimiter.check(getClientKey(request));
+    const rateDecision = scanApiRateLimiter.check(getClientIpKey(request));
     if (!rateDecision.allowed) {
       return errorResponse(
         'RATE_LIMIT_EXCEEDED',
@@ -81,6 +79,10 @@ export async function POST(request: Request) {
       return errorResponse('MALFORMED_JSON', 'Request body must be valid JSON.', 400);
     }
 
+    if (hasTriggeredHoneypot(parsedJson)) {
+      return errorResponse('SPAM_REJECTED', 'Automated submission rejected.', 400);
+    }
+
     const validated = apiScanRequestSchema.safeParse(parsedJson);
     if (!validated.success) {
       const msg = validated.error.issues[0]?.message ?? 'Please provide valid content.';
@@ -88,9 +90,10 @@ export async function POST(request: Request) {
     }
 
     // Do not log raw user-submitted content.
-    const outcome = analyzeThreat(validated.data.content, {
+    const outcome = await runDeepThreatScan(validated.data.content, {
       mode: validated.data.mode,
       inputType: validated.data.inputType,
+      signal: request.signal,
     });
 
     if (!outcome.success) {

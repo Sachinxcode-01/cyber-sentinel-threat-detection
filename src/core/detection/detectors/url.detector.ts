@@ -13,16 +13,16 @@ export interface UrlDetectorOutput {
 }
 
 export function runUrlDetector(ctx: DetectorContext): UrlDetectorOutput {
-  const spans =
-    ctx.extractedUrls.length > 0
-      ? ctx.extractedUrls
-      : ctx.mode === 'url' && ctx.original.trim().length > 0 && !/\s/.test(ctx.original.trim())
-        ? [{ raw: ctx.original.trim(), startIndex: 0, endIndex: ctx.original.trim().length }]
-        : [];
+    const spans =
+      ctx.extractedUrls.length > 0
+        ? ctx.extractedUrls
+        : ctx.mode === 'url' && ctx.original.trim().length > 0 && !/\s/.test(ctx.original.trim())
+          ? [{ raw: ctx.original.trim(), startIndex: 0, endIndex: ctx.original.trim().length }]
+          : [];
 
-  if (spans.length === 0) {
-    return { urlDetails: [], urlAnalyses: [], findings: [] };
+    if (spans.length === 0) {
+      return { urlDetails: [], urlAnalyses: [], findings: [] };
+    }
+    const { details, analyses, findings } = evaluateExtractedUrls(spans);
+    return { urlDetails: details, urlAnalyses: analyses, findings };
   }
-  const { details, analyses, findings } = evaluateExtractedUrls(spans);
-  return { urlDetails: details, urlAnalyses: analyses, findings };
-}

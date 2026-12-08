@@ -146,3 +146,4 @@ export function mergeReputationIntoScanResult(
     limitations: mergedLimitations,
   };
 }
+

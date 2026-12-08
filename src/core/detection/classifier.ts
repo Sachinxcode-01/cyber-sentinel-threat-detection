@@ -9,6 +9,11 @@ import {
   PROTECTIVE_GUIDANCE_PHRASES,
 } from '@/data/scam-keywords';
 
+const APK_URL_OR_STORE_RE =
+  /(?:\.apk(?:$|[?#\s])|apkpure\.|apkmirror\.|aptoide\.|happymod\.|uptodown\.|apkcombo\.)/i;
+const APK_PERMISSION_OR_META_RE =
+  /\b(?:BIND_ACCESSIBILITY_SERVICE|READ_SMS|RECEIVE_SMS|SYSTEM_ALERT_WINDOW|REQUEST_INSTALL_PACKAGES|BIND_DEVICE_ADMIN|android\.permission\.|sha256\s*:|package\s*:)\b/i;
+
 export function classifyInputType(
   original: string,
   extractedUrls: ExtractedUrlSpan[],
@@ -19,7 +24,19 @@ export function classifyInputType(
     return preference;
   }
 
+  if (mode === 'application') {
+    return 'apk';
+  }
+
   const trimmed = original.trim();
+  const hasApkUrl = extractedUrls.some((u) => APK_URL_OR_STORE_RE.test(u.raw));
+  const hasApkMeta =
+    APK_PERMISSION_OR_META_RE.test(trimmed) || /\b[a-z0-9_.-]+\.apk\b/i.test(trimmed);
+
+  if (hasApkUrl || (hasApkMeta && (extractedUrls.length > 0 || !/\s/.test(trimmed) || /android|sideload|play\s+protect|apk/i.test(trimmed)))) {
+    return 'apk';
+  }
+
   if (extractedUrls.length === 0) {
     return mode === 'url' ? 'url' : 'text';
   }

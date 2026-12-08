@@ -47,13 +47,13 @@ export function ThreatDetectionTrendChart({
               dataKey="time"
               tickLine={false}
               axisLine={{ stroke: '#182426' }}
-              tick={{ fill: '#646C6E', fontSize: 9 }}
+              tick={{ fill: '#8A9496', fontSize: 9 }}
               interval={4}
             />
             <YAxis
               tickLine={false}
               axisLine={false}
-              tick={{ fill: '#646C6E', fontSize: 9 }}
+              tick={{ fill: '#8A9496', fontSize: 9 }}
               domain={isIllustrative ? [0, 800] : [0, liveTop]}
               tickFormatter={yFormatter}
               ticks={yTicks}

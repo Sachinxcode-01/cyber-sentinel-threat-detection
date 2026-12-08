@@ -57,6 +57,7 @@ interface SessionScanState {
     signal?: AbortSignal;
   }) => { ok: true; result: ScanResult } | { ok: false; error?: string; cancelled?: boolean };
   updateScanReputation: (scanId: string, reputation: ReputationAggregationOutput) => ScanResult | null;
+  enrichScanResult: (scanId: string, enriched: ScanResult) => void;
   selectScan: (scanId: string) => void;
   clearActiveReport: () => void;
   resetSession: () => void;
@@ -163,6 +164,21 @@ export const useSessionScanStore = create<SessionScanState>((set, get) => ({
 
     return updatedResult;
   },
+
+  enrichScanResult: (scanId, enriched) =>
+    set((state) => ({
+      scans: state.scans.map((s) =>
+        s.result.scanId === scanId
+          ? {
+              ...s,
+              result: {
+                ...enriched,
+                scanId,
+              },
+            }
+          : s,
+      ),
+    })),
 
   selectScan: (scanId) => set({ latestScanId: scanId, error: null, cancelledNotice: null }),
 

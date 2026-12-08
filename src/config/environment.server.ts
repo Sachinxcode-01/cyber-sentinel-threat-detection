@@ -6,6 +6,14 @@ const booleanFlagSchema = z
   .optional()
   .transform((val) => val?.trim().toLowerCase() === 'true');
 
+const defaultTrueBooleanFlagSchema = z
+  .string()
+  .optional()
+  .transform((val) => {
+    if (val === undefined || !val.trim()) return true;
+    return val.trim().toLowerCase() === 'true';
+  });
+
 const boundedIntSchema = (fallback: number, min: number, max: number) =>
   z
     .string()
@@ -19,13 +27,39 @@ const boundedIntSchema = (fallback: number, min: number, max: number) =>
 
 const serverEnvSchema = z.object({
   THREAT_INTELLIGENCE_ENABLED: booleanFlagSchema,
+  THREAT_FEEDS_LIVE_ENABLED: defaultTrueBooleanFlagSchema,
+  RDAP_LOOKUP_ENABLED: defaultTrueBooleanFlagSchema,
   GOOGLE_SAFE_BROWSING_ENABLED: booleanFlagSchema,
   GOOGLE_SAFE_BROWSING_API_KEY: z
     .string()
     .optional()
     .transform((v) => v?.trim() ?? ''),
+  GOOGLE_SAFE_BROWSING_KEY: z
+    .string()
+    .optional()
+    .transform((v) => v?.trim() ?? ''),
   URLHAUS_ENABLED: booleanFlagSchema,
   URLHAUS_AUTH_KEY: z
+    .string()
+    .optional()
+    .transform((v) => v?.trim() ?? ''),
+  MALWAREBAZAAR_AUTH_KEY: z
+    .string()
+    .optional()
+    .transform((v) => v?.trim() ?? ''),
+  VIRUSTOTAL_API_KEY: z
+    .string()
+    .optional()
+    .transform((v) => v?.trim() ?? ''),
+  PHISHTANK_API_KEY: z
+    .string()
+    .optional()
+    .transform((v) => v?.trim() ?? ''),
+  ALIENVAULT_OTX_API_KEY: z
+    .string()
+    .optional()
+    .transform((v) => v?.trim() ?? ''),
+  CHAINABUSE_API_KEY: z
     .string()
     .optional()
     .transform((v) => v?.trim() ?? ''),
@@ -40,10 +74,17 @@ const serverEnvSchema = z.object({
 
 export interface ServerIntelligenceEnv {
   threatIntelligenceEnabled: boolean;
+  threatFeedsLiveEnabled?: boolean;
+  rdapLookupEnabled?: boolean;
   googleSafeBrowsingEnabled: boolean;
   googleSafeBrowsingApiKey: string;
   urlhausEnabled: boolean;
   urlhausAuthKey: string;
+  malwarebazaarAuthKey?: string;
+  virustotalApiKey?: string;
+  phishtankApiKey?: string;
+  alienvaultOtxApiKey?: string;
+  chainabuseApiKey?: string;
   requestTimeoutMs: number;
   maxUrlLength: number;
   maxConcurrentRequests: number;
@@ -59,10 +100,17 @@ export function loadServerEnvironment(
   if (!parsed.success) {
     return {
       threatIntelligenceEnabled: false,
+      threatFeedsLiveEnabled: true,
+      rdapLookupEnabled: true,
       googleSafeBrowsingEnabled: false,
       googleSafeBrowsingApiKey: '',
       urlhausEnabled: false,
       urlhausAuthKey: '',
+      malwarebazaarAuthKey: '',
+      virustotalApiKey: '',
+      phishtankApiKey: '',
+      alienvaultOtxApiKey: '',
+      chainabuseApiKey: '',
       requestTimeoutMs: 8000,
       maxUrlLength: 4096,
       maxConcurrentRequests: 2,
@@ -72,13 +120,22 @@ export function loadServerEnvironment(
 
   return {
     threatIntelligenceEnabled: parsed.data.THREAT_INTELLIGENCE_ENABLED,
+    threatFeedsLiveEnabled: parsed.data.THREAT_FEEDS_LIVE_ENABLED,
+    rdapLookupEnabled: parsed.data.RDAP_LOOKUP_ENABLED,
     googleSafeBrowsingEnabled: parsed.data.GOOGLE_SAFE_BROWSING_ENABLED,
-    googleSafeBrowsingApiKey: parsed.data.GOOGLE_SAFE_BROWSING_API_KEY,
+    googleSafeBrowsingApiKey:
+      parsed.data.GOOGLE_SAFE_BROWSING_API_KEY || parsed.data.GOOGLE_SAFE_BROWSING_KEY,
     urlhausEnabled: parsed.data.URLHAUS_ENABLED,
     urlhausAuthKey: parsed.data.URLHAUS_AUTH_KEY,
+    malwarebazaarAuthKey: parsed.data.MALWAREBAZAAR_AUTH_KEY || parsed.data.URLHAUS_AUTH_KEY,
+    virustotalApiKey: parsed.data.VIRUSTOTAL_API_KEY,
+    phishtankApiKey: parsed.data.PHISHTANK_API_KEY,
+    alienvaultOtxApiKey: parsed.data.ALIENVAULT_OTX_API_KEY,
+    chainabuseApiKey: parsed.data.CHAINABUSE_API_KEY,
     requestTimeoutMs: parsed.data.REPUTATION_REQUEST_TIMEOUT_MS,
     maxUrlLength: parsed.data.REPUTATION_MAX_URL_LENGTH,
     maxConcurrentRequests: parsed.data.REPUTATION_MAX_CONCURRENT_REQUESTS,
     cacheHmacSecret: parsed.data.REPUTATION_CACHE_HMAC_SECRET || EPHEMERAL_CACHE_SECRET,
   };
 }
+

@@ -50,7 +50,7 @@ export function DetectionSequenceChart({
 
         <span className="inline-flex items-center gap-1 rounded-[6px] border border-[#1B282A] bg-[#0D1517] px-2.5 py-1 text-[11px] text-[#B8C0C1]">
           <span>{windowLabel}</span>
-          <ChevronDown className="h-3 w-3 text-[#6E7678]" />
+          <ChevronDown className="h-3 w-3 text-[#8A9496]" />
         </span>
 
         <div className="flex items-center gap-2">
@@ -157,7 +157,7 @@ export function DetectionSequenceChart({
                   x={x}
                   y={h - 6}
                   textAnchor="middle"
-                  fill={idx === activeCol ? '#E6EBEB' : '#646C6E'}
+                  fill={idx === activeCol ? '#E6EBEB' : '#8A9496'}
                   fontSize="9.5"
                   className="cs-mono-meta"
                 >
@@ -179,7 +179,7 @@ export function DetectionSequenceChart({
         </svg>
 
         {activePoint && (
-          <div className="pointer-events-none absolute top-1 right-1 text-[10px] text-[#6E7678]">
+          <div className="pointer-events-none absolute top-1 right-1 text-[10px] text-[#8A9496]">
             {activePoint.time}: {activePoint.flagged} flagged / {activePoint.cleared} cleared
             {isIllustrative ? ' (sample)' : ''}
           </div>

@@ -41,7 +41,7 @@ export function UrlRiskBreakdown({
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
         <div className="space-y-2 lg:col-span-7">
           {indicators.length === 0 ? (
-            <div className="rounded-[8px] border border-[#182628] bg-[#081012] p-3 text-[11.5px] text-[#9A9E9F]">
+            <div className="rounded-lg border border-[#182628] bg-[#081012] p-3 text-[11.5px] text-[#9A9E9F]">
               No structural red flags matched local rules. Note: absence of structural warnings does
               not guarantee a destination is safe.
             </div>
@@ -51,7 +51,7 @@ export function UrlRiskBreakdown({
               return (
                 <article
                   key={ind.id}
-                  className="rounded-[8px] border border-[#182628] bg-[#081012] p-3 text-[11.5px]"
+                  className="rounded-lg border border-[#182628] bg-[#081012] p-3 text-[11.5px]"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="font-medium text-[#FBFBFB]">{ind.title}</span>

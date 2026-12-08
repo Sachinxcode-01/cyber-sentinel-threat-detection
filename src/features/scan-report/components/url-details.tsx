@@ -28,38 +28,38 @@ export function UrlDetails({ urls }: { urls: AnalyzedUrlDetails[] }) {
 
             <dl className="grid grid-cols-2 gap-x-3 gap-y-1.5 text-[11px]">
               <div>
-                <dt className="text-[#6E7678]">Protocol</dt>
+                <dt className="text-[#8A9496]">Protocol</dt>
                 <dd className="cs-mono-meta text-[#E6EBEB]">{url.protocol}</dd>
               </div>
               <div>
-                <dt className="text-[#6E7678]">Registrable Domain</dt>
+                <dt className="text-[#8A9496]">Registrable Domain</dt>
                 <dd className="cs-mono-meta truncate text-[#E6EBEB]">
                   {url.registrableDomain ?? 'N/A'}
                 </dd>
               </div>
               <div>
-                <dt className="text-[#6E7678]">Hostname</dt>
+                <dt className="text-[#8A9496]">Hostname</dt>
                 <dd className="cs-mono-meta truncate text-[#E6EBEB]">{url.hostname}</dd>
               </div>
               <div>
-                <dt className="text-[#6E7678]">Subdomain</dt>
+                <dt className="text-[#8A9496]">Subdomain</dt>
                 <dd className="cs-mono-meta truncate text-[#E6EBEB]">
                   {url.subdomain ?? '(none)'}
                 </dd>
               </div>
               <div>
-                <dt className="text-[#6E7678]">Port</dt>
+                <dt className="text-[#8A9496]">Port</dt>
                 <dd className="cs-mono-meta text-[#E6EBEB]">{url.port ?? 'default'}</dd>
               </div>
               <div>
-                <dt className="text-[#6E7678]">Path</dt>
+                <dt className="text-[#8A9496]">Path</dt>
                 <dd className="cs-mono-meta truncate text-[#E6EBEB]">{url.path}</dd>
               </div>
             </dl>
 
             {url.redactedQueryParams.length > 0 && (
               <div className="mt-2.5 border-t border-[#152224] pt-2">
-                <p className="mb-1 text-[10px] uppercase tracking-wider text-[#6E7678]">
+                <p className="mb-1 text-[10px] uppercase tracking-wider text-[#8A9496]">
                   Query Parameters (Sensitive Values Redacted)
                 </p>
                 <div className="flex flex-wrap gap-1.5">
@@ -94,8 +94,9 @@ export function UrlDetails({ urls }: { urls: AnalyzedUrlDetails[] }) {
 
       <p className="mt-3 text-[11px] text-[#7D8587]">
         Structural analysis note: HTTPS does not prove legitimacy, shortened URLs alone do not
-        establish malicious intent, and brand words in domains are evaluated in context without live
-        reputation lookups in Phase 02.
+        establish malicious intent, and brand words in domains are evaluated locally without
+        automatic external lookups. Use the URL Security Scanner for interactive anatomy and
+        consented reputation checks.
       </p>
     </section>
   );

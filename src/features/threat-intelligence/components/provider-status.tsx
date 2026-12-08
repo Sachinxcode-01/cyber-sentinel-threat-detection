@@ -100,7 +100,7 @@ export function ProviderStatusCards({
                 </span>
                 <span className="cs-mono-meta text-[#B8C0C1]">{lastCheck}</span>
               </div>
-              <p className="pt-1 text-[10px] text-[#6E7678]">{provider.commercialNote}</p>
+              <p className="pt-1 text-[10px] text-[#8A9496]">{provider.commercialNote}</p>
             </div>
           </article>
         );

@@ -13,7 +13,7 @@ export type ThreatCategory =
 
 export type RiskLevel = 'low' | 'caution' | 'suspicious' | 'high' | 'critical';
 
-export type InputType = 'text' | 'url' | 'mixed';
+export type InputType = 'text' | 'url' | 'apk' | 'mixed';
 
 export type InputTypePreference = 'auto' | InputType;
 
@@ -121,6 +121,53 @@ export interface ScanReputationSummary {
   coverage: ScanCoverageBreakdown;
 }
 
+export interface ThreatVectorScores {
+  phishing: number;
+  urlDeception: number;
+  authorityCoercion: number;
+  maliciousApp: number;
+  socialEngineering: number;
+}
+
+export interface DetectionModuleStatus {
+  moduleId: 'url-reputation' | 'apk-analyzer' | 'nlp-coercion' | 'financial-verifier';
+  label: string;
+  mode: 'live-api' | 'heuristic-fallback' | 'skipped';
+  detail: string;
+}
+
+export interface ExtractedDomainAgeInfo {
+  domain: string;
+  ageDays: number | null;
+  createdAt: string | null;
+  rdapStatus: 'checked' | 'unavailable' | 'skipped' | 'heuristic-fallback';
+  newlyRegistered: boolean;
+}
+
+export interface ExtractedCryptoAddress {
+  currency: 'BTC' | 'ETH' | 'USDT-ERC20' | 'USDT-TRC20';
+  address: string;
+  flagged: boolean;
+  source: string;
+  reason?: string;
+}
+
+export interface ExtractedIocs {
+  urls: string[];
+  domains: ExtractedDomainAgeInfo[];
+  upiIds: string[];
+  bankAccounts: string[];
+  ifscCodes: string[];
+  cryptoAddresses: ExtractedCryptoAddress[];
+  phoneNumbers: string[];
+  claimedAgencies: string[];
+  badgeOrCaseNumbers: string[];
+  apkPermissions: string[];
+  c2Webhooks: string[];
+  suspiciousIps: string[];
+  sha256Hashes: string[];
+}
+
 export interface ScanResult {
   scanId: string;
   engineVersion: string;
@@ -137,6 +184,11 @@ export interface ScanResult {
   urlDetails: AnalyzedUrlDetails[];
   urlAnalyses?: FullUrlAnalysisResult[];
   reputation?: ScanReputationSummary;
+  detectedLanguageHints?: string[];
+  vectorScores?: ThreatVectorScores;
+  explanations?: string[];
+  extractedIocs?: ExtractedIocs;
+  moduleStatuses?: DetectionModuleStatus[];
   analyzedAt: string;
   durationMs: number;
   limitations: string[];

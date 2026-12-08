@@ -9,6 +9,8 @@ const eslintConfig = [
       '.agents/**',
       '.next/**',
       '.next-e2e/**',
+      '.next-phase03/**',
+      '.next-phase03/**',
       'out/**',
       'build/**',
       'next-env.d.ts',

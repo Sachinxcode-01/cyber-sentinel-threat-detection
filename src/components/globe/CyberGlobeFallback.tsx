@@ -18,6 +18,7 @@ export function CyberGlobeFallback({ message }: CyberGlobeFallbackProps) {
         viewBox="0 0 360 360"
         className="h-[88%] w-[88%] max-h-[420px] max-w-[420px]"
         fill="none"
+        aria-hidden="true"
       >
         <defs>
           <radialGradient id="cs-globe-fallback-grad" cx="50%" cy="45%" r="52%">

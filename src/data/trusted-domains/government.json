@@ -68,6 +68,15 @@
       "lastReviewed": "2026-12-07"
     },
     {
+      "brand": "trai",
+      "organization": "Telecom Regulatory Authority of India (TRAI)",
+      "category": "Government Services",
+      "domains": ["trai.gov.in"],
+      "aliases": ["trai", "telecomregulatory"],
+      "verificationSource": "NIC .gov.in Registry",
+      "lastReviewed": "2026-12-07"
+    },
+    {
       "brand": "indiapost",
       "organization": "India Post & Major Couriers",
       "category": "Postal & Logistics",
@@ -78,3 +87,4 @@
     }
   ]
 }
+

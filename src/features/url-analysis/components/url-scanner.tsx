@@ -76,7 +76,7 @@ export function UrlScanner() {
     <div className="mx-auto w-full max-w-5xl px-4 py-6 md:px-6">
       <Link
         href="/dashboard"
-        className="mb-4 inline-flex items-center gap-1.5 text-[12px] text-[#9A9E9F] transition-colors hover:text-[#19C0BA] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#19C0BA]"
+        className="mb-4 inline-flex items-center gap-1.5 text-[12px] text-[#9A9E9F] transition-colors hover:text-[#19C0BA] focus-visible:ring-1 focus-visible:ring-[#19C0BA] focus-visible:outline-none"
       >
         <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
         <span>Back to Operations Center</span>
@@ -112,7 +112,7 @@ export function UrlScanner() {
             onClick={() => {
               setInputValue(ex.value);
             }}
-            className="rounded-[5px] border border-[#1B2D30] bg-[#0B1517] px-2 py-0.5 text-[10.5px] text-[#B8C1C2] transition-colors hover:border-[#19C0BA] hover:text-[#37E5DB] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#19C0BA]"
+            className="rounded-[5px] border border-[#1B2D30] bg-[#0B1517] px-2 py-0.5 text-[10.5px] text-[#B8C1C2] transition-colors hover:border-[#19C0BA] hover:text-[#37E5DB] focus-visible:ring-1 focus-visible:ring-[#19C0BA] focus-visible:outline-none"
           >
             {ex.label}
           </button>
@@ -128,7 +128,7 @@ export function UrlScanner() {
         aria-label="URL Security Scanner Input"
         className="cs-scanner-form mb-4 overflow-hidden rounded-xl border bg-linear-to-b from-[#0E1E22]/95 to-[#081012]/95 shadow-[0_12px_36px_rgba(0,0,0,0.72)]"
       >
-        <div className="flex items-center gap-2.5 px-3.5 py-3">
+        <div className="flex flex-wrap items-center gap-2.5 px-3.5 py-3 sm:flex-nowrap">
           <Sparkles className="h-4 w-4 shrink-0 text-[#2FE3DA]" aria-hidden="true" />
           <label htmlFor="url-scanner-input" className="sr-only">
             Enter a suspicious URL to inspect
@@ -137,13 +137,16 @@ export function UrlScanner() {
             id="url-scanner-input"
             type="text"
             value={inputValue}
-            onChange={(e) => setInputValue(e.target.value)}
+            onChange={(e) => {
+              setInputValue(e.target.value);
+              if (validationError) clearValidationError();
+            }}
             placeholder="Paste or type a URL to inspect (e.g., https://secure-login.example/verify)"
             spellCheck={false}
             autoComplete="off"
             aria-invalid={Boolean(validationError)}
             aria-describedby={validationError ? 'url-scanner-error' : undefined}
-            className="cs-mono-meta w-full bg-transparent text-[13px] text-[#FBFBFB] placeholder:text-[#7B8587] focus:outline-none"
+            className="cs-mono-meta cs-url-input min-w-0 flex-1 bg-transparent text-[13px] text-[#FBFBFB] focus:outline-none"
           />
 
           <div className="flex shrink-0 items-center gap-1.5">
@@ -152,7 +155,7 @@ export function UrlScanner() {
                 type="button"
                 onClick={handleClear}
                 aria-label="Clear URL input"
-                className="flex h-7 w-7 items-center justify-center rounded-md border border-[#1B2C2F] bg-[#0B1416] text-[#8E9698] transition-colors hover:border-[#2A4246] hover:text-[#FBFBFB] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#19C0BA]"
+                className="flex h-7 w-7 items-center justify-center rounded-md border border-[#1B2C2F] bg-[#0B1416] text-[#8E9698] transition-colors hover:border-[#2A4246] hover:text-[#FBFBFB] focus-visible:ring-2 focus-visible:ring-[#19C0BA] focus-visible:outline-none"
               >
                 <X className="h-3.5 w-3.5" aria-hidden="true" />
               </button>
@@ -162,7 +165,7 @@ export function UrlScanner() {
               type="button"
               onClick={handlePaste}
               aria-label="Paste URL from clipboard"
-              className="flex h-7 w-7 items-center justify-center rounded-md border border-[#1B2C2F] bg-[#0B1416] text-[#8E9698] transition-colors hover:border-[#2A4246] hover:text-[#19C0BA] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#19C0BA]"
+              className="flex h-7 w-7 items-center justify-center rounded-md border border-[#1B2C2F] bg-[#0B1416] text-[#8E9698] transition-colors hover:border-[#2A4246] hover:text-[#19C0BA] focus-visible:ring-2 focus-visible:ring-[#19C0BA] focus-visible:outline-none"
             >
               <ClipboardPaste className="h-3.5 w-3.5" aria-hidden="true" />
             </button>
@@ -170,10 +173,20 @@ export function UrlScanner() {
             <button
               type="submit"
               disabled={isScanning}
-              className="inline-flex h-7 items-center gap-1.5 rounded-[7px] bg-[#E8EFEF] px-3 text-[11.5px] font-medium text-[#040B0C] transition-colors hover:bg-[#37E5DB] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#19C0BA] disabled:opacity-50"
+              aria-busy={isScanning}
+              className="inline-flex h-7 items-center gap-1.5 rounded-[7px] bg-[#E8EFEF] px-3 text-[11.5px] font-medium text-[#040B0C] transition-colors hover:bg-[#37E5DB] focus-visible:ring-2 focus-visible:ring-[#19C0BA] focus-visible:outline-none disabled:opacity-50"
             >
-              <Link2 className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Analyze URL</span>
+              {isScanning ? (
+                <>
+                  <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+                  <span>Analyzing…</span>
+                </>
+              ) : (
+                <>
+                  <Link2 className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Analyze URL</span>
+                </>
+              )}
             </button>
           </div>
         </div>
@@ -195,9 +208,7 @@ export function UrlScanner() {
           <span
             className={cn(
               'cs-mono-meta text-[10.5px]',
-              inputValue.length > REPUTATION_MAX_URL_LENGTH
-                ? 'text-[#FCA5A5]'
-                : 'text-[#7D8587]',
+              inputValue.length > REPUTATION_MAX_URL_LENGTH ? 'text-[#FCA5A5]' : 'text-[#7D8587]',
             )}
           >
             {inputValue.length} / {REPUTATION_MAX_URL_LENGTH}
@@ -260,7 +271,7 @@ export function UrlScanner() {
               <button
                 type="button"
                 onClick={requestConsent}
-                className="inline-flex items-center gap-1.5 rounded-[8px] border border-[#1E3B3E] bg-[#0D1E20] px-3 py-1.5 text-[11.5px] font-medium text-[#37E5DB] transition-colors hover:bg-[#132728] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#19C0BA]"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-[#1E3B3E] bg-[#0D1E20] px-3 py-1.5 text-[11.5px] font-medium text-[#37E5DB] transition-colors hover:bg-[#132728] focus-visible:ring-2 focus-visible:ring-[#19C0BA] focus-visible:outline-none"
               >
                 <Globe className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Check External Reputation</span>

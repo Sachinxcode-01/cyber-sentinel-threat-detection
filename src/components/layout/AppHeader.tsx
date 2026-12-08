@@ -1,11 +1,14 @@
 'use client';
 
 import { useState } from 'react';
+import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import {
   Bell,
   Check,
   ChevronDown,
+  LogIn,
+  LogOut,
   Menu,
   Search,
   Shield,
@@ -20,6 +23,8 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import { SCANNER_MAX_LENGTH, SCANNER_MIN_LENGTH } from '@/core/security/input-validation';
+import { useSupabaseAuth } from '@/providers/SupabaseAuthProvider';
 import { useSessionScanStore } from '@/stores/session-scan.store';
 import { useWorkspaceStore } from '@/stores/workspace-store';
 import type {
@@ -59,15 +64,44 @@ export function AppHeader({ onOpenMobileNav }: AppHeaderProps) {
   } = useWorkspaceStore();
 
   const scans = useSessionScanStore((s) => s.scans);
+  const { user, signOut } = useSupabaseAuth();
   const [localSearch, setLocalSearch] = useState(searchQuery);
+  const [searchError, setSearchError] = useState<string | null>(null);
+
+  const userDisplayName =
+    typeof user?.user_metadata?.full_name === 'string'
+      ? user.user_metadata.full_name
+      : typeof user?.user_metadata?.name === 'string'
+        ? user.user_metadata.name
+        : user?.email ?? 'Authenticated User';
+  const userAvatarUrl =
+    typeof user?.user_metadata?.avatar_url === 'string'
+      ? user.user_metadata.avatar_url
+      : typeof user?.user_metadata?.picture === 'string'
+        ? user.user_metadata.picture
+        : null;
+  const authProvider =
+    typeof user?.app_metadata?.provider === 'string' ? user.app_metadata.provider : 'email';
+
+  const handleSignOut = async () => {
+    await signOut();
+    router.refresh();
+  };
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     const trimmed = localSearch.trim();
-    setSearchQuery(trimmed);
-    if (trimmed.length > 0) {
-      router.push('/scan');
+    if (trimmed.length < SCANNER_MIN_LENGTH) {
+      setSearchError(`Enter at least ${SCANNER_MIN_LENGTH} characters.`);
+      return;
     }
+    if (trimmed.length > SCANNER_MAX_LENGTH) {
+      setSearchError(`Input cannot exceed ${SCANNER_MAX_LENGTH} characters.`);
+      return;
+    }
+    setSearchError(null);
+    setSearchQuery(trimmed);
+    router.push('/scan');
   };
 
   return (
@@ -98,9 +132,9 @@ export function AppHeader({ onOpenMobileNav }: AppHeaderProps) {
                 aria-label="Workspace and data mode"
                 className="cs-pill-control flex h-[32px] items-center gap-1.5 px-2.5 text-[11.5px]"
               >
-                <span className="text-[#6E7678]">Workspace:</span>
+                <span className="text-[#8A9496]">Workspace:</span>
                 <span className="font-medium text-[#ECEFEF]">CyberSentinel</span>
-                <ChevronDown className="h-3.5 w-3.5 text-[#6E7678]" />
+                <ChevronDown className="h-3.5 w-3.5 text-[#8A9496]" />
               </button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="start">
@@ -128,9 +162,9 @@ export function AppHeader({ onOpenMobileNav }: AppHeaderProps) {
                 aria-label="Region filter"
                 className="cs-pill-control flex h-[32px] items-center gap-1.5 px-2.5 text-[11.5px]"
               >
-                <span className="text-[#6E7678]">Region:</span>
+                <span className="text-[#8A9496]">Region:</span>
                 <span className="font-medium text-[#ECEFEF]">{region}</span>
-                <ChevronDown className="h-3.5 w-3.5 text-[#6E7678]" />
+                <ChevronDown className="h-3.5 w-3.5 text-[#8A9496]" />
               </button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="start">
@@ -152,9 +186,9 @@ export function AppHeader({ onOpenMobileNav }: AppHeaderProps) {
                 aria-label="Time range filter"
                 className="cs-pill-control flex h-[32px] items-center gap-1.5 px-2.5 text-[11.5px]"
               >
-                <span className="text-[#6E7678]">Time Range:</span>
+                <span className="text-[#8A9496]">Time Range:</span>
                 <span className="font-medium text-[#ECEFEF]">{timeRange}</span>
-                <ChevronDown className="h-3.5 w-3.5 text-[#6E7678]" />
+                <ChevronDown className="h-3.5 w-3.5 text-[#8A9496]" />
               </button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="start">
@@ -176,9 +210,9 @@ export function AppHeader({ onOpenMobileNav }: AppHeaderProps) {
                 aria-label="Threat category filter"
                 className="cs-pill-control flex h-[32px] items-center gap-1.5 px-2.5 text-[11.5px]"
               >
-                <span className="text-[#6E7678]">Threat:</span>
+                <span className="text-[#8A9496]">Threat:</span>
                 <span className="font-medium text-[#ECEFEF]">{category}</span>
-                <ChevronDown className="h-3.5 w-3.5 text-[#6E7678]" />
+                <ChevronDown className="h-3.5 w-3.5 text-[#8A9496]" />
               </button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="start">
@@ -211,7 +245,7 @@ export function AppHeader({ onOpenMobileNav }: AppHeaderProps) {
           <span
             className={cn(
               'h-1.5 w-1.5 rounded-full',
-              dataMode === 'sample' ? 'bg-[#19C0BA]' : scans.length > 0 ? 'bg-[#37E5DB]' : 'bg-[#5F6263]',
+              dataMode === 'sample' ? 'bg-[#19C0BA]' : scans.length > 0 ? 'bg-[#37E5DB]' : 'bg-[#8A9496]',
             )}
           />
           <span>
@@ -224,22 +258,40 @@ export function AppHeader({ onOpenMobileNav }: AppHeaderProps) {
         </button>
 
         {/* Search Field */}
-        <form onSubmit={handleSearchSubmit} className="relative hidden sm:block">
+        <form onSubmit={handleSearchSubmit} noValidate className="relative hidden sm:block">
           <input
             type="search"
+            maxLength={SCANNER_MAX_LENGTH}
             value={localSearch}
-            onChange={(e) => setLocalSearch(e.target.value)}
+            onChange={(e) => {
+              setLocalSearch(e.target.value);
+              if (searchError) setSearchError(null);
+            }}
             placeholder="Search by URL, text, ID..."
             aria-label="Search threats or jump to scanner"
-            className="h-[32px] w-[170px] rounded-[8px] border border-[#1A2628] bg-[#0A1113] pr-8 pl-3 text-[11.5px] text-[#FBFBFB] placeholder-[#5F6263] transition-colors focus:border-[#19C0BA] focus:outline-none xl:w-[210px]"
+            aria-invalid={Boolean(searchError)}
+            aria-describedby={searchError ? 'header-search-error' : undefined}
+            className={cn(
+              'h-[32px] w-[170px] rounded-[8px] border bg-[#0A1113] pr-8 pl-3 text-[11.5px] text-[#FBFBFB] placeholder-[#8A9496] transition-colors focus:outline-none xl:w-[210px]',
+              searchError ? 'border-[#EF4444]' : 'border-[#1A2628] focus:border-[#19C0BA]',
+            )}
           />
           <button
             type="submit"
             aria-label="Submit search"
-            className="absolute top-1/2 right-2.5 -translate-y-1/2 text-[#6E7678] hover:text-[#19C0BA]"
+            className="absolute top-1/2 right-2.5 -translate-y-1/2 text-[#8A9496] hover:text-[#19C0BA]"
           >
             <Search className="h-3.5 w-3.5" />
           </button>
+          {searchError && (
+            <p
+              id="header-search-error"
+              role="alert"
+              className="absolute top-full right-0 mt-1 rounded border border-[#4A1C20] bg-[#1D0D0F] px-2 py-0.5 text-[10.5px] whitespace-nowrap text-[#FCA5A5] shadow-md"
+            >
+              {searchError}
+            </p>
+          )}
         </form>
 
         {/* Notifications (Phase 01 status popover) */}
@@ -282,34 +334,89 @@ export function AppHeader({ onOpenMobileNav }: AppHeaderProps) {
           </DropdownMenuContent>
         </DropdownMenu>
 
-        {/* Guest Profile Control (No auth required) */}
+        {/* Account / Guest Profile Control */}
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <button
               type="button"
-              aria-label="Guest access profile"
-              className="flex h-[32px] w-[32px] items-center justify-center rounded-[8px] border border-[#1E3335] bg-[#0D1A1C] text-[#19C0BA] transition-colors hover:border-[#2B4E52]"
+              aria-label={user ? `Account menu for ${userDisplayName}` : 'Guest access profile'}
+              className="flex h-[32px] w-[32px] items-center justify-center overflow-hidden rounded-[8px] border border-[#1E3335] bg-[#0D1A1C] text-[#19C0BA] transition-colors hover:border-[#2B4E52]"
             >
-              <UserRound className="h-3.5 w-3.5" strokeWidth={1.75} />
+              {userAvatarUrl ? (
+                <Image
+                  src={userAvatarUrl}
+                  alt={userDisplayName}
+                  width={32}
+                  height={32}
+                  unoptimized
+                  className="h-full w-full object-cover"
+                />
+              ) : (
+                <UserRound className="h-3.5 w-3.5" strokeWidth={1.75} />
+              )}
             </button>
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="w-[235px] p-2.5">
-            <div className="flex items-center gap-2 pb-2">
-              <div className="flex h-7 w-7 items-center justify-center rounded-[6px] border border-[#1E3B3E] bg-[#102325] text-[#19C0BA]">
-                <Shield className="h-3.5 w-3.5" />
-              </div>
-              <div>
-                <p className="text-[12px] font-medium text-[#FBFBFB]">Public Guest Mode</p>
-                <p className="text-[10.5px] text-[#6E7678]">No authentication required</p>
-              </div>
-            </div>
-            <DropdownMenuSeparator />
-            <DropdownMenuItem onSelect={() => router.push('/settings')}>
-              <span>Workspace Preferences</span>
-            </DropdownMenuItem>
-            <DropdownMenuItem disabled>
-              <span>Account Sign-In (Future Phase)</span>
-            </DropdownMenuItem>
+          <DropdownMenuContent align="end" className="w-[245px] p-2.5">
+            {user ? (
+              <>
+                <div className="flex items-center gap-2 pb-2">
+                  <div className="flex h-7 w-7 shrink-0 items-center justify-center overflow-hidden rounded-[6px] border border-[#1E3B3E] bg-[#102325] text-[#19C0BA]">
+                    {userAvatarUrl ? (
+                      <Image
+                        src={userAvatarUrl}
+                        alt={userDisplayName}
+                        width={28}
+                        height={28}
+                        unoptimized
+                        className="h-full w-full object-cover"
+                      />
+                    ) : (
+                      <Shield className="h-3.5 w-3.5" />
+                    )}
+                  </div>
+                  <div className="min-w-0">
+                    <p className="truncate text-[12px] font-medium text-[#FBFBFB]">
+                      {userDisplayName}
+                    </p>
+                    <p className="truncate text-[10.5px] text-[#8A9496]">
+                      Signed in via {authProvider === 'google' ? 'Google' : 'Email'}
+                    </p>
+                  </div>
+                </div>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem onSelect={() => router.push('/history')}>
+                  <span>Synced Scan History</span>
+                </DropdownMenuItem>
+                <DropdownMenuItem onSelect={() => router.push('/settings')}>
+                  <span>Workspace Preferences</span>
+                </DropdownMenuItem>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem onSelect={() => void handleSignOut()}>
+                  <span>Sign Out</span>
+                  <LogOut className="h-3.5 w-3.5 text-[#9A9E9F]" />
+                </DropdownMenuItem>
+              </>
+            ) : (
+              <>
+                <div className="flex items-center gap-2 pb-2">
+                  <div className="flex h-7 w-7 items-center justify-center rounded-[6px] border border-[#1E3B3E] bg-[#102325] text-[#19C0BA]">
+                    <Shield className="h-3.5 w-3.5" />
+                  </div>
+                  <div>
+                    <p className="text-[12px] font-medium text-[#FBFBFB]">Public Guest Mode</p>
+                    <p className="text-[10.5px] text-[#8A9496]">No authentication required</p>
+                  </div>
+                </div>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem onSelect={() => router.push('/auth/login')}>
+                  <span>Sign in with Google / Email</span>
+                  <LogIn className="h-3.5 w-3.5 text-[#19C0BA]" />
+                </DropdownMenuItem>
+                <DropdownMenuItem onSelect={() => router.push('/settings')}>
+                  <span>Workspace Preferences</span>
+                </DropdownMenuItem>
+              </>
+            )}
           </DropdownMenuContent>
         </DropdownMenu>
       </div>

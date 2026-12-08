@@ -9,6 +9,7 @@ interface CyberSentinelLogoProps extends SVGProps<SVGSVGElement> {
  * Designed in turquoise (#19C0BA / #37E5DB) for crisp legibility at 16px-36px.
  */
 export function CyberSentinelLogo({ size = 28, className, ...props }: CyberSentinelLogoProps) {
+  const isDecorative = Boolean(props['aria-hidden']);
   return (
     <svg
       width={size}
@@ -16,7 +17,8 @@ export function CyberSentinelLogo({ size = 28, className, ...props }: CyberSenti
       viewBox="0 0 32 32"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
-      aria-label="CyberSentinel"
+      role={isDecorative ? undefined : 'img'}
+      aria-label={isDecorative ? undefined : 'CyberSentinel'}
       className={className}
       {...props}
     >

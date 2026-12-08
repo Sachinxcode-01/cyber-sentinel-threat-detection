@@ -1,34 +1,181 @@
-# CyberSentinel
+<p align="center">
+  <img src="public/branding/banner.png" alt="CyberSentinel — Cyber Security Operations Center Banner" width="100%" />
+</p>
 
-**Detect. Defend. Empower.**
+<div align="center">
+  <img src="public/logo.png" alt="CyberSentinel Logo" width="88" height="88" />
+  <h1>CyberSentinel</h1>
+  <p><strong>Detect. Defend. Empower.</strong></p>
+  <p>
+    A modern cybersecurity awareness, URL security analysis, and explainable threat-detection platform built for a <strong>2027 Computer-Based Project (CBP)</strong>.
+  </p>
+  <p>
+    <strong>Live Demo:</strong>
+    <a href="https://cyber-sentinel-threat-detection.vercel.app/">https://cyber-sentinel-threat-detection.vercel.app/</a>
+  </p>
+  <p>
+    <a href="#overview">Overview</a> &bull;
+    <a href="#phase-01--phase-03-capabilities">Capabilities</a> &bull;
+    <a href="#workspace-routes">Routes</a> &bull;
+    <a href="#api-endpoints">API</a> &bull;
+    <a href="#getting-started">Getting Started</a> &bull;
+    <a href="#verification-scripts">Verification</a> &bull;
+    <a href="#project-structure">Architecture</a> &bull;
+    <a href="#security--privacy">Security &amp; Privacy</a> &bull;
+    <a href="#documentation">Documentation</a>
+  </p>
+</div>
 
-CyberSentinel is a modern cybersecurity awareness and intelligent threat detection platform designed for a 2027 Computer-Based Project (CBP). It helps citizens, students, professionals, and senior citizens inspect suspicious messages, deceptive URLs, digital arrest scam attempts, and risky mobile applications with explainable scoring and optional consented threat intelligence.
+---
+
+## Overview
+
+**CyberSentinel** (`v0.3.0`) helps everyday citizens, students, working professionals, and senior citizens inspect suspicious messages, deceptive URLs, coercive **"digital arrest"** impersonation attempts, and risky mobile applications with transparent, indicator-based risk scoring (`0–100`) and optional, explicitly consented threat intelligence.
+
+### Problem Statement
+
+Online scams—including credential phishing, lookalike domains, fraudulent law-enforcement video-call coercion, and permission-abusive mobile applications—increasingly target non-technical users. Enterprise SOC dashboards are inaccessible to the public, while basic consumer link checkers rarely explain *why* an input is risky.
+
+---
+
+## Phase 01 – Phase 03 Capabilities
+
+- **Phase 01 — Operations Center & Visual Shell:**
+  - Dark-obsidian and turquoise operations interface (`#020607` / `#19C0BA` / `#37E5DB`) with persistent desktop icon rail (`AppSidebar`) and responsive mobile navigation.
+  - Interactive 3D Three.js dotted-continent globe (`public/geo/world-land-dots.json`) with custom GLSL atmosphere shaders, geodesic arcs, and SVG fallback (`CyberGlobeFallback`).
+  - Analytical visualizations (`RiskAssessmentRadar`, `ScamActivityChart`, `ThreatDetectionTrendChart`, `DetectionSequenceChart`, `MetricCard`, `DetectionEnginePanel`) supporting live session data and isolated `Sample Data` demo mode.
+- **Phase 02 — Local Heuristic Detection Engine (`src/core/`):**
+  - Deterministic, pure-TypeScript detection across **Phishing**, **Deceptive URLs**, **Digital Arrest**, **Application Risk**, and **Social Engineering** with entity and financial-verifier checks.
+  - Context-aware false-positive guards distinguishing protective advisories (e.g., *"Never share your OTP"*) and news bulletins from active threats.
+  - Explainable `0–100` risk scoring (`low`, `caution`, `suspicious`, `high`, `critical`) with React-safe `HighlightedContent` (never `dangerouslySetInnerHTML`), defanged URLs, GSAP `RiskGauge`, and prioritized safety actions.
+- **Phase 03 — Advanced URL Analysis, Consented Threat Intelligence & Compliance:**
+  - Dedicated `/scan/url` **URL Security Scanner** with **URL Anatomy** breakdown, WHATWG + `tldts` public-suffix parsing, canonical IPv4/IPv6 inspection (decimal, hex, octal, IPv4-mapped IPv6), UTS #39-inspired Unicode/Punycode homograph inspection, brand impersonation heuristics (`src/data/trusted-domains/`), query parameter redaction, and sanitized JSON report export.
+  - Dedicated `/intelligence` **Threat Intelligence Dashboard** displaying provider configuration status, consented lookup controls (`IntelligenceConsent`), sanitized activity logs, and explicit scope limitations.
+  - Secure `POST /api/reputation` endpoint with explicit per-lookup consent enforcement, SSRF & sensitive-URL filtering, bounded HMAC-SHA256 TTL caching, rate limiting, and zero direct fetching of user-submitted URLs.
+  - Live telemetry feed integration (`GET /api/telemetry`), emergency helpline guidance (`1930` / `cybercrime.gov.in`), and dedicated `/legal`, `/privacy`, `/terms`, and `/contact` pages.
+
+---
+
+## Workspace Routes
+
+Navigating to `/` automatically redirects to `/dashboard`.
+
+| Route | Section | Purpose |
+| :--- | :--- | :--- |
+| `/dashboard` | **Overview** | Operations center dashboard with 3D globe, metrics, charts, and compact scanner |
+| `/scan` | **Unified Scanner** | Multi-category threat scanner and explainable risk analysis report |
+| `/scan/phishing` | **Phishing Detection** | Inspect suspicious SMS, emails, OTP lures, and financial phishing |
+| `/scan/url` | **URL Scanner** | Deep structural domain, IP, Unicode homograph, and brand-impersonation analysis |
+| `/scan/digital-arrest` | **Digital Arrest Detection** | Detect authority impersonation, arrest threats, and video-call isolation scams |
+| `/scan/application` | **Application Risk Checker** | Inspect APK sideloading, risky Android permissions, and remote-access lures |
+| `/intelligence` | **Threat Intelligence** | Provider configuration status, consented reputation lookups, and telemetry insights |
+| `/analytics` | **Analytics** | Trend, radar, and detection-sequence analytics |
+| `/history` | **Scan History** | Volatile in-memory session scan log (resets on refresh; zero persistence) |
+| `/awareness` | **Awareness Centre** | Educational guides for recognizing and preventing online scams |
+| `/emergency` | **Emergency Help** | Immediate response steps and cybercrime helpline guidance |
+| `/assistant` | **AI Security Assistant** | Guided security assistance workspace |
+| `/legal` | **Legal & Compliance** | Platform legal disclosures and compliance information |
+| `/privacy`, `/terms`, `/contact` | **Trust & Support** | Privacy policy, terms of use, and validated contact workflow (`/thank-you`) |
+| `/settings` | **Settings** | Workspace preferences and data-mode controls |
+
+---
+
+## API Endpoints
+
+Local heuristic and URL structural analysis run client-side by default with zero external network calls. Server endpoints exposed under `src/app/api/`:
+
+| Endpoint | Purpose | Key Controls |
+| :--- | :--- | :--- |
+| `GET /api/health` | Service health and active detection engine metadata | `Cache-Control: no-store`, `storage: "none"` |
+| `POST /api/scan` | Server-side execution of the Zod-validated local detection pipeline | `application/json`, bounded payload, sliding-window rate limiting, zero body logging |
+| `POST /api/reputation` | Optional external threat-intelligence lookup | Requires `consent: true`, `16 KB` body cap, SSRF & sensitive-URL policy, HMAC cache, rate-limited |
+| `GET /api/telemetry` | Live attack telemetry feed (`?refresh=true` supported) | `Cache-Control: no-store` |
+| `POST /api/analytics` | Privacy-safe client interaction event intake | `2 KB` payload cap, strict Zod event enum, `Cache-Control: no-store` |
+| `POST /api/contact` | Validated support/security contact form submission | `application/json`, Zod schema, `10 req / 60s` per-IP rate limit |
 
 ---
 
 ## Technology Stack
 
-- **Framework:** Next.js 16 (App Router), React 19, TypeScript (strict mode)
-- **Styling & UI:** Tailwind CSS v4, Radix primitives, Lucide React
-- **3D, Charts & Motion:** Three.js, React Three Fiber, React Three Drei, Recharts, GSAP (`@gsap/react`), Motion
-- **URL & Security Core:** Pure TypeScript URL parser (WHATWG + `tldts`), canonical IPv4/IPv6 classifier, UTS #39 inspired Unicode homograph analyzer, brand impersonation heuristics, SSRF protection, Zod validation
-- **Optional Threat Intelligence:** Provider-independent adapter layer supporting Google Safe Browsing API v5 (hash-prefix) and abuse.ch URLhaus (read-only) with per-lookup consent and HMAC memory caching
-- **State:** Zustand (volatile in-memory session store — zero persistent storage of raw submissions)
-- **Quality & Testing:** ESLint, Prettier, Vitest, Testing Library, Playwright
+| Layer | Technologies |
+| :--- | :--- |
+| **Framework & Language** | Next.js 16 (App Router, Turbopack), React 19, TypeScript (strict mode) |
+| **Styling, Motion & UI** | Tailwind CSS v4, Radix UI (`dropdown-menu`, `slot`, `tooltip`), `class-variance-authority`, Lucide React, GSAP (`@gsap/react`), Motion, `geist` fonts |
+| **3D & Visualization** | Three.js, React Three Fiber, React Three Drei, custom GLSL shaders, Recharts, custom SVG charts |
+| **URL, Detection & Security** | Pure TypeScript URL parser (WHATWG + `tldts`), canonical IPv4/IPv6 inspector, UTS #39 homograph analyzer, brand heuristics, SSRF & redaction policies, Zod v4 |
+| **Threat Intelligence** | Provider-independent adapters (Google Safe Browsing API v5 hash-prefix, abuse.ch URLhaus, plus optional VirusTotal, MalwareBazaar, PhishTank, AlienVault OTX, Chainabuse, RDAP) with HMAC memory cache |
+| **State Management** | Zustand (volatile in-memory session scan, workspace filter, and compliance stores) |
+| **Quality & Testing** | ESLint 9, Prettier + `prettier-plugin-tailwindcss`, Vitest, Testing Library, Playwright |
 
-## Installation & Local Development
+---
+
+## Getting Started
+
+> **Live Deployment:** Access the hosted workspace at <https://cyber-sentinel-threat-detection.vercel.app/>.
+
+### Prerequisites
+
+- **Node.js** (`v20+` LTS recommended)
+- **npm** (included with Node.js)
+
+### Step 1: Install Dependencies
 
 ```bash
 npm install
+```
+
+### Step 2: Configure Environment Variables
+
+Copy [`.env.example`](.env.example) to `.env.local`:
+
+```bash
+# macOS / Linux / Git Bash
 cp .env.example .env.local
+```
+
+```powershell
+# Windows PowerShell
+Copy-Item .env.example .env.local
+```
+
+> **Zero-Key Local Mode:** Optional external threat-intelligence integrations (`THREAT_INTELLIGENCE_ENABLED=false` by default) require no API keys. Local message, URL, and risk-scoring analysis works out of the box. Never prefix server-only API keys with `NEXT_PUBLIC_`.
+
+### Step 3: Run Development Server
+
+```bash
 npm run dev
 ```
 
-Open `http://localhost:3000/dashboard` in your browser. Optional external threat intelligence integrations are disabled by default; local analysis works out of the box with no API keys.
+Open **`http://localhost:3000/dashboard`** in your browser (`http://localhost:3000` redirects to `/dashboard`).
+
+### Step 4: Production Build & Start
+
+```bash
+npm run build
+npm run start
+```
+
+---
 
 ## Verification Scripts
 
+All scripts defined in [`package.json`](package.json):
+
+| Command | Description |
+| :--- | :--- |
+| `npm run dev` | Starts Next.js development server with Turbopack |
+| `npm run build` | Creates an optimized production build |
+| `npm run start` | Serves the production Next.js application |
+| `npm run lint` | Runs ESLint across the repository (`eslint .`) |
+| `npm run typecheck` | Runs strict TypeScript type checking (`tsc --noEmit`) |
+| `npm run format` | Formats `src/`, `tests/`, and `docs/` with Prettier |
+| `npm run format:check` | Verifies Prettier formatting without modifying files |
+| `npm run test` | Runs Vitest unit and integration test suites |
+| `npm run test:watch` | Runs Vitest in watch mode |
+| `npm run test:e2e` | Runs Playwright end-to-end tests |
+
 ```bash
+# Full pre-commit verification
 npm run lint
 npm run typecheck
 npm run test
@@ -36,14 +183,54 @@ npm run build
 npm run test:e2e
 ```
 
-## Phase 01 – Phase 03 Status
+> If running Playwright on a fresh environment, install Chromium via `npx playwright install chromium`.
 
-- **Phase 01 (Operations Center & Visual Shell):** Reference-locked near-black & turquoise dashboard, 3D Three.js dotted-continent globe, Recharts & SVG visualizations, responsive navigation.
-- **Phase 02 (Local Heuristic Detection Engine):** Multi-category local detection for Phishing, Digital Arrest, Malicious Apps, and Social Engineering with React-safe text highlighting and explainable risk scoring.
-- **Phase 03 (Advanced URL Analysis & Optional Threat Intelligence):**
-  - Dedicated `/scan/url` **URL Security Scanner** with interactive **URL Anatomy** visualization, **Domain & IP Inspection** (including alternate decimal/hex/octal/IPv6 encodings), **Brand Impersonation Heuristics** (`src/data/trusted-domains/`), **Unicode & Homograph Inspection**, **Query Parameter Redaction**, and sanitized JSON export.
-  - Dedicated `/intelligence` **Threat Intelligence Dashboard** showing genuine provider configuration status, consented session analytics, sanitized activity logs, and explicit scope/limitations.
-  - Secure `POST /api/reputation` endpoint with explicit consent enforcement, SSRF & sensitive-URL filtering, bounded HMAC caching, rate limiting, and zero direct fetching of user-submitted URLs.
+---
+
+## Project Structure
+
+```text
+cyber-sentinel/
+├── public/
+│   ├── logo.png                      # High-resolution CyberSentinel website logo
+│   ├── logo.webp                     # Optimized WebP website logo
+│   ├── branding/
+│   │   ├── banner.png                # 16:9 CyberSentinel README hero banner
+│   │   ├── banner.webp               # Optimized WebP banner
+│   │   └── logo-mark.svg             # Vector brand mark & icon
+│   ├── geo/
+│   │   └── world-land-dots.json      # Geographic coordinates for 3D dot-matrix globe
+│   ├── icons/                        # Favicon & PWA PNG icon sizes
+│   └── manifest/
+│       └── site.webmanifest          # PWA manifest
+├── src/
+│   ├── app/                          # App Router pages, (workspace) shell, OG/Twitter metadata & API routes
+│   ├── components/                   # Branding, charts, dashboard, 3D globe, layout, navigation, risk, scanner, telemetry & UI
+│   ├── config/                       # Site metadata, environment config, intelligence config & navigation
+│   ├── core/                         # Pure-TS detection engine, scoring engine, security controls & URL inspectors
+│   ├── data/                         # Trusted domains, URL shorteners, scam keywords, safety & compliance catalogs
+│   ├── features/                     # Scan report, URL analysis, threat intelligence & legal feature modules
+│   ├── lib/                          # Utilities, analytics helpers, contact schema & sanitized report export
+│   ├── providers/                    # DashboardDataProvider
+│   ├── services/                     # Scan, threat-engine, intelligence providers, telemetry, cache & rate-limit services
+│   ├── stores/                       # Volatile Zustand session-scan, workspace & compliance stores
+│   ├── styles/                       # Centralized design tokens, typography & reduced-motion animations
+│   └── types/                        # Shared TypeScript interfaces
+├── tests/                            # Unit, integration, security, fixtures & Playwright E2E suites
+└── docs/                             # Architecture, detection, URL analysis, intelligence, privacy, security & testing docs
+```
+
+---
+
+## Security & Privacy
+
+- **Local Analysis by Default:** Message, URL, and app-risk inspection run deterministically in pure TypeScript (`src/core/`) without sending user inputs to external servers or probing suspicious URLs.
+- **Explicit Consent & Sensitive-URL Protection:** External lookups (`POST /api/reputation`) require `consent: true`, exclude internal/private hosts and URLs containing embedded credentials or sensitive query parameters (`token`, `otp`, `password`, `aadhaar`, `pan`, `upi`, etc.), and mask sensitive fields as `[REDACTED]` in reports and exports.
+- **XSS-Safe & Defanged Display:** User submissions are never rendered via `dangerouslySetInnerHTML`, and URLs are displayed defanged (`hxxps://`, `javascript[colon]`) as non-clickable text.
+- **Volatile Memory & HMAC Caching:** Session scan results remain in transient Zustand memory (`session-scan.store.ts`) and reset on page refresh; server reputation cache entries use server-keyed HMAC-SHA256 digests (`src/services/cache/memory-cache.ts`).
+- **Hardened HTTP Headers (`next.config.ts`):** Enforces `Content-Security-Policy`, `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `X-DNS-Prefetch-Control: off`, and `Permissions-Policy`.
+
+---
 
 ## Documentation
 
@@ -57,9 +244,7 @@ npm run test:e2e
 - [SCORING_METHODOLOGY.md](docs/SCORING_METHODOLOGY.md)
 - [DETECTION_ENGINE.md](docs/DETECTION_ENGINE.md)
 - [TESTING.md](docs/TESTING.md)
+- [DESIGN_SYSTEM.md](docs/DESIGN_SYSTEM.md)
+- [DESIGN_REFERENCE.md](docs/DESIGN_REFERENCE.md)
 - [DESIGN_SKILLS.md](docs/DESIGN_SKILLS.md)
-
-## Reference Design Credit
-
-Visual layout and dark-turquoise operations dashboard reference:
-- **Cyber Defense Dashboard Design** by **Juice Lab UI/UX Development Agency** — <https://dribbble.com/shots/27622883-Cyber-Defense-Dashboard-Design>
+- [ROADMAP.md](docs/ROADMAP.md)

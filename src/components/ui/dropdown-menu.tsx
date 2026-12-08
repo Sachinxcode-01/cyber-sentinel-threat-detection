@@ -47,7 +47,7 @@ export function DropdownMenuLabel({
 }: ComponentPropsWithoutRef<typeof DropdownMenuPrimitive.Label>) {
   return (
     <DropdownMenuPrimitive.Label
-      className={cn('px-2.5 py-1 text-[10px] font-medium uppercase tracking-wider text-[#5F6263]', className)}
+      className={cn('px-2.5 py-1 text-[10px] font-medium uppercase tracking-wider text-[#8A9496]', className)}
       {...props}
     />
   );

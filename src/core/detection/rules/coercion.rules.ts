@@ -72,4 +72,46 @@ export const COERCION_RULES: readonly TextRuleDefinition[] = [
     respectProtectiveContext: true,
     respectEducationalContext: true,
   },
+  {
+    ruleId: 'COERCE-006',
+    signalGroup: 'arrest-threat',
+    category: 'digital-arrest',
+    title: 'Hinglish / Hindi digital arrest or police coercion cue',
+    description:
+      'Uses Hindi or Hinglish intimidation phrases threatening arrest, warrant, or police action unless immediate compliance/payment occurs.',
+    severity: 'critical',
+    weight: SIGNAL_WEIGHTS['arrest-threat'],
+    pattern:
+      /(?:\b(?:turant\s+giraftari|giraftar\s+ho\s+jao(?:ge|gi)|arrest\s+ho\s+jao(?:ge|gi)|warrant\s+nikla\s+hai|police\s+bhej\s+rahe|kanooni\s+karwai|thana\s+jana\s+padega|digital\s+arrest\s+me)\b|डिजिटल\s+अरेस्ट|गिरफ्तार(?:ी)?|अरेस्ट\s+वारंट|कानूनी\s+कार्रवाई)/i,
+    respectProtectiveContext: true,
+    respectEducationalContext: true,
+  },
+  {
+    ruleId: 'COERCE-007',
+    signalGroup: 'coercive-isolation',
+    category: 'digital-arrest',
+    title: 'Hinglish / Hindi secrecy or video-call isolation demand',
+    description:
+      'Instructs the recipient in Hindi/Hinglish to remain on video call or hide the threat from family and friends.',
+    severity: 'high',
+    weight: SIGNAL_WEIGHTS['coercive-isolation'],
+    pattern:
+      /(?:\b(?:kisi\s+ko\s+mat\s+batana|ghar\s+walon\s+ko\s+mat\s+bata(?:o|na)|call\s+mat\s+kaatna|video\s+call\s+par\s+(?:raho|bane\s+raho))\b|किसी\s+को\s+मत\s+बताना|वीडियो\s+कॉल\s+पर\s+रहें|कॉल\s+मत\s+काटना)/i,
+    respectProtectiveContext: true,
+    respectEducationalContext: true,
+  },
+  {
+    ruleId: 'COERCE-008',
+    signalGroup: 'artificial-urgency',
+    category: 'social-engineering',
+    title: 'Hinglish / Hindi artificial urgency or account-block threat',
+    description:
+      'Creates panic in Hindi or Hinglish claiming a bank account, SIM, or KYC will be blocked immediately.',
+    severity: 'suspicious',
+    weight: SIGNAL_WEIGHTS['artificial-urgency'],
+    pattern:
+      /(?:\b(?:abhi\s+ke\s+abhi|turant\s+(?:karein|karo|bhejo|verify\s+karo)|khata\s+band\s+ho\s+jayega|account\s+band\s+ho\s+jayega|sim\s+band\s+ho\s+jayega|paisa\s+bhejo|otp\s+batao)\b|तुरंत|खाता\s+बंद|ओटीपी\s+बताएं|पैसा\s+भेजें)/i,
+    respectProtectiveContext: true,
+    respectEducationalContext: true,
+  },
 ];

@@ -6,6 +6,7 @@ import { urlInputSchema, type ReputationProviderId } from '@/core/security/valid
 import { REPUTATION_MAX_URL_LENGTH } from '@/core/security/validation';
 import type { ProviderStatusMetadata } from '@/services/intelligence/providers/provider.interface';
 import type { ReputationAggregationOutput } from '@/services/intelligence/reputation-aggregator';
+import { trackEvent } from '@/lib/analytics';
 import { useSessionScanStore } from '@/stores/session-scan.store';
 import { useWorkspaceStore } from '@/stores/workspace-store';
 
@@ -110,6 +111,12 @@ export function useUrlScan() {
       if (dataMode === 'sample') {
         setDataMode('live');
       }
+
+      trackEvent('scan_completed', {
+        mode: 'url',
+        riskLevel: outcome.result.riskLevel,
+        inputType: outcome.result.inputType,
+      });
 
       const primaryAnalysis = outcome.result.urlAnalyses?.[0];
       if (!primaryAnalysis || !primaryAnalysis.eligibility.eligible) {

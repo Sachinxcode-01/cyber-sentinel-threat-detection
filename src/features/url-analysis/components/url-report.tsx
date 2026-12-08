@@ -115,7 +115,7 @@ export function UrlReport({ result, onReset }: UrlReportProps) {
             riskLevel={result.riskLevel}
             scanId={`${result.scanId}-${result.riskScore}`}
           />
-          <p className="mt-3 rounded-[8px] border border-[#182628] bg-[#081012] p-2.5 text-[11.5px] leading-relaxed text-[#B8C0C1]">
+          <p className="mt-3 rounded-lg border border-[#182628] bg-[#081012] p-2.5 text-[11.5px] leading-relaxed text-[#B8C0C1]">
             {riskMeta.summary}
           </p>
         </section>
@@ -194,7 +194,7 @@ export function UrlReport({ result, onReset }: UrlReportProps) {
         <button
           type="button"
           onClick={() => downloadSanitizedReport(result)}
-          className="inline-flex items-center gap-1.5 rounded-[8px] border border-[#1E3B3E] bg-[#0C191B] px-3 py-1.5 text-[11.5px] font-medium text-[#37E5DB] transition-colors hover:border-[#2E585D] hover:bg-[#132728] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#19C0BA]"
+          className="inline-flex items-center gap-1.5 rounded-lg border border-[#1E3B3E] bg-[#0C191B] px-3 py-1.5 text-[11.5px] font-medium text-[#37E5DB] transition-colors hover:border-[#2E585D] hover:bg-[#132728] focus-visible:ring-2 focus-visible:ring-[#19C0BA] focus-visible:outline-none"
         >
           <Download className="h-3.5 w-3.5" aria-hidden="true" />
           <span>Export Sanitized JSON</span>

@@ -1,6 +1,8 @@
 'use client';
 
+import { useCallback, useState } from 'react';
 import Link from 'next/link';
+import { ArrowRight, Download, FileText, PhoneCall, ScanSearch } from 'lucide-react';
 import { RiskBadge } from '@/components/risk/risk-badge';
 import { DetectionSequenceChart } from '@/components/charts/DetectionSequenceChart';
 import { RiskAssessmentRadar } from '@/components/charts/RiskAssessmentRadar';
@@ -12,10 +14,39 @@ import { MetricCard } from '@/components/dashboard/MetricCard';
 import { CyberGlobe } from '@/components/globe/CyberGlobe';
 import { ParticleFieldBackdrop } from '@/components/globe/ParticleFieldBackdrop';
 import { ThreatScannerBar } from '@/components/scanner/ThreatScannerBar';
+import { LiveTelemetryFeed } from '@/components/telemetry/LiveTelemetryFeed';
+import { downloadJsonReport, downloadPdfReport } from '@/lib/export-report';
 import { useDashboardData } from '@/providers/DashboardDataProvider';
+import { useSessionScanStore } from '@/stores/session-scan.store';
 
 export function OperationsCenterDashboard() {
   const dataset = useDashboardData();
+  const scans = useSessionScanStore((s) => s.scans);
+  const latestScanId = useSessionScanStore((s) => s.latestScanId);
+  const activeScan =
+    scans.find((s) => s.result.scanId === latestScanId)?.result ?? scans[0]?.result ?? null;
+
+  const [telemetryMeta, setTelemetryMeta] = useState<{
+    status: 'live' | 'curated-fallback';
+    count: number;
+  }>({ status: 'curated-fallback', count: 6 });
+
+  const handleTelemetryLoaded = useCallback(
+    (status: 'live' | 'curated-fallback', count: number) => {
+      setTelemetryMeta({ status, count });
+    },
+    [],
+  );
+
+  const vectorRows = activeScan?.vectorScores
+    ? [
+      { label: 'Phishing', score: activeScan.vectorScores.phishing },
+      { label: 'URL Deception', score: activeScan.vectorScores.urlDeception },
+      { label: 'Authority Coercion', score: activeScan.vectorScores.authorityCoercion },
+      { label: 'Malicious App', score: activeScan.vectorScores.maliciousApp },
+      { label: 'Social Engineering', score: activeScan.vectorScores.socialEngineering },
+    ]
+    : null;
 
   return (
     <div className="relative mx-auto w-full max-w-[1600px] px-3 pt-2 pb-5 md:px-5 lg:px-6">
@@ -34,18 +65,41 @@ export function OperationsCenterDashboard() {
         <div className="flex min-w-0 flex-1 flex-col justify-between gap-3">
           {/* Upper Stage: Heading + Central 3D Globe + Floating Timeline + Scanner Bar */}
           <div className="relative flex min-h-107.5 flex-col justify-between overflow-hidden rounded-xl lg:min-h-125">
-            {/* Top-left heading floating cleanly over globe stage */}
+            {/* Top-left heading + Above-the-fold CTA floating cleanly over globe stage */}
             <div className="relative z-10 max-w-135 pt-2">
               <h1 className="cs-title-page">Cyber Security Operations Center</h1>
               <p className="cs-subtitle-page mt-1">
                 Intelligent threat assessment for phishing, digital arrest scams, deceptive links
                 and malicious applications.
               </p>
+
+              <div className="mt-3 flex flex-wrap items-center gap-2">
+                <Link
+                  href="/scan"
+                  className="inline-flex items-center gap-1.5 rounded-[8px] bg-[#19C0BA] px-3.5 py-1.5 text-[12px] font-medium text-[#020607] transition-colors hover:bg-[#37E5DB] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#37E5DB]"
+                >
+                  <ScanSearch className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Scan Threat Now</span>
+                  <ArrowRight className="h-3 w-3" aria-hidden="true" />
+                </Link>
+                <Link
+                  href="/emergency"
+                  className="inline-flex items-center gap-1.5 rounded-[8px] border border-[#3A2224] bg-[#170D0F]/90 px-3 py-1.5 text-[12px] font-medium text-[#FCA5A5] transition-colors hover:bg-[#241316] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EF4444]"
+                >
+                  <PhoneCall className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Emergency Help (1930)</span>
+                </Link>
+              </div>
             </div>
 
             {/* Interactive 3D Globe: full sphere positioned cleanly above the scanner bar */}
-            <div className="relative my-1 h-80 w-full sm:h-90 lg:pointer-events-auto lg:absolute lg:top-0 lg:right-0 lg:bottom-20 lg:left-14 lg:my-0 lg:h-auto lg:w-auto">
-              <CyberGlobe arcs={dataset.globeArcs} isIllustrative={dataset.isIllustrative} />
+            <div className="relative my-1 h-64 w-full sm:h-80 lg:pointer-events-auto lg:absolute lg:top-0 lg:right-0 lg:bottom-20 lg:left-14 lg:my-0 lg:h-auto lg:w-auto">
+              <CyberGlobe
+                arcs={dataset.globeArcs}
+                isIllustrative={dataset.isIllustrative}
+                liveFeedCount={telemetryMeta.count}
+                feedStatus={telemetryMeta.status}
+              />
             </div>
 
             {/* Bottom Stage Overlay: Floating Scam Detection Activity (left) + Scanner Input (center) */}
@@ -131,6 +185,107 @@ export function OperationsCenterDashboard() {
               dimensions={dataset.riskRadar.dimensions}
               isIllustrative={dataset.isIllustrative}
             />
+
+            {!dataset.isIllustrative && activeScan && (
+              <div className="mt-2.5 space-y-2.5 border-t border-[#142325] pt-2.5">
+                {vectorRows && (
+                  <div className="space-y-1.5">
+                    <div className="flex items-center justify-between text-[10.5px]">
+                      <span className="font-medium text-[#DDE3E4]">Threat Vector Confidence</span>
+                      <span className="cs-mono-meta uppercase text-[#37E5DB]">
+                        {activeScan.inputType}
+                      </span>
+                    </div>
+                    {vectorRows.map((row) => (
+                      <div key={row.label} className="space-y-0.5">
+                        <div className="flex items-center justify-between text-[10px]">
+                          <span className="text-[#9A9E9F]">{row.label}</span>
+                          <span className="cs-mono-meta text-[#E6EBEB]">{row.score}%</span>
+                        </div>
+                        <div className="h-[4px] w-full overflow-hidden rounded-full bg-[#111E20]">
+                          <div
+                            className="h-full rounded-full bg-[#2CE0D6] transition-all duration-300"
+                            style={{ width: `${row.score}%` }}
+                          />
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+
+                {activeScan.explanations && activeScan.explanations.length > 0 && (
+                  <div className="rounded-md border border-[#182628] bg-[#081012] p-2">
+                    <p className="mb-1 text-[10px] font-medium uppercase tracking-wide text-[#7D8587]">
+                      Why Flagged
+                    </p>
+                    <ul className="space-y-1 text-[10.5px] leading-snug text-[#D2DADB]">
+                      {activeScan.explanations.slice(0, 3).map((reason) => (
+                        <li key={reason} className="flex items-start gap-1.5">
+                          <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-[#2CE0D6]" />
+                          <span>{reason}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+
+                {activeScan.extractedIocs && (
+                  <div className="flex flex-wrap gap-1">
+                    {activeScan.extractedIocs.upiIds.slice(0, 2).map((upi) => (
+                      <span
+                        key={upi}
+                        className="cs-mono-meta rounded border border-[#3F2A14] bg-[#1F150A] px-1.5 py-0.5 text-[9.5px] text-[#FBBF24]"
+                      >
+                        UPI: {upi}
+                      </span>
+                    ))}
+                    {activeScan.extractedIocs.claimedAgencies.slice(0, 2).map((ag) => (
+                      <span
+                        key={ag}
+                        className="rounded border border-[#3D1C22] bg-[#1F0E12] px-1.5 py-0.5 text-[9.5px] text-[#FDA4AF]"
+                      >
+                        Agency: {ag}
+                      </span>
+                    ))}
+                    {activeScan.extractedIocs.apkPermissions.slice(0, 2).map((perm) => (
+                      <span
+                        key={perm}
+                        className="cs-mono-meta rounded border border-[#1E3B3E] bg-[#0D1E20] px-1.5 py-0.5 text-[9.5px] text-[#37E5DB]"
+                      >
+                        {perm}
+                      </span>
+                    ))}
+                    {activeScan.extractedIocs.urls.slice(0, 1).map((u) => (
+                      <span
+                        key={u}
+                        className="cs-mono-meta max-w-full truncate rounded border border-[#18282A] bg-[#091315] px-1.5 py-0.5 text-[9.5px] text-[#9AC8C9]"
+                      >
+                        {u}
+                      </span>
+                    ))}
+                  </div>
+                )}
+
+                <div className="flex items-center gap-1.5 pt-0.5">
+                  <button
+                    type="button"
+                    onClick={() => downloadJsonReport(activeScan)}
+                    className="inline-flex flex-1 items-center justify-center gap-1 rounded-[5px] border border-[#1A2D30] bg-[#0A1517] px-2 py-1 text-[10px] font-medium text-[#C5CDCE] transition-colors hover:border-[#19C0BA] hover:text-[#37E5DB]"
+                  >
+                    <Download className="h-3 w-3" aria-hidden="true" />
+                    <span>Export JSON</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => downloadPdfReport(activeScan)}
+                    className="inline-flex flex-1 items-center justify-center gap-1 rounded-[5px] border border-[#1E3B3E] bg-[#102325] px-2 py-1 text-[10px] font-medium text-[#37E5DB] transition-colors hover:bg-[#173235]"
+                  >
+                    <FileText className="h-3 w-3" aria-hidden="true" />
+                    <span>Export PDF</span>
+                  </button>
+                </div>
+              </div>
+            )}
           </section>
 
           {/* Middle Right: Threat Detection Trend */}
@@ -157,6 +312,9 @@ export function OperationsCenterDashboard() {
           />
         </aside>
       </div>
+
+      {/* Live Attack Telemetry Feed (URLhaus / AlienVault OTX / Curated Fallback + Local Session) */}
+      <LiveTelemetryFeed onTelemetryLoaded={handleTelemetryLoaded} />
 
       {/* Live Session Recent Indicators Strip (renders below fold when session scans exist) */}
       {!dataset.isIllustrative && dataset.recentIndicators.length > 0 && (

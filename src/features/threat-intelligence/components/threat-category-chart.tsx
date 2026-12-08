@@ -18,12 +18,16 @@ export function ThreatCategoryChart({ data }: { data: ThreatCategoryDatum[] }) {
       </div>
 
       {data.length === 0 ? (
-        <div className="flex h-48 items-center justify-center rounded-[8px] border border-[#182628] bg-[#081012] p-4 text-center text-[12px] text-[#7D8587]">
+        <div className="flex h-48 items-center justify-center rounded-lg border border-[#182628] bg-[#081012] p-4 text-center text-[12px] text-[#7D8587]">
           No URL or threat intelligence detections recorded in this session yet. Run a scan in the
           URL Security Scanner to populate genuine category analytics.
         </div>
       ) : (
-        <div className="h-52 w-full">
+        <div
+          className="h-52 w-full"
+          role="img"
+          aria-label={`Session threat categories: ${data.map((d) => `${d.category} ${d.count}`).join(', ')}`}
+        >
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={data} margin={{ top: 8, right: 12, left: -12, bottom: 4 }}>
               <CartesianGrid stroke="#152224" strokeDasharray="3 3" vertical={false} />

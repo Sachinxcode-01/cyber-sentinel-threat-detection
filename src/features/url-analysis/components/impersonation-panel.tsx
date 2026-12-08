@@ -17,7 +17,7 @@ export function ImpersonationPanel({ analysis }: { analysis: FullUrlAnalysisResu
       </div>
 
       {brandInfo.isOfficialVerifiedDomain && brandInfo.matchedOfficialOrganization ? (
-        <div className="flex items-start gap-2 rounded-[8px] border border-[#1B4A4A] bg-[#0B2324] p-3 text-[11.5px] text-[#37E5DB]">
+        <div className="flex items-start gap-2 rounded-lg border border-[#1B4A4A] bg-[#0B2324] p-3 text-[11.5px] text-[#37E5DB]">
           <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
           <div>
             <p className="font-medium">
@@ -30,7 +30,7 @@ export function ImpersonationPanel({ analysis }: { analysis: FullUrlAnalysisResu
           </div>
         </div>
       ) : brandInfo.matches.length === 0 ? (
-        <p className="rounded-[8px] border border-[#182628] bg-[#081012] p-3 text-[11.5px] text-[#9A9E9F]">
+        <p className="rounded-lg border border-[#182628] bg-[#081012] p-3 text-[11.5px] text-[#9A9E9F]">
           No lookalike or brand-impersonation indicators matched our curated banking, government,
           payment, or technology reference catalog.
         </p>
@@ -39,7 +39,7 @@ export function ImpersonationPanel({ analysis }: { analysis: FullUrlAnalysisResu
           {brandInfo.matches.map((match, idx) => (
             <article
               key={`${match.brand}-${match.matchType}-${idx}`}
-              className="rounded-[8px] border border-[#4A1C20] bg-[#1E0E10] p-3 text-[11.5px]"
+              className="rounded-lg border border-[#4A1C20] bg-[#1E0E10] p-3 text-[11.5px]"
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="inline-flex items-center gap-1.5 font-medium text-[#FCA5A5]">
@@ -48,7 +48,7 @@ export function ImpersonationPanel({ analysis }: { analysis: FullUrlAnalysisResu
                     {match.organization} ({match.category})
                   </span>
                 </span>
-                <span className="cs-mono-meta rounded border border-[#5E2326] bg-[#2B1215] px-1.5 py-0.5 text-[10px] uppercase text-[#FCA5A5]">
+                <span className="cs-mono-meta rounded border border-[#5E2326] bg-[#2B1215] px-1.5 py-0.5 text-[10px] text-[#FCA5A5] uppercase">
                   {match.matchType}
                 </span>
               </div>

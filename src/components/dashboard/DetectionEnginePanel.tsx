@@ -1,4 +1,4 @@
-import { Bug, Radar, ShieldCheck } from 'lucide-react';
+import { Bug, Globe, Radar, ShieldCheck } from 'lucide-react';
 import { DashboardCardHeader } from '@/components/dashboard/DashboardCardHeader';
 import { StatusBadge } from '@/components/ui/status-badge';
 import type { DetectionEngineSummary } from '@/types/dashboard';
@@ -9,7 +9,7 @@ interface DetectionEnginePanelProps {
   isIllustrative: boolean;
 }
 
-const COVERAGE_ICONS = [Bug, Radar, ShieldCheck];
+const COVERAGE_ICONS = [Bug, Radar, ShieldCheck, Globe];
 
 export function DetectionEnginePanel({ data, isIllustrative }: DetectionEnginePanelProps) {
   const tiles = [

@@ -34,7 +34,9 @@ test.describe('CyberSentinel Phase 02 E2E & Responsive Checks', () => {
     await expect(
       page.getByRole('heading', { name: 'Cyber Security Operations Center' }),
     ).toBeVisible();
-    await expect(page.getByText('No live attack telemetry connected')).toBeVisible();
+    await expect(
+      page.getByRole('heading', { name: 'Live Attack Telemetry Feed' }),
+    ).toBeVisible();
 
     // Verify all desktop sidebar icon links have accessible names
     const navLinks = page.locator('aside[aria-label="Primary workspace navigation"] a');
@@ -56,7 +58,7 @@ test.describe('CyberSentinel Phase 02 E2E & Responsive Checks', () => {
     await page.getByRole('link', { name: /full analysis report/i }).click();
     await page.waitForURL('**/scan');
     await expect(page.getByText('Threat Risk Assessment')).toBeVisible();
-    await expect(page.getByText('Extracted URL Structural Inspection (Defanged)')).toBeVisible();
+    await expect(page.getByText('Detected Indicators & Evidence')).toBeVisible();
     await expect(page.getByText('Safety Recommendations')).toBeVisible();
 
     // Clear assessment

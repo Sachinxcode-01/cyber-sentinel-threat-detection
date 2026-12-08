@@ -19,7 +19,7 @@ export function StatusBadge({ tone = 'neutral', className, children, ...props }:
   return (
     <span
       className={cn(
-        'inline-flex items-center gap-1 rounded-[4px] border px-1.5 py-0.5 text-[10px] font-medium leading-none tracking-tight',
+        'inline-flex items-center gap-1 rounded-sm border px-1.5 py-0.5 text-[10px] leading-none font-medium tracking-tight',
         TONE_CLASSES[tone],
         className,
       )}

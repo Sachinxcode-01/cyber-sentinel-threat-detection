@@ -13,9 +13,9 @@ export const scannerModeSchema = z.enum([
   'application',
 ]);
 
-export const inputTypePreferenceSchema = z.enum(['auto', 'text', 'url', 'mixed']);
+export const inputTypePreferenceSchema = z.enum(['auto', 'text', 'url', 'apk', 'mixed']);
 
-export const apiInputTypeSchema = z.enum(['text', 'url', 'mixed']);
+export const apiInputTypeSchema = z.enum(['text', 'url', 'apk', 'mixed']);
 
 export const scannerInputSchema = z.object({
   content: z

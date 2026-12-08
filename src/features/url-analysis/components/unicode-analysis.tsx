@@ -18,13 +18,13 @@ export function UnicodeAnalysis({ analysis }: { analysis: FullUrlAnalysisResult 
 
       <dl className="grid grid-cols-1 gap-2 text-[11.5px] sm:grid-cols-2">
         <div className="rounded-[7px] border border-[#182628] bg-[#081012] p-2.5">
-          <dt className="text-[10.5px] text-[#6E7678]">ASCII / Punycode Hostname</dt>
+          <dt className="text-[10.5px] text-[#8A9496]">ASCII / Punycode Hostname</dt>
           <dd className="cs-mono-meta mt-0.5 break-all text-[#E6EBEB]">
             {unicodeInfo.asciiHostname || parsed.asciiHostname}
           </dd>
         </div>
         <div className="rounded-[7px] border border-[#182628] bg-[#081012] p-2.5">
-          <dt className="text-[10.5px] text-[#6E7678]">Decoded Unicode Hostname</dt>
+          <dt className="text-[10.5px] text-[#8A9496]">Decoded Unicode Hostname</dt>
           <dd className="cs-mono-meta mt-0.5 break-all text-[#37E5DB]">
             {unicodeInfo.unicodeHostname || parsed.unicodeHostname}
           </dd>
@@ -45,7 +45,7 @@ export function UnicodeAnalysis({ analysis }: { analysis: FullUrlAnalysisResult 
       </div>
 
       {unicodeInfo.confusableMatches.length > 0 && (
-        <div className="mt-2.5 space-y-1.5 rounded-[8px] border border-[#4A1C20] bg-[#1E0E10] p-2.5 text-[11px]">
+        <div className="mt-2.5 space-y-1.5 rounded-lg border border-[#4A1C20] bg-[#1E0E10] p-2.5 text-[11px]">
           <p className="flex items-center gap-1.5 font-medium text-[#FCA5A5]">
             <ShieldAlert className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
             <span>Visually Confusable Characters Detected (UTS #39 Defensive Check)</span>

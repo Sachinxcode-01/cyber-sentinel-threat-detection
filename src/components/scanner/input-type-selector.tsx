@@ -7,6 +7,7 @@ const OPTIONS: { id: InputTypePreference; label: string }[] = [
   { id: 'auto', label: 'Auto' },
   { id: 'text', label: 'Text' },
   { id: 'url', label: 'URL' },
+  { id: 'apk', label: 'APK/App' },
   { id: 'mixed', label: 'Mixed' },
 ];
 

@@ -26,6 +26,12 @@ export const SIGNAL_WEIGHTS = {
   'security-bypass': 20,
   'risky-permissions': 20,
   'remote-access': 20,
+  'permission-combo': 25,
+  'third-party-app-store': 20,
+  'c2-webhook': 30,
+  'financial-handle-coercion': 25,
+  'crypto-scam-indicator': 25,
+  'newly-registered-domain': 25,
   'external-threat-intelligence': 45,
 } as const;
 
@@ -51,6 +57,12 @@ export const SIGNAL_GROUP_LABELS: Record<string, { label: string; cap: number }>
   'security-bypass': { label: 'Device Security Bypass Request', cap: 20 },
   'risky-permissions': { label: 'High-Sensitivity App Permissions', cap: 20 },
   'remote-access': { label: 'Coercive Remote-Access Request', cap: 20 },
+  'permission-combo': { label: 'Spyware Permission Combination', cap: 25 },
+  'third-party-app-store': { label: 'Third-Party APK Distribution Mirror', cap: 20 },
+  'c2-webhook': { label: 'Hardcoded C2 Webhook / Endpoint', cap: 30 },
+  'financial-handle-coercion': { label: 'Coercive Payment Handle Demand', cap: 25 },
+  'crypto-scam-indicator': { label: 'Irrevocable Crypto Wallet Demand', cap: 25 },
+  'newly-registered-domain': { label: 'Newly Registered Domain (< 30 Days)', cap: 25 },
   'external-threat-intelligence': {
     label: 'Verified External Threat Listing',
     cap: 45,

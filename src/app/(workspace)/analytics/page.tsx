@@ -1,55 +1,12 @@
-'use client';
+import type { Metadata } from 'next';
+import { AnalyticsView } from '@/components/analytics/AnalyticsView';
 
-import Link from 'next/link';
-import { WorkspacePlaceholder } from '@/components/layout/WorkspacePlaceholder';
-import { useDashboardData } from '@/providers/DashboardDataProvider';
+export const metadata: Metadata = {
+  title: 'Threat Analytics',
+  description:
+    'Review live session threat scan counts, severity breakdowns, and indicator category distributions in CyberSentinel.',
+};
 
 export default function AnalyticsPage() {
-  const dataset = useDashboardData();
-  const categories = Object.entries(dataset.categoryCounts).filter(([, count]) => count > 0);
-
-  return (
-    <WorkspacePlaceholder
-      title="Threat Analytics"
-      description="Live session breakdown of completed scans and indicator categories."
-      phaseTarget={dataset.isIllustrative ? 'Sample Data (Demo)' : 'Live Session Telemetry'}
-    >
-      <div className="space-y-3">
-        <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-          {dataset.metrics.map((m) => (
-            <section key={m.id} className="cs-card p-4">
-              <p className="text-[11px] text-[#9A9E9F]">{m.title}</p>
-              <p className="cs-metric-value mt-2 text-[22px]">{m.value}</p>
-              <p className="mt-1 text-[10.5px] text-[#7D8587]">{m.meta}</p>
-            </section>
-          ))}
-        </div>
-
-        <section className="cs-card p-5">
-          <h2 className="cs-card-title mb-3">Threat Category Distribution</h2>
-          {categories.length === 0 ? (
-            <p className="text-[12.5px] text-[#9A9E9F]">
-              No completed scans in this session yet.{' '}
-              <Link href="/scan" className="text-[#19C0BA] hover:underline">
-                Run a threat scan
-              </Link>{' '}
-              to populate genuine session analytics.
-            </p>
-          ) : (
-            <div className="space-y-2.5">
-              {categories.map(([cat, count]) => (
-                <div
-                  key={cat}
-                  className="flex items-center justify-between rounded-[8px] border border-[#182628] bg-[#081012] px-3 py-2 text-[12px]"
-                >
-                  <span className="uppercase tracking-wide text-[#E6EBEB]">{cat}</span>
-                  <span className="cs-mono-meta font-medium text-[#37E5DB]">{count}</span>
-                </div>
-              ))}
-            </div>
-          )}
-        </section>
-      </div>
-    </WorkspacePlaceholder>
-  );
+  return <AnalyticsView />;
 }

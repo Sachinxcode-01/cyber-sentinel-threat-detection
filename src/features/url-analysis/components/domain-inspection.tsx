@@ -13,29 +13,29 @@ export function DomainInspection({ analysis }: { analysis: FullUrlAnalysisResult
 
       <dl className="grid grid-cols-2 gap-x-3 gap-y-2 text-[11.5px]">
         <div>
-          <dt className="text-[#6E7678]">Registrable Domain</dt>
+          <dt className="text-[#8A9496]">Registrable Domain</dt>
           <dd className="cs-mono-meta truncate text-[#FBFBFB]">
             {domainInfo.registrableDomain ?? 'None (IP or local host)'}
           </dd>
         </div>
         <div>
-          <dt className="text-[#6E7678]">Public Suffix (TLD)</dt>
+          <dt className="text-[#8A9496]">Public Suffix (TLD)</dt>
           <dd className="cs-mono-meta text-[#E6EBEB]">
             {domainInfo.publicSuffix ? `.${domainInfo.publicSuffix}` : 'N/A'}
           </dd>
         </div>
         <div>
-          <dt className="text-[#6E7678]">Subdomain</dt>
+          <dt className="text-[#8A9496]">Subdomain</dt>
           <dd className="cs-mono-meta truncate text-[#E6EBEB]">
             {domainInfo.subdomain ?? '(none)'}
           </dd>
         </div>
         <div>
-          <dt className="text-[#6E7678]">Subdomain Depth</dt>
+          <dt className="text-[#8A9496]">Subdomain Depth</dt>
           <dd className="cs-mono-meta text-[#E6EBEB]">{domainInfo.subdomainDepth}</dd>
         </div>
         <div>
-          <dt className="text-[#6E7678]">IP Host Classification</dt>
+          <dt className="text-[#8A9496]">IP Host Classification</dt>
           <dd className="cs-mono-meta text-[#E6EBEB]">
             {parsed.ipAddress.isIp
               ? `IPv${parsed.ipAddress.version} (${parsed.ipAddress.classification})`
@@ -45,7 +45,7 @@ export function DomainInspection({ analysis }: { analysis: FullUrlAnalysisResult
           </dd>
         </div>
         <div>
-          <dt className="text-[#6E7678]">URL Shortener</dt>
+          <dt className="text-[#8A9496]">URL Shortener</dt>
           <dd className="cs-mono-meta text-[#E6EBEB]">
             {isShortener ? 'Known Shortener' : 'No'}
           </dd>

@@ -101,7 +101,14 @@ test.describe('Phase 03 URL Security Scanner E2E', () => {
     // 5. Navigate via sidebar to Dashboard and verify genuine session metrics updated
     await page.getByRole('link', { name: 'Overview' }).click();
     await page.waitForURL('**/dashboard');
-    await expect(page.getByText('1 URL scans · 1 rep. checks')).toBeVisible();
+    await expect(
+      page.getByRole('region', { name: 'Completed Scans' }).getByText('1', { exact: true }),
+    ).toBeVisible();
+    await expect(
+      page
+        .getByRole('region', { name: 'Recent Detected Indicators' })
+        .getByText('Verified threat listing (Phishing / Social Engineering)'),
+    ).toBeVisible();
 
     // 6. Return to URL scanner via sidebar and clear report
     await page.getByRole('link', { name: 'URL Scanner' }).click();

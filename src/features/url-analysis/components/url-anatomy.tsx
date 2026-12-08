@@ -33,7 +33,11 @@ function buildAnatomySegments(analysis: FullUrlAnalysisResult): AnatomySegment[]
         ? 'Unencrypted HTTP transport; content and credentials are not TLS-encrypted.'
         : 'Encrypted HTTPS web protocol (note: TLS alone does not prove site legitimacy).',
     indicators: protocolInfo.warnings,
-    tone: protocolInfo.isDangerousScheme ? 'high' : protocolInfo.isUnencryptedHttp ? 'caution' : 'primary',
+    tone: protocolInfo.isDangerousScheme
+      ? 'high'
+      : protocolInfo.isUnencryptedHttp
+        ? 'caution'
+        : 'primary',
   });
 
   if (parsed.hasEmbeddedCredentials) {
@@ -41,7 +45,8 @@ function buildAnatomySegments(analysis: FullUrlAnalysisResult): AnatomySegment[]
       id: 'userinfo',
       label: 'Embedded Credentials (@)',
       value: '[REDACTED_USERINFO]@',
-      meaning: 'Username/password section before @ can trick readers into trusting the left-hand label.',
+      meaning:
+        'Username/password section before @ can trick readers into trusting the left-hand label.',
       indicators: ['Embedded authentication authority detected'],
       tone: 'high',
     });
@@ -56,7 +61,9 @@ function buildAnatomySegments(analysis: FullUrlAnalysisResult): AnatomySegment[]
       meaning:
         'Controlled by the registrable domain owner; attackers often place trusted brand names here.',
       indicators: [
-        ...(domainInfo.subdomainDepth >= 3 ? [`Deeply nested (${domainInfo.subdomainDepth} levels)`] : []),
+        ...(domainInfo.subdomainDepth >= 3
+          ? [`Deeply nested (${domainInfo.subdomainDepth} levels)`]
+          : []),
         ...subMatches.map((m) => m.explanation),
       ],
       tone: subMatches.length > 0 ? 'high' : domainInfo.subdomainDepth >= 3 ? 'caution' : 'neutral',
@@ -91,7 +98,9 @@ function buildAnatomySegments(analysis: FullUrlAnalysisResult): AnatomySegment[]
         ...domainBrandMatches.map((m) => m.explanation),
       ],
       tone:
-        domainBrandMatches.length > 0 || unicodeInfo.hasMixedScriptLabels || unicodeInfo.confusableMatches.length > 0
+        domainBrandMatches.length > 0 ||
+        unicodeInfo.hasMixedScriptLabels ||
+        unicodeInfo.confusableMatches.length > 0
           ? 'high'
           : 'primary',
     });
@@ -151,7 +160,8 @@ function buildAnatomySegments(analysis: FullUrlAnalysisResult): AnatomySegment[]
       id: 'query',
       label: 'Query Parameters',
       value: `?${queryPreview}`,
-      meaning: 'Key-value parameters passed to the page; sensitive values are masked automatically.',
+      meaning:
+        'Key-value parameters passed to the page; sensitive values are masked automatically.',
       indicators: [
         ...(queryInfo.hasSensitiveParams
           ? [`Sensitive keys redacted (${queryInfo.sensitiveParamKeys.join(', ')})`]
@@ -231,15 +241,15 @@ export function UrlAnatomy({ analysis }: { analysis: FullUrlAnalysisResult }) {
               onClick={() => setActiveId(seg.id)}
               aria-pressed={isActive}
               className={cn(
-                'cs-anatomy-token cs-mono-meta inline-flex flex-col items-start rounded-[6px] border px-2.5 py-1.5 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#37E5DB]',
+                'cs-anatomy-token cs-mono-meta inline-flex flex-col items-start rounded-md border px-2.5 py-1.5 text-left transition-colors focus-visible:ring-2 focus-visible:ring-[#37E5DB] focus-visible:outline-none',
                 TONE_STYLES[seg.tone],
                 isActive && 'ring-1 ring-[#37E5DB]',
               )}
             >
-              <span className="text-[9px] font-medium uppercase tracking-wider opacity-75">
+              <span className="text-[9px] font-medium tracking-wider uppercase opacity-75">
                 {seg.label}
               </span>
-              <span className="max-w-[260px] break-all text-[12px] font-medium">{seg.value}</span>
+              <span className="max-w-65 text-[12px] font-medium break-all">{seg.value}</span>
             </button>
           );
         })}
@@ -249,11 +259,11 @@ export function UrlAnatomy({ analysis }: { analysis: FullUrlAnalysisResult }) {
       {activeSegment && (
         <div
           aria-live="polite"
-          className="mt-3 rounded-[8px] border border-[#182628] bg-[#081012] p-3 text-[11.5px]"
+          className="mt-3 rounded-lg border border-[#182628] bg-[#081012] p-3 text-[11.5px]"
         >
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span className="font-medium text-[#FBFBFB]">{activeSegment.label}</span>
-            <span className="cs-mono-meta break-all text-[11px] text-[#37E5DB]">
+            <span className="cs-mono-meta text-[11px] break-all text-[#37E5DB]">
               {activeSegment.value}
             </span>
           </div>

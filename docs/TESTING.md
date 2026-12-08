@@ -1,4 +1,4 @@
-# Testing & Validation Report (Phase 02)
+# Testing & Validation Report (Phase 03)
 
 ## Test Commands
 
@@ -13,33 +13,23 @@ npm audit
 
 ## Synthetic Fixtures
 
-All fixtures in `tests/fixtures/` use fictional messages and RFC 2606 reserved `.example` / `.org` / `.test` domains—never real user credentials or personal messages:
+All fixtures in `tests/fixtures/` use fictional messages, RFC 2606 reserved `.example` domains, and mocked provider payloads—never real user credentials or live malicious websites:
 
-- `tests/fixtures/legitimate-messages.json`: Legitimate safety advisories, bank statements, payment receipts, branch KYC confirmations, and job application acknowledgments containing sensitive words (`OTP`, `bank`, `police`, `payment`, `account`, `KYC`, `verification`, `application`).
-- `tests/fixtures/phishing-messages.json`: Synthetic KYC, electricity disconnection, and QR/UPI refund phishing lures.
-- `tests/fixtures/digital-arrest-messages.json`: Synthetic authority impersonation + video-call isolation + financial demand scenarios.
+- `tests/fixtures/benign-urls.json`: Standard HTTPS, verified official banking/government domains, and neutral unfamiliar domains.
+- `tests/fixtures/unicode-urls.json`: Mixed-script homograph Punycode, direct Cyrillic confusables, and legitimate single-script IDN test cases.
 - `tests/fixtures/suspicious-urls.json`: Brand-subdomain spoofing, raw IP login URLs, embedded `user@host` authority, `.apk` download paths, and URL shorteners.
-- `tests/fixtures/evaluation-dataset.json`: Separate 20-item labelled dataset (10 threat, 10 benign) used solely for evaluation metrics.
+- `tests/fixtures/provider-responses/`: Mocked official response schemas for Google Safe Browsing v5 (`google-safe-browsing-no-match.json`) and abuse.ch URLhaus (`urlhaus-listed.json`, `urlhaus-no-results.json`).
+- `tests/fixtures/legitimate-messages.json`, `phishing-messages.json`, `digital-arrest-messages.json`, `evaluation-dataset.json`: Phase 02 message detection fixtures preserved.
 
-## Verified Results
+## Test Coverage
 
-- **Unit & Integration (`npm run test`):** `10` test files passed, `36` tests passed (`vitest run`).
-  - `tests/unit/detection/normalizer-and-url.test.ts`: 3 passed (normalization offsets, URL extraction, `tldts` parsing, query redaction).
-  - `tests/unit/detection/detectors.test.ts`: 5 passed (phishing, digital arrest, APK indicators, protective & educational false-positive resistance).
-  - `tests/unit/detection/evaluation.test.ts`: 1 passed (synthetic 20-case labelled evaluation: TP=10, FP=0, TN=10, FN=0; Precision=1.00, Recall=1.00, F1=1.00, FPR=0.00 on this synthetic benchmark—not generalized production accuracy).
-  - `tests/unit/scoring/scoring-engine.test.ts`: 3 passed (thresholds, group deduplication/capping, deterministic scoring).
-  - `tests/unit/security/security-controls.test.ts`: 7 passed (XSS/script text safety, dangerous schemes, oversized/empty rejection, bounded runtime, sensitive redaction, SSRF host checks, sliding-window rate limiter).
-  - `tests/unit/dashboard-data.test.ts`: 3 passed (sample isolation, empty/live zero state, genuine session metrics).
-  - `tests/unit/scanner-schema.test.ts`: 7 passed (input sanitization, URL defanging, length boundaries).
-  - `tests/integration/api-scan.test.ts`: 4 passed (`GET /api/health`, `POST /api/scan`, `400`/`413`/`415`/`429` error handling).
-  - `tests/integration/scanner-bar.test.tsx`: 2 passed (error preservation, live session scan execution & reset).
-  - `tests/integration/scanner-report.test.tsx`: 1 passed (XSS-safe plain-text rendering of `<script>` tags, non-clickable defanged URLs).
-- **End-to-End & Responsive (`npm run test:e2e`):** `3` Playwright tests passed (`chromium`):
-  - Dashboard live empty state -> real scan submission -> live metric updates -> `/scan` full report -> clear assessment -> Sample Data demo toggle -> zero console/page errors.
-  - Zero horizontal overflow across `1920px`, `1440px`, `1280px`, `1024px`, `768px`, `390px`, and `360px` viewports.
-  - All `13` workspace routes verified cleanly (`HTTP < 400`).
-- **Static Quality & Security:**
-  - `npm run lint`: 0 errors, 0 warnings.
-  - `npm run typecheck`: 0 TypeScript errors.
-  - `npm run build`: Production build succeeded across all 19 routes.
-  - `npm audit`: 0 vulnerabilities.
+- **Unit & Integration & Security (`npm run test`):** `22` test files (`89` tests total):
+  - `tests/unit/url/url-analysis.test.ts` (7 tests): WHATWG + `tldts` parsing, query redaction, benign/unfamiliar URL tolerance, IPv4/IPv6/decimal/hex/octal/shorthand/cloud-metadata IP classification, UTS #39 homographs & legitimate IDN support, brand impersonation heuristics, indicator strengths (`strong`/`moderate`/`weak`), Safe Browsing v5 canonicalization.
+  - `tests/unit/intelligence/reputation-aggregation.test.ts` (4 tests): consent refusal, conflicting results aggregation, HMAC cache key isolation, partial failure resilience, cache expiration.
+  - `tests/unit/scoring/hybrid-scoring.test.ts` (3 tests): multi-provider threat deduplication, expired/unavailable/no-match neutrality, hybrid scan merging without duplicate scan records.
+  - `tests/integration/reputation/reputation-api.test.ts` (3 tests): mocked Google Safe Browsing v5 full-SHA-256 matching vs. prefix collisions, URLhaus listed/`no_results`/`429`/missing-key handling, `POST /api/reputation` consent, internal URL guard, and rate limiting.
+  - `tests/security/url-security.test.ts` (4 tests): intercepted `fetch` proof that no outbound call ever targets user-submitted URLs, SSRF target blocking (localhost, RFC1918, alternate IPs, cloud metadata, embedded credentials, sensitive params), allowlist/redirect/oversized-body/timeout/schema enforcement, and zero secret leakage.
+  - Multi-layered engine, telemetry, legal & storage suites: `threat-engine-upgrade.test.ts` (6), `production-checklist.test.ts` (6), `legal-controls.test.tsx` (4), `legal-compliance.test.ts` (3), `site-and-metadata.test.ts` (5), `api-history.test.ts` (4), `supabase-env-and-history.test.ts` (4).
+  - Preserved Phase 02 suites: `normalizer-and-url.test.ts` (3), `detectors.test.ts` (5), `evaluation.test.ts` (1), `scoring-engine.test.ts` (3), `security-controls.test.ts` (7), `dashboard-data.test.ts` (3), `scanner-schema.test.ts` (7), `api-scan.test.ts` (4), `scanner-bar.test.tsx` (2), `scanner-report.test.tsx` (1).
+- **End-to-End (`npm run test:e2e`):** `5` Playwright Chromium tests across `dashboard.spec.ts` (3), `url-scanner.spec.ts` (1), and `threat-intelligence.spec.ts` (1), covering desktop (`1920px`–`1024px`), tablet (`768px`), and mobile (`390px`, `360px`) viewports.
+- **Live Provider Verification Status:** External threat intelligence adapters are implemented and verified with mocked official response schemas; live external lookups are not run without user-supplied API keys in `.env.local`.

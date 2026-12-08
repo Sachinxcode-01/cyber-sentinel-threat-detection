@@ -7,6 +7,16 @@ import { inspectIpAndInternalHost } from '@/core/url/ip-address-inspector';
 export const ALLOWED_INTELLIGENCE_HOSTS = new Set<string>([
   'safebrowsing.googleapis.com',
   'urlhaus-api.abuse.ch',
+  'mb-api.abuse.ch',
+  'www.virustotal.com',
+  'checkurl.phishtank.com',
+  'otx.alienvault.com',
+  'api.chainabuse.com',
+  'rdap.verisign.com',
+  'rdap.publicinterestregistry.org',
+  'rdap.registry.in',
+  'rdap.nic.io',
+  'rdap.org',
 ]);
 
 export interface OutboundTargetValidation {
@@ -67,3 +77,4 @@ export function isRestrictedLookupTarget(hostname: string): {
   }
   return { restricted: false, reason: null };
 }
+

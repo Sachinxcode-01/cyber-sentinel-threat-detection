@@ -1,7 +1,7 @@
-@import "tailwindcss";
-@import "../styles/tokens.css";
-@import "../styles/typography.css";
-@import "../styles/animations.css";
+@import 'tailwindcss';
+@import '../styles/tokens.css';
+@import '../styles/typography.css';
+@import '../styles/animations.css';
 
 @theme inline {
   --color-background: var(--background);
@@ -17,7 +17,11 @@ html,
 body {
   background-color: var(--background);
   color: var(--foreground);
-  font-family: var(--font-geist-sans), system-ui, -apple-system, sans-serif;
+  font-family:
+    var(--font-geist-sans),
+    system-ui,
+    -apple-system,
+    sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   overflow-x: clip;
@@ -90,4 +94,20 @@ body {
 
 .cs-scanner-textarea::placeholder {
   color: #7b8587;
+}
+
+.cs-url-input::placeholder {
+  color: #8a9496;
+}
+
+.cs-auth-input {
+  border-color: #1c292b;
+}
+
+.cs-auth-input:focus {
+  border-color: #19c0ba;
+}
+
+.cs-auth-input::placeholder {
+  color: #6b7476;
 }
