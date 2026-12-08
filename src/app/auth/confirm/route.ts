@@ -6,7 +6,11 @@ import { sanitizeRedirectPath } from '@/core/auth/redirect-policy';
 import { SESSION_CACHE_HEADERS } from '@/core/auth/session-policy';
 import { getTrustedCallbackOrigin } from '@/core/security/origin-validation';
 import { ensureUserProfileAndPreferences } from '@/features/auth/services/profile-init.server';
-import { createClient } from '@/lib/supabase/server';
+import {
+  applyPendingCookies,
+  createClient,
+  type PendingCookie,
+} from '@/lib/supabase/server';
 
 const ALLOWED_OTP_TYPES = new Set<EmailOtpType>([
   'signup',
@@ -15,10 +19,14 @@ const ALLOWED_OTP_TYPES = new Set<EmailOtpType>([
   'email',
 ]);
 
-function redirectWithNoStore(url: string): NextResponse {
-  return NextResponse.redirect(url, {
+function redirectWithNoStore(
+  url: string,
+  pendingCookies: readonly PendingCookie[] = [],
+): NextResponse {
+  const response = NextResponse.redirect(url, {
     headers: { ...SESSION_CACHE_HEADERS },
   });
+  return applyPendingCookies(response, pendingCookies);
 }
 
 export async function GET(request: Request) {
@@ -34,7 +42,8 @@ export async function GET(request: Request) {
     );
   }
 
-  const supabase = await createClient();
+  const cookieJar: PendingCookie[] = [];
+  const supabase = await createClient({ cookieJar });
   if (!supabase) {
     return redirectWithNoStore(
       `${redirectOrigin}${AUTH_CONFIG.routes.authError}?code=supabase_not_configured`,
@@ -50,6 +59,7 @@ export async function GET(request: Request) {
     const mapped = mapSupabaseAuthError(error);
     return redirectWithNoStore(
       `${redirectOrigin}${AUTH_CONFIG.routes.authError}?code=${encodeURIComponent(mapped.code)}`,
+      cookieJar,
     );
   }
 
@@ -62,13 +72,13 @@ export async function GET(request: Request) {
   }
 
   if (rawType === 'recovery') {
-    return redirectWithNoStore(`${redirectOrigin}${AUTH_CONFIG.routes.resetPassword}`);
+    return redirectWithNoStore(`${redirectOrigin}${AUTH_CONFIG.routes.resetPassword}`, cookieJar);
   }
 
   if (rawType === 'email_change') {
-    return redirectWithNoStore(`${redirectOrigin}/settings/account?status=email_updated`);
+    return redirectWithNoStore(`${redirectOrigin}/settings/account?status=email_updated`, cookieJar);
   }
 
   const nextPath = sanitizeRedirectPath(nextRaw);
-  return redirectWithNoStore(`${redirectOrigin}${nextPath}`);
+  return redirectWithNoStore(`${redirectOrigin}${nextPath}`, cookieJar);
 }

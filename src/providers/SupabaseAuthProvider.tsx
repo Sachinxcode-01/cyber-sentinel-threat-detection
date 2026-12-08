@@ -28,10 +28,16 @@ const SupabaseAuthContext = createContext<SupabaseAuthContextValue>({
   signOut: async () => {},
 });
 
-export function SupabaseAuthProvider({ children }: { children: ReactNode }) {
+export function SupabaseAuthProvider({
+  children,
+  initialUser = null,
+}: {
+  children: ReactNode;
+  initialUser?: User | null;
+}) {
   const supabase = useMemo(() => createClient(), []);
-  const [user, setUser] = useState<User | null>(null);
-  const [isLoading, setIsLoading] = useState<boolean>(Boolean(supabase));
+  const [user, setUser] = useState<User | null>(initialUser);
+  const [isLoading, setIsLoading] = useState<boolean>(!initialUser && Boolean(supabase));
 
   const refreshUser = useCallback(async () => {
     if (!supabase) {

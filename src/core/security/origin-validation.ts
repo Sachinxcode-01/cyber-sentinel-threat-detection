@@ -8,10 +8,35 @@ function isLoopbackHost(hostWithPort: string): boolean {
   return host === 'localhost' || host === '127.0.0.1' || host === '[::1]';
 }
 
+function getTrustedOrigins(): Map<string, string> {
+  const origins = new Map<string, string>();
+  const candidates = [
+    getTrustedAppUrl(),
+    process.env.VERCEL_PROJECT_PRODUCTION_URL
+      ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+      : undefined,
+    process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : undefined,
+  ];
+
+  for (const raw of candidates) {
+    if (!raw) continue;
+    try {
+      const parsed = new URL(raw.trim());
+      if (parsed.protocol === 'http:' || parsed.protocol === 'https:') {
+        origins.set(parsed.host.toLowerCase(), parsed.origin);
+      }
+    } catch {
+      // Ignore malformed env values.
+    }
+  }
+
+  return origins;
+}
+
 /**
  * Resolves a trusted application origin for OAuth and email verification callbacks.
  * Never trusts arbitrary X-Forwarded-Host headers: only accepts hosts matching the
- * configured trusted app URL or explicit loopback development origins.
+ * configured trusted app URLs or explicit loopback origins when safe.
  */
 export function getTrustedCallbackOrigin(request: Request): string {
   const configuredOrigin = getTrustedAppUrl();
@@ -29,19 +54,33 @@ export function getTrustedCallbackOrigin(request: Request): string {
     return configuredUrl.origin;
   }
 
+  const trustedOrigins = getTrustedOrigins();
   const forwardedHost = request.headers.get('x-forwarded-host')?.split(',')[0]?.trim().toLowerCase();
   const hostHeader = request.headers.get('host')?.split(',')[0]?.trim().toLowerCase();
-  const candidateHost = forwardedHost || hostHeader || requestUrl.host.toLowerCase();
+  const safeHost = hostHeader || requestUrl.host.toLowerCase();
+  const trustedCandidate =
+    forwardedHost && trustedOrigins.has(forwardedHost)
+      ? forwardedHost
+      : !forwardedHost
+        ? safeHost
+        : trustedOrigins.has(safeHost)
+          ? safeHost
+          : configuredUrl.host.toLowerCase();
 
-  // In non-production development/test runs, permit exact loopback hosts with their port.
-  if (process.env.NODE_ENV !== 'production' && isLoopbackHost(candidateHost)) {
-    const scheme = requestUrl.protocol === 'https:' ? 'https' : 'http';
-    return `${scheme}://${candidateHost}`;
+  const matchedTrusted = trustedOrigins.get(trustedCandidate);
+  if (matchedTrusted) {
+    return matchedTrusted;
   }
 
-  // Only allow the candidate host when it explicitly matches the configured trusted host.
-  if (candidateHost === configuredUrl.host.toLowerCase()) {
-    return configuredUrl.origin;
+  // Permit exact loopback hosts with their active port during local dev/start runs.
+  if (
+    (process.env.NODE_ENV !== 'production' || isLoopbackHost(configuredUrl.host)) &&
+    isLoopbackHost(safeHost) &&
+    (!forwardedHost || isLoopbackHost(forwardedHost))
+  ) {
+    const scheme = requestUrl.protocol === 'https:' ? 'https' : 'http';
+    const activeLoopback = forwardedHost && isLoopbackHost(forwardedHost) ? forwardedHost : safeHost;
+    return `${scheme}://${activeLoopback}`;
   }
 
   return configuredUrl.origin;
@@ -52,6 +91,14 @@ export function getTrustedCallbackOrigin(request: Request): string {
  */
 export function getTrustedActionOrigin(requestHeaders: Headers): string {
   const configuredOrigin = getTrustedAppUrl();
+  let configuredUrl: URL;
+  try {
+    configuredUrl = new URL(configuredOrigin);
+  } catch {
+    configuredUrl = new URL('http://localhost:3000');
+  }
+
+  const trustedOrigins = getTrustedOrigins();
   const originHeader = requestHeaders.get('origin');
   const hostHeader = (requestHeaders.get('x-forwarded-host') ?? requestHeaders.get('host'))
     ?.split(',')[0]
@@ -61,20 +108,33 @@ export function getTrustedActionOrigin(requestHeaders: Headers): string {
   if (originHeader) {
     try {
       const parsedOrigin = new URL(originHeader);
-      if (process.env.NODE_ENV !== 'production' && isLoopbackHost(parsedOrigin.host)) {
+      const matched = trustedOrigins.get(parsedOrigin.host.toLowerCase());
+      if (matched) {
+        return matched;
+      }
+      if (
+        (process.env.NODE_ENV !== 'production' || isLoopbackHost(configuredUrl.host)) &&
+        isLoopbackHost(parsedOrigin.host)
+      ) {
         return parsedOrigin.origin;
       }
-      if (parsedOrigin.host.toLowerCase() === new URL(configuredOrigin).host.toLowerCase()) {
-        return configuredOrigin;
-      }
     } catch {
-      // Fall back to configuredOrigin below.
+      // Fall back below.
     }
   }
 
-  if (process.env.NODE_ENV !== 'production' && hostHeader && isLoopbackHost(hostHeader)) {
-    const proto = requestHeaders.get('x-forwarded-proto') === 'https' ? 'https' : 'http';
-    return `${proto}://${hostHeader}`;
+  if (hostHeader) {
+    const matched = trustedOrigins.get(hostHeader);
+    if (matched) {
+      return matched;
+    }
+    if (
+      (process.env.NODE_ENV !== 'production' || isLoopbackHost(configuredUrl.host)) &&
+      isLoopbackHost(hostHeader)
+    ) {
+      const proto = requestHeaders.get('x-forwarded-proto') === 'https' ? 'https' : 'http';
+      return `${proto}://${hostHeader}`;
+    }
   }
 
   return configuredOrigin;

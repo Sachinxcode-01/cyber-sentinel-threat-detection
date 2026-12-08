@@ -1,6 +1,8 @@
 import type { ReactNode } from 'react';
 import { WorkspaceShell } from '@/components/layout/WorkspaceShell';
+import { getCurrentUser } from '@/core/auth/get-current-user';
 
-export default function WorkspaceLayout({ children }: { children: ReactNode }) {
-  return <WorkspaceShell>{children}</WorkspaceShell>;
+export default async function WorkspaceLayout({ children }: { children: ReactNode }) {
+  const initialUser = await getCurrentUser();
+  return <WorkspaceShell initialUser={initialUser}>{children}</WorkspaceShell>;
 }

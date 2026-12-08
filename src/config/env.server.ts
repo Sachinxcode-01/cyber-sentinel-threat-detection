@@ -20,6 +20,10 @@ export function getTrustedAppUrl(envSource: Record<string, string | undefined> =
     envSource.NEXT_PUBLIC_APP_URL,
     envSource.APP_URL,
     envSource.NEXT_PUBLIC_SITE_URL,
+    envSource.VERCEL_PROJECT_PRODUCTION_URL
+      ? `https://${envSource.VERCEL_PROJECT_PRODUCTION_URL}`
+      : undefined,
+    envSource.VERCEL_URL ? `https://${envSource.VERCEL_URL}` : undefined,
   ];
 
   for (const raw of candidates) {

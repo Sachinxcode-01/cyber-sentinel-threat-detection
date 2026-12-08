@@ -5,6 +5,6 @@ import { requireAuth } from '@/core/auth/require-auth';
 export const dynamic = 'force-dynamic';
 
 export default async function ProtectedLayout({ children }: { children: ReactNode }) {
-  await requireAuth('/dashboard');
-  return <WorkspaceShell>{children}</WorkspaceShell>;
+  const user = await requireAuth('/dashboard');
+  return <WorkspaceShell initialUser={user}>{children}</WorkspaceShell>;
 }

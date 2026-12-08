@@ -1,6 +1,7 @@
 'use client';
 
 import { Suspense, useState, type ReactNode } from 'react';
+import type { User } from '@supabase/supabase-js';
 import { AppHeader } from '@/components/layout/AppHeader';
 import { StickyMobileCta } from '@/components/layout/StickyMobileCta';
 import { WorkspaceFooter } from '@/components/layout/WorkspaceFooter';
@@ -11,11 +12,17 @@ import { CookieConsentBanner } from '@/features/legal/components/CookieConsentBa
 import { DashboardDataProvider } from '@/providers/DashboardDataProvider';
 import { SupabaseAuthProvider } from '@/providers/SupabaseAuthProvider';
 
-export function WorkspaceShell({ children }: { children: ReactNode }) {
+export function WorkspaceShell({
+  children,
+  initialUser = null,
+}: {
+  children: ReactNode;
+  initialUser?: User | null;
+}) {
   const [mobileOpen, setMobileOpen] = useState(false);
 
   return (
-    <SupabaseAuthProvider>
+    <SupabaseAuthProvider initialUser={initialUser}>
       <DashboardDataProvider>
         <CloudHistorySync />
         <div className="flex min-h-dvh w-full bg-[#020607] text-[#FBFBFB]">

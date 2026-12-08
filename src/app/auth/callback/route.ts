@@ -5,14 +5,22 @@ import { sanitizeRedirectPath } from '@/core/auth/redirect-policy';
 import { SESSION_CACHE_HEADERS } from '@/core/auth/session-policy';
 import { getTrustedCallbackOrigin } from '@/core/security/origin-validation';
 import { ensureUserProfileAndPreferences } from '@/features/auth/services/profile-init.server';
-import { createClient } from '@/lib/supabase/server';
+import {
+  applyPendingCookies,
+  createClient,
+  type PendingCookie,
+} from '@/lib/supabase/server';
 
 export { sanitizeRedirectPath };
 
-function redirectWithNoStore(url: string): NextResponse {
-  return NextResponse.redirect(url, {
+function redirectWithNoStore(
+  url: string,
+  pendingCookies: readonly PendingCookie[] = [],
+): NextResponse {
+  const response = NextResponse.redirect(url, {
     headers: { ...SESSION_CACHE_HEADERS },
   });
+  return applyPendingCookies(response, pendingCookies);
 }
 
 export async function GET(request: Request) {
@@ -41,7 +49,8 @@ export async function GET(request: Request) {
     );
   }
 
-  const supabase = await createClient();
+  const cookieJar: PendingCookie[] = [];
+  const supabase = await createClient({ cookieJar });
   if (!supabase) {
     return redirectWithNoStore(
       `${redirectOrigin}${AUTH_CONFIG.routes.authError}?code=supabase_not_configured`,
@@ -53,6 +62,7 @@ export async function GET(request: Request) {
     const mapped = mapSupabaseAuthError(error);
     return redirectWithNoStore(
       `${redirectOrigin}${AUTH_CONFIG.routes.authError}?code=${encodeURIComponent(mapped.code)}`,
+      cookieJar,
     );
   }
 
@@ -65,10 +75,11 @@ export async function GET(request: Request) {
   if (userError || !user) {
     return redirectWithNoStore(
       `${redirectOrigin}${AUTH_CONFIG.routes.authError}?code=oauth_failed`,
+      cookieJar,
     );
   }
 
   await ensureUserProfileAndPreferences(supabase, user);
 
-  return redirectWithNoStore(`${redirectOrigin}${nextPath}`);
+  return redirectWithNoStore(`${redirectOrigin}${nextPath}`, cookieJar);
 }

@@ -1,6 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { NextResponse } from 'next/server';
 import { GET as callbackGet } from '@/app/auth/callback/route';
 import { GET as confirmGet } from '@/app/auth/confirm/route';
+import HomePage from '@/app/page';
+import { getTrustedCallbackOrigin } from '@/core/security/origin-validation';
 import * as supabaseServer from '@/lib/supabase/server';
 
 describe('OAuth callback and email confirmation routes', () => {
@@ -86,5 +89,41 @@ describe('OAuth callback and email confirmation routes', () => {
     );
     expect(invalidRes.status).toBe(307);
     expect(invalidRes.headers.get('location')).toBe('http://localhost:3000/auth-error?code=expired_link');
+  });
+
+  it('forwards OAuth callback query params hitting root / to /auth/callback instead of dropping code', async () => {
+    await expect(
+      HomePage({ searchParams: Promise.resolve({ code: 'pkce-fallback-code', next: '/dashboard' }) }),
+    ).rejects.toMatchObject({
+      digest: expect.stringContaining('NEXT_REDIRECT;replace;/auth/callback?code=pkce-fallback-code&next=%2Fdashboard'),
+    });
+
+    await expect(HomePage({ searchParams: Promise.resolve({}) })).rejects.toMatchObject({
+      digest: expect.stringContaining('NEXT_REDIRECT;replace;/dashboard'),
+    });
+  });
+
+  it('attaches pending Supabase SSR cookies directly to redirect responses and preserves active loopback origin', () => {
+    const redirectRes = NextResponse.redirect('http://localhost:3105/dashboard');
+    supabaseServer.applyPendingCookies(redirectRes, [
+      { name: 'sb-project-auth-token', value: 'verified-session', options: { path: '/', httpOnly: true } },
+    ]);
+    expect(redirectRes.cookies.get('sb-project-auth-token')?.value).toBe('verified-session');
+
+    const prevEnv = process.env.NODE_ENV;
+    vi.stubEnv('NODE_ENV', 'production');
+    try {
+      const loopbackReq = new Request('http://localhost:3105/auth/callback?code=123', {
+        headers: { host: 'localhost:3105' },
+      });
+      expect(getTrustedCallbackOrigin(loopbackReq)).toBe('http://localhost:3105');
+
+      const poisonedLoopback = new Request('http://localhost:3105/auth/callback?code=123', {
+        headers: { host: 'localhost:3105', 'x-forwarded-host': 'evil.example' },
+      });
+      expect(getTrustedCallbackOrigin(poisonedLoopback)).not.toContain('evil.example');
+    } finally {
+      vi.stubEnv('NODE_ENV', prevEnv ?? 'test');
+    }
   });
 });
