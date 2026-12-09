@@ -1,7 +1,14 @@
 'use client';
 
 import Link from 'next/link';
-import { ArrowUpRight, CheckCircle2, Globe, MailCheck, ShieldAlert, Smartphone } from 'lucide-react';
+import {
+  ArrowUpRight,
+  CheckCircle2,
+  Globe,
+  MailCheck,
+  ShieldAlert,
+  Smartphone,
+} from 'lucide-react';
 import { StaggerGroup } from '@/features/landing/animations/StaggerGroup';
 import { SectionHeading } from '@/features/landing/components/SectionHeading';
 import { BENTO_FEATURES } from '@/features/landing/content/features';
@@ -32,7 +39,9 @@ function FeaturePreview({ type }: { type: BentoFeatureItem['visualType'] }) {
   if (type === 'url') {
     return (
       <div className="rounded-lg border border-[#18292C] bg-[#060D0F] p-3 text-[11px]">
-        <p className="cs-mono-meta text-[10px] text-[#8A9496]">INTERACTIVE URL ANATOMY (DEFANGED)</p>
+        <p className="cs-mono-meta text-[10px] text-[#8A9496]">
+          INTERACTIVE URL ANATOMY (DEFANGED)
+        </p>
         <div className="mt-2 flex flex-wrap items-center gap-1 font-mono text-[10.5px]">
           <span className="rounded border border-[#1D3538] bg-[#0B191B] px-1.5 py-0.5 text-[#9A9E9F]">
             hxxps://
@@ -177,7 +186,11 @@ function FeaturePreview({ type }: { type: BentoFeatureItem['visualType'] }) {
 
 export function FeaturesSection() {
   return (
-    <section id="features" aria-labelledby="features-heading" className="scroll-mt-20 py-16 md:py-22">
+    <section
+      id="features"
+      aria-labelledby="features-heading"
+      className="scroll-mt-20 py-16 md:py-22"
+    >
       <div className="mx-auto max-w-340 px-4 md:px-8">
         <div id="features-heading">
           <SectionHeading
@@ -223,18 +236,13 @@ export function FeaturesSection() {
                     </span>
                   </div>
 
-                  <p className="text-[12.5px] leading-relaxed text-[#9A9E9F]">
-                    {feature.subtitle}
-                  </p>
+                  <p className="text-[12.5px] leading-relaxed text-[#9A9E9F]">{feature.subtitle}</p>
 
                   <FeaturePreview type={feature.visualType} />
 
                   <ul className="grid grid-cols-1 gap-1.5 pt-1 sm:grid-cols-2">
                     {feature.highlights.map((h) => (
-                      <li
-                        key={h}
-                        className="flex items-start gap-1.5 text-[11.5px] text-[#C5D0D1]"
-                      >
+                      <li key={h} className="flex items-start gap-1.5 text-[11.5px] text-[#C5D0D1]">
                         <CheckCircle2
                           className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#19C0BA]"
                           aria-hidden="true"

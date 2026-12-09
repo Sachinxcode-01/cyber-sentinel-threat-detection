@@ -27,9 +27,7 @@ export function TechnologyStackSection() {
             <div key={group.id} data-stagger-item className="cs-card flex flex-col gap-3 p-4">
               <div className="flex items-center gap-2 border-b border-[#142225] pb-2.5">
                 <Code2 className="h-4 w-4 text-[#19C0BA]" aria-hidden="true" />
-                <h3 className="text-[13.5px] font-medium text-[#FBFBFB]">
-                  {group.responsibility}
-                </h3>
+                <h3 className="text-[13.5px] font-medium text-[#FBFBFB]">{group.responsibility}</h3>
               </div>
 
               <ul className="space-y-3">

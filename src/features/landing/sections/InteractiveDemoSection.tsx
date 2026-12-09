@@ -2,14 +2,7 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import {
-  AlertTriangle,
-  ArrowRight,
-  Lock,
-  RotateCcw,
-  ScanSearch,
-  ShieldCheck,
-} from 'lucide-react';
+import { AlertTriangle, ArrowRight, Lock, RotateCcw, ScanSearch, ShieldCheck } from 'lucide-react';
 import { RiskBadge } from '@/components/risk/risk-badge';
 import { RiskGauge } from '@/components/risk/risk-gauge';
 import type { ScanResult } from '@/core/detection/types';
@@ -46,7 +39,8 @@ const DEMO_SCENARIOS: readonly DemoScenarioPreset[] = [
     label: 'Digital Arrest Coercion',
     channelLabel: 'Authority Impersonation',
     mode: 'digital-arrest',
-    description: 'Fictional authority impersonation demanding video isolation and an escrow transfer.',
+    description:
+      'Fictional authority impersonation demanding video isolation and an escrow transfer.',
     input:
       'URGENT TRAI & CBI Notice: Your Aadhaar is linked to Case #CBI-2026-8472. Stay on WhatsApp video call and transfer verification deposit Rs. 25,000 to UPI cbi.escrow-verify@ybl. Do not tell anyone.',
   },
@@ -55,7 +49,8 @@ const DEMO_SCENARIOS: readonly DemoScenarioPreset[] = [
     label: 'Suspicious APK Prompt',
     channelLabel: 'Application Risk',
     mode: 'application',
-    description: 'Fictional chat prompt urging sideloaded APK installation and SMS/Accessibility access.',
+    description:
+      'Fictional chat prompt urging sideloaded APK installation and SMS/Accessibility access.',
     input:
       'Install banking security update https://apkpure-mirror.example/downloads/rbi-protect.apk and enable unknown sources with READ_SMS and BIND_ACCESSIBILITY_SERVICE permissions.',
   },
@@ -137,7 +132,11 @@ export function InteractiveDemoSection() {
   };
 
   return (
-    <section id="interactive-demo" aria-labelledby="demo-heading" className="scroll-mt-20 py-16 md:py-22">
+    <section
+      id="interactive-demo"
+      aria-labelledby="demo-heading"
+      className="scroll-mt-20 py-16 md:py-22"
+    >
       <div className="mx-auto max-w-340 px-4 md:px-8">
         <div id="demo-heading">
           <SectionHeading
@@ -152,7 +151,7 @@ export function InteractiveDemoSection() {
           <div className="cs-card flex flex-col justify-between p-5 lg:col-span-6">
             <div>
               <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-                <span className="cs-mono-meta text-[11px] font-medium uppercase tracking-wider text-[#19C0BA]">
+                <span className="cs-mono-meta text-[11px] font-medium tracking-wider text-[#19C0BA] uppercase">
                   Fictional Demonstration Scenarios
                 </span>
                 <span className="inline-flex items-center gap-1 text-[11px] text-[#8A9496]">
@@ -170,7 +169,7 @@ export function InteractiveDemoSection() {
                       type="button"
                       onClick={() => handleSelectPreset(preset)}
                       className={cn(
-                        'rounded-lg border p-2.5 text-left transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#19C0BA]',
+                        'rounded-lg border p-2.5 text-left transition-colors focus-visible:ring-1 focus-visible:ring-[#19C0BA] focus-visible:outline-none',
                         selected
                           ? 'border-[#19C0BA] bg-[#0F2124]'
                           : 'border-[#1B2B2E] bg-[#081012] hover:border-[#244347]',
@@ -209,7 +208,11 @@ export function InteractiveDemoSection() {
                     )}
                   />
                   {error && (
-                    <p id="landing-demo-error" role="alert" className="mt-1.5 text-[11.5px] text-[#FCA5A5]">
+                    <p
+                      id="landing-demo-error"
+                      role="alert"
+                      className="mt-1.5 text-[11.5px] text-[#FCA5A5]"
+                    >
                       {error}
                     </p>
                   )}
@@ -219,7 +222,7 @@ export function InteractiveDemoSection() {
                   <div className="flex flex-wrap items-center gap-2">
                     <button
                       type="submit"
-                      className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-[#19C0BA] px-4 py-2 text-[12.5px] font-medium text-[#020607] transition-colors hover:bg-[#37E5DB] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#37E5DB]"
+                      className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-[#19C0BA] px-4 py-2 text-[12.5px] font-medium text-[#020607] transition-colors hover:bg-[#37E5DB] focus-visible:ring-2 focus-visible:ring-[#37E5DB] focus-visible:outline-none"
                     >
                       <ScanSearch className="h-4 w-4" aria-hidden="true" />
                       <span>Run Local Analysis</span>
@@ -267,9 +270,9 @@ export function InteractiveDemoSection() {
                   Ready for local threat assessment
                 </h3>
                 <p className="mt-1.5 max-w-md text-[12.5px] leading-relaxed text-[#9A9E9F]">
-                  Click <strong className="text-[#E6EBEB]">Run Local Analysis</strong> to inspect the
-                  selected scenario or paste custom text to view the indicator score, 6-axis threat
-                  radar, detected warning signs, and safety guidance.
+                  Click <strong className="text-[#E6EBEB]">Run Local Analysis</strong> to inspect
+                  the selected scenario or paste custom text to view the indicator score, 6-axis
+                  threat radar, detected warning signs, and safety guidance.
                 </p>
               </div>
             ) : (
@@ -307,13 +310,13 @@ export function InteractiveDemoSection() {
 
                 {/* Detected Indicators */}
                 <div className="space-y-2">
-                  <h3 className="text-[12px] font-medium uppercase tracking-wider text-[#8A9496]">
+                  <h3 className="text-[12px] font-medium tracking-wider text-[#8A9496] uppercase">
                     Detected Warning Indicators ({result.findings.length})
                   </h3>
                   {result.findings.length === 0 ? (
                     <p className="rounded-lg border border-[#17282A] bg-[#070E10] p-3 text-[12px] text-[#9A9E9F]">
-                      No heuristic threat patterns matched. Note: a low score does not guarantee that
-                      content is safe.
+                      No heuristic threat patterns matched. Note: a low score does not guarantee
+                      that content is safe.
                     </p>
                   ) : (
                     <ul className="space-y-1.5">

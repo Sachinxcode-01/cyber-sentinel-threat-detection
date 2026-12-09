@@ -61,7 +61,9 @@ export function EmergencySection() {
                 <Link
                   href="/emergency"
                   onClick={() =>
-                    trackLandingInteraction('emergency_help_clicked', { action: 'open_emergency_page' })
+                    trackLandingInteraction('emergency_help_clicked', {
+                      action: 'open_emergency_page',
+                    })
                   }
                   className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-[#3E2225] bg-[#160D0F] px-3.5 py-2 text-[12px] font-medium text-[#FCA5A5] hover:bg-[#221215]"
                 >
@@ -82,7 +84,7 @@ export function EmergencySection() {
                     className="flex flex-col justify-between rounded-xl border border-[#1E2C2E] bg-[#080F11] p-4"
                   >
                     <div>
-                      <span className="cs-mono-meta text-[10px] uppercase tracking-wider text-[#19C0BA]">
+                      <span className="cs-mono-meta text-[10px] tracking-wider text-[#19C0BA] uppercase">
                         {res.jurisdiction}
                       </span>
                       <h3 className="mt-1 text-[14px] font-medium text-[#FBFBFB]">{res.name}</h3>
@@ -105,7 +107,9 @@ export function EmergencySection() {
                           className="inline-flex items-center gap-1.5 text-[12.5px] font-medium text-[#37E5DB] hover:underline"
                         >
                           <span className="cs-mono-meta">{res.displayValue}</span>
-                          {isExternal && <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />}
+                          {isExternal && (
+                            <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                          )}
                         </a>
                       ) : (
                         <Link

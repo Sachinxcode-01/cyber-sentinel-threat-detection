@@ -64,7 +64,7 @@ export function FAQSection() {
                   aria-selected={active}
                   onClick={() => setSelectedCategory(cat)}
                   className={cn(
-                    'rounded-lg border px-3 py-1.5 text-[11.5px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#19C0BA]',
+                    'rounded-lg border px-3 py-1.5 text-[11.5px] font-medium transition-colors focus-visible:ring-1 focus-visible:ring-[#19C0BA] focus-visible:outline-none',
                     active
                       ? 'border-[#19C0BA] bg-[#132728] text-[#37E5DB]'
                       : 'border-[#1C292B] bg-[#091113] text-[#9A9E9F] hover:text-[#FBFBFB]',
@@ -116,7 +116,7 @@ export function FAQSection() {
                       aria-expanded={isOpen}
                       aria-controls={panelId}
                       onClick={() => handleToggle(item.id)}
-                      className="flex w-full items-center justify-between gap-4 p-4 text-left transition-colors hover:bg-[#0D1618] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#19C0BA]"
+                      className="flex w-full items-center justify-between gap-4 p-4 text-left transition-colors hover:bg-[#0D1618] focus-visible:ring-1 focus-visible:ring-[#19C0BA] focus-visible:outline-none"
                     >
                       <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:gap-3">
                         <span className="cs-mono-meta shrink-0 rounded border border-[#192F32] bg-[#071113] px-2 py-0.5 text-[10px] text-[#19C0BA]">

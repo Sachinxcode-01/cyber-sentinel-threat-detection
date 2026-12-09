@@ -3,11 +3,23 @@ import { ThreatDetectionPipeline } from '@/features/landing/visualizations/Threa
 
 const HUMAN_STEPS = [
   { num: '01', title: 'Submit', desc: 'Paste suspicious text, email headers, or a website URL.' },
-  { num: '02', title: 'Understand', desc: 'Classify the input channel and extract security indicators.' },
-  { num: '03', title: 'Analyse', desc: 'Inspect contextual rules, URL structure, and impersonation cues.' },
+  {
+    num: '02',
+    title: 'Understand',
+    desc: 'Classify the input channel and extract security indicators.',
+  },
+  {
+    num: '03',
+    title: 'Analyse',
+    desc: 'Inspect contextual rules, URL structure, and impersonation cues.',
+  },
   { num: '04', title: 'Assess', desc: 'Deduplicate signal groups and compute a 0–100 risk score.' },
   { num: '05', title: 'Explain', desc: 'Display matched findings and plain-English reasoning.' },
-  { num: '06', title: 'Act', desc: 'Follow prioritized safety steps and official reporting links.' },
+  {
+    num: '06',
+    title: 'Act',
+    desc: 'Follow prioritized safety steps and official reporting links.',
+  },
 ] as const;
 
 export function HowItWorksSection() {
@@ -29,10 +41,7 @@ export function HowItWorksSection() {
         {/* 6 Human-Readable Summary Steps */}
         <div className="mb-8 grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-6">
           {HUMAN_STEPS.map((step) => (
-            <div
-              key={step.num}
-              className="rounded-lg border border-[#172629] bg-[#081012] p-3"
-            >
+            <div key={step.num} className="rounded-lg border border-[#172629] bg-[#081012] p-3">
               <span className="cs-mono-meta text-[10.5px] font-medium text-[#19C0BA]">
                 Step {step.num}
               </span>

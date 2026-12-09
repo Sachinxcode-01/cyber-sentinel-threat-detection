@@ -10,8 +10,7 @@ import { cn } from '@/lib/utils';
 
 export function ThreatCategoriesSection() {
   const [activeId, setActiveId] = useState(THREAT_CATEGORY_TABS[0]!.id);
-  const activeTab =
-    THREAT_CATEGORY_TABS.find((t) => t.id === activeId) ?? THREAT_CATEGORY_TABS[0]!;
+  const activeTab = THREAT_CATEGORY_TABS.find((t) => t.id === activeId) ?? THREAT_CATEGORY_TABS[0]!;
 
   return (
     <section
@@ -29,11 +28,7 @@ export function ThreatCategoriesSection() {
         </div>
 
         {/* Category Tabs */}
-        <div
-          role="tablist"
-          aria-label="Threat categories"
-          className="mb-6 flex flex-wrap gap-2"
-        >
+        <div role="tablist" aria-label="Threat categories" className="mb-6 flex flex-wrap gap-2">
           {THREAT_CATEGORY_TABS.map((tab) => {
             const active = tab.id === activeId;
             return (
@@ -45,7 +40,7 @@ export function ThreatCategoriesSection() {
                 aria-controls={`category-panel-${tab.id}`}
                 onClick={() => setActiveId(tab.id)}
                 className={cn(
-                  'rounded-lg border px-3.5 py-2 text-[12px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#19C0BA]',
+                  'rounded-lg border px-3.5 py-2 text-[12px] font-medium transition-colors focus-visible:ring-1 focus-visible:ring-[#19C0BA] focus-visible:outline-none',
                   active
                     ? 'border-[#19C0BA] bg-[#132728] text-[#37E5DB]'
                     : 'border-[#1C292B] bg-[#0A1113] text-[#9A9E9F] hover:border-[#244347] hover:text-[#FBFBFB]',
@@ -67,7 +62,7 @@ export function ThreatCategoriesSection() {
           <div className="space-y-5 lg:col-span-8">
             <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[#142225] pb-4">
               <div>
-                <span className="cs-mono-meta text-[10.5px] uppercase tracking-wider text-[#19C0BA]">
+                <span className="cs-mono-meta text-[10.5px] tracking-wider text-[#19C0BA] uppercase">
                   Defensive Category Guide
                 </span>
                 <h3 className="mt-1 text-[20px] font-medium text-[#FBFBFB]">{activeTab.label}</h3>
@@ -83,7 +78,7 @@ export function ThreatCategoriesSection() {
 
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
               <div className="rounded-lg border border-[#172628] bg-[#070E10] p-4">
-                <p className="text-[11px] font-medium uppercase tracking-wider text-[#8A9496]">
+                <p className="text-[11px] font-medium tracking-wider text-[#8A9496] uppercase">
                   What It Means
                 </p>
                 <p className="mt-1.5 text-[12.5px] leading-relaxed text-[#D2DADB]">
@@ -91,7 +86,7 @@ export function ThreatCategoriesSection() {
                 </p>
               </div>
               <div className="rounded-lg border border-[#172628] bg-[#070E10] p-4">
-                <p className="text-[11px] font-medium uppercase tracking-wider text-[#8A9496]">
+                <p className="text-[11px] font-medium tracking-wider text-[#8A9496] uppercase">
                   Why It Matters
                 </p>
                 <p className="mt-1.5 text-[12.5px] leading-relaxed text-[#D2DADB]">

@@ -11,11 +11,7 @@ import { HeroCyberGlobe } from '@/features/landing/visualizations/HeroCyberGlobe
 
 ensureGsapPlugins();
 
-const HERO_HEADLINE_LINES = [
-  'Detect Threats.',
-  'Prevent Scams.',
-  'Stay Secure.',
-] as const;
+const HERO_HEADLINE_LINES = ['Detect Threats.', 'Prevent Scams.', 'Stay Secure.'] as const;
 
 export function HeroSection() {
   const sectionRef = useRef<HTMLElement>(null);
@@ -33,12 +29,23 @@ export function HeroSection() {
       mm.add('(prefers-reduced-motion: no-preference)', () => {
         const tl = gsap.timeline({ defaults: { ease: 'power2.out' } });
         if (labelEl) {
-          tl.from(labelEl, { y: 10, opacity: 0.72, duration: 0.32, clearProps: 'transform,opacity' });
+          tl.from(labelEl, {
+            y: 10,
+            opacity: 0.72,
+            duration: 0.32,
+            clearProps: 'transform,opacity',
+          });
         }
         if (copyEls.length > 0) {
           tl.from(
             copyEls,
-            { y: 10, opacity: 0.72, duration: 0.36, stagger: 0.05, clearProps: 'transform,opacity' },
+            {
+              y: 10,
+              opacity: 0.72,
+              duration: 0.36,
+              stagger: 0.05,
+              clearProps: 'transform,opacity',
+            },
             '-=0.12',
           );
         }
@@ -86,14 +93,14 @@ export function HeroSection() {
             <TextReveal
               as="h1"
               lines={HERO_HEADLINE_LINES}
-              className="pb-1 text-[clamp(2.15rem,4.6vw,3.75rem)] font-medium leading-[1.14] tracking-[-0.03em] text-[#FBFBFB]"
+              className="pb-1 text-[clamp(2.15rem,4.6vw,3.75rem)] leading-[1.14] font-medium tracking-[-0.03em] text-[#FBFBFB]"
               lineClassName="last:text-[#37E5DB]"
             />
           </div>
 
           <p
             data-hero-copy
-            className="mt-4 text-[17px] font-medium leading-snug text-[#DDE5E6] sm:text-[19px]"
+            className="mt-4 text-[17px] leading-snug font-medium text-[#DDE5E6] sm:text-[19px]"
           >
             Your intelligent first line of defense against digital fraud.
           </p>
@@ -134,7 +141,7 @@ export function HeroSection() {
             <a
               href="#interactive-demo"
               onClick={() => trackLandingInteraction('demo_started', { source: 'hero_jump' })}
-              className="inline-flex min-h-10 items-center gap-1.5 px-2 text-[13px] font-medium text-[#37E5DB] transition-colors hover:text-[#84FFF8] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#19C0BA]"
+              className="inline-flex min-h-10 items-center gap-1.5 px-2 text-[13px] font-medium text-[#37E5DB] transition-colors hover:text-[#84FFF8] focus-visible:ring-1 focus-visible:ring-[#19C0BA] focus-visible:outline-none"
             >
               <span>Try live demo below</span>
               <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
