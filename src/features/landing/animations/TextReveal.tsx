@@ -33,10 +33,10 @@ export function TextReveal({
       const mm = gsap.matchMedia();
       mm.add('(prefers-reduced-motion: no-preference)', () => {
         gsap.from(lineEls, {
-          y: 16,
-          opacity: 0.25,
-          duration: 0.48,
-          stagger: 0.08,
+          y: 14,
+          opacity: 0.72,
+          duration: 0.42,
+          stagger: 0.07,
           delay,
           ease: 'power2.out',
           clearProps: 'transform,opacity',
@@ -49,7 +49,7 @@ export function TextReveal({
   );
 
   return (
-    <Tag ref={containerRef} className={cn('overflow-hidden', className)}>
+    <Tag ref={containerRef} className={cn('overflow-visible', className)}>
       {lines.map((line) => (
         <span key={line} data-reveal-line className={cn('block', lineClassName)}>
           {line}

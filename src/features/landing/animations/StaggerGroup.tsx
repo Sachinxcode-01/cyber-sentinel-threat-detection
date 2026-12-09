@@ -25,9 +25,9 @@ export function StaggerGroup({ children, className, stagger = 0.055 }: StaggerGr
       const mm = gsap.matchMedia();
       mm.add('(prefers-reduced-motion: no-preference)', () => {
         gsap.from(items, {
-          y: 14,
-          opacity: 0.25,
-          duration: 0.42,
+          y: 10,
+          opacity: 0.72,
+          duration: 0.36,
           stagger,
           ease: 'power2.out',
           immediateRender: false,

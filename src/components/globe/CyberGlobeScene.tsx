@@ -21,6 +21,8 @@ interface CyberGlobeSceneProps {
   arcs: GeographicArc[];
   reducedMotion: boolean;
   isPageVisible: boolean;
+  minZoomDistance?: number;
+  maxZoomDistance?: number;
 }
 
 export function CyberGlobeScene({
@@ -28,6 +30,8 @@ export function CyberGlobeScene({
   arcs,
   reducedMotion,
   isPageVisible,
+  minZoomDistance = 2.35,
+  maxZoomDistance = 3.6,
 }: CyberGlobeSceneProps) {
   const groupRef = useRef<THREE.Group>(null);
   const pointsRef = useRef<THREE.Points>(null);
@@ -252,20 +256,21 @@ export function CyberGlobeScene({
     }
 
     if (!reducedMotion && groupRef.current) {
-      groupRef.current.rotation.y += delta * 0.042;
+      groupRef.current.rotation.y += delta * 0.145;
+      groupRef.current.rotation.x = 0.16 + Math.sin(elapsed * 0.38) * 0.035;
     }
 
     if (!reducedMotion) {
       arcData.forEach((arc, i) => {
         const mesh = particleRefs.current[i];
         if (mesh) {
-          const t = (elapsed * arc.speed + arc.offset) % 1;
+          const t = (elapsed * arc.speed * 1.45 + arc.offset) % 1;
           const pos = arc.curve.getPoint(t);
           mesh.position.copy(pos);
         }
         const ring = pulseRingRefs.current[i];
         if (ring) {
-          const scale = 0.85 + 0.55 * ((elapsed * 0.65 + arc.offset) % 1);
+          const scale = 0.85 + 0.65 * ((elapsed * 0.8 + arc.offset) % 1);
           ring.scale.setScalar(scale);
           ring.lookAt(ring.position.clone().multiplyScalar(2));
         }
@@ -346,8 +351,8 @@ export function CyberGlobeScene({
       <OrbitControls
         enablePan={false}
         enableZoom={true}
-        minDistance={2.35}
-        maxDistance={3.6}
+        minDistance={minZoomDistance}
+        maxDistance={maxZoomDistance}
         rotateSpeed={0.55}
         zoomSpeed={0.5}
         enableDamping

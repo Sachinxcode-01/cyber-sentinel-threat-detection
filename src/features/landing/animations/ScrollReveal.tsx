@@ -31,8 +31,8 @@ export function ScrollReveal({
       const mm = gsap.matchMedia();
       mm.add('(prefers-reduced-motion: no-preference)', () => {
         gsap.from(el, {
-          y: yOffset,
-          opacity: 0.2,
+          y: 10,
+          opacity: 0.72,
           duration,
           delay,
           ease: 'power2.out',

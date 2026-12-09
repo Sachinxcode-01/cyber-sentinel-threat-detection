@@ -11,6 +11,10 @@ const LAND_DOTS = worldLandDotsRaw as [number, number][];
 
 interface CyberGlobeCanvasProps {
   arcs: GeographicArc[];
+  cameraZ?: number;
+  minZoomDistance?: number;
+  maxZoomDistance?: number;
+  ambientBackdrop?: boolean;
 }
 
 function detectWebGLSupport(): boolean {
@@ -26,7 +30,13 @@ function detectWebGLSupport(): boolean {
   }
 }
 
-export function CyberGlobeCanvas({ arcs }: CyberGlobeCanvasProps) {
+export function CyberGlobeCanvas({
+  arcs,
+  cameraZ = 3.28,
+  minZoomDistance = 2.35,
+  maxZoomDistance = 3.6,
+  ambientBackdrop = true,
+}: CyberGlobeCanvasProps) {
   const [webglReady] = useState<boolean>(() => detectWebGLSupport());
   const [reducedMotion, setReducedMotion] = useState<boolean>(() =>
     typeof window !== 'undefined'
@@ -59,15 +69,17 @@ export function CyberGlobeCanvas({ arcs }: CyberGlobeCanvasProps) {
       aria-label="Interactive Cyber Threat Visualization 3D Globe"
     >
       {/* Multi-layered atmospheric petroleum-teal nebula glow behind the sphere */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_48%,rgba(32,214,208,0.22)_0%,rgba(18,74,88,0.2)_34%,rgba(8,28,34,0.12)_54%,rgba(2,6,7,0)_74%)]"
-      />
+      {ambientBackdrop && (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_48%,rgba(32,214,208,0.22)_0%,rgba(18,74,88,0.2)_34%,rgba(8,28,34,0.12)_54%,rgba(2,6,7,0)_74%)]"
+        />
+      )}
 
       {webglReady && (
         <Canvas
           dpr={[1, 1.75]}
-          camera={{ position: [0, 0.02, 3.28], fov: 39, near: 0.1, far: 25 }}
+          camera={{ position: [0, 0.02, cameraZ], fov: 39, near: 0.1, far: 25 }}
           gl={{
             antialias: true,
             alpha: true,
@@ -80,6 +92,8 @@ export function CyberGlobeCanvas({ arcs }: CyberGlobeCanvasProps) {
             arcs={arcs}
             reducedMotion={reducedMotion}
             isPageVisible={isPageVisible}
+            minZoomDistance={minZoomDistance}
+            maxZoomDistance={maxZoomDistance}
           />
         </Canvas>
       )}

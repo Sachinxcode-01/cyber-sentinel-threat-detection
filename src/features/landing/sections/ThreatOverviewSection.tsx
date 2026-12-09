@@ -11,7 +11,7 @@ export function ThreatOverviewSection() {
     <section
       id="threat-overview"
       aria-label="Supported threat categories"
-      className="border-b border-[#111E20] bg-[#04090B] py-8"
+      className="border-b border-[#111E20] bg-[#04090B]/74 py-8"
     >
       <div className="mx-auto max-w-340 px-4 md:px-8">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
@@ -49,7 +49,7 @@ export function ThreatOverviewSection() {
                   aria-hidden="true"
                 />
               </div>
-              <p className="mt-1.5 text-[11.5px] leading-relaxed text-[#9A9E9F]">
+              <p className="mt-1.5 text-[12px] leading-relaxed text-[#B4C1C3]">
                 {item.shortDesc}
               </p>
             </Link>

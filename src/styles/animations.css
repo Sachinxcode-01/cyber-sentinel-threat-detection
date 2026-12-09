@@ -30,6 +30,53 @@
   animation: pulse-node 3.2s ease-in-out infinite;
 }
 
+@keyframes cyber-scanbeam {
+  0% {
+    transform: translateY(-25vh);
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.75;
+  }
+  85% {
+    opacity: 0.65;
+  }
+  100% {
+    transform: translateY(110vh);
+    opacity: 0;
+  }
+}
+
+.cs-cyber-grid-layer {
+  background-image:
+    linear-gradient(to right, rgba(25, 192, 186, 0.065) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(25, 192, 186, 0.065) 1px, transparent 1px),
+    radial-gradient(circle at 0 0, rgba(55, 229, 219, 0.14) 1px, transparent 1.2px);
+  background-size: 48px 48px, 48px 48px, 48px 48px;
+}
+
+.cs-cyber-scanbeam {
+  background: linear-gradient(
+    to bottom,
+    transparent 0%,
+    rgba(25, 192, 186, 0.055) 55%,
+    rgba(55, 229, 219, 0.12) 96%,
+    rgba(55, 229, 219, 0.24) 100%
+  );
+  animation: cyber-scanbeam 14s linear infinite;
+  will-change: transform, opacity;
+}
+
+.cs-globe-orbit-cw {
+  transform-origin: center;
+  animation: radar-sweep 28s linear infinite;
+}
+
+.cs-globe-orbit-ccw {
+  transform-origin: center;
+  animation: radar-sweep 38s linear infinite reverse;
+}
+
 .cs-hatched-track {
   background-color: rgba(255, 255, 255, 0.04);
   background-image: repeating-linear-gradient(
@@ -43,8 +90,15 @@
 
 @media (prefers-reduced-motion: reduce) {
   .cs-radar-sweep,
-  .cs-pulse-node {
+  .cs-pulse-node,
+  .cs-cyber-scanbeam,
+  .cs-globe-orbit-cw,
+  .cs-globe-orbit-ccw {
     animation: none !important;
+  }
+
+  .cs-cyber-scanbeam {
+    display: none;
   }
 
   *,
@@ -58,8 +112,15 @@
 }
 
 html[data-reduced-motion='true'] .cs-radar-sweep,
-html[data-reduced-motion='true'] .cs-pulse-node {
+html[data-reduced-motion='true'] .cs-pulse-node,
+html[data-reduced-motion='true'] .cs-cyber-scanbeam,
+html[data-reduced-motion='true'] .cs-globe-orbit-cw,
+html[data-reduced-motion='true'] .cs-globe-orbit-ccw {
   animation: none !important;
+}
+
+html[data-reduced-motion='true'] .cs-cyber-scanbeam {
+  display: none;
 }
 
 html[data-reduced-motion='true'] *,

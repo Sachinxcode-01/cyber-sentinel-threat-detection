@@ -7,7 +7,7 @@ export function FinalCTASection() {
     <section
       id="final-cta"
       aria-labelledby="final-cta-heading"
-      className="relative overflow-hidden border-t border-[#142225] bg-[#020607] py-16 md:py-24"
+      className="relative overflow-hidden border-t border-[#142225] bg-[#020607]/62 py-16 md:py-24"
     >
       {/* Restrained technical grid & turquoise glow */}
       <div

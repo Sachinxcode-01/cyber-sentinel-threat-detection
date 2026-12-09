@@ -34,10 +34,10 @@ export function AnimatedHeading({
       const mm = gsap.matchMedia();
       mm.add('(prefers-reduced-motion: no-preference)', () => {
         gsap.from(targets, {
-          y: 12,
-          opacity: 0.25,
-          duration: 0.42,
-          stagger: 0.06,
+          y: 10,
+          opacity: 0.72,
+          duration: 0.38,
+          stagger: 0.05,
           ease: 'power2.out',
           immediateRender: false,
           clearProps: 'transform,opacity',
@@ -89,7 +89,7 @@ export function AnimatedHeading({
       )}
       <h2
         data-heading-anim
-        className="text-[clamp(1.5rem,2.7vw,2.25rem)] font-medium leading-[1.16] tracking-[-0.025em] text-[#FBFBFB]"
+        className="text-[clamp(1.55rem,2.75vw,2.3rem)] font-medium leading-[1.16] tracking-[-0.025em] text-[#FBFBFB]"
       >
         {title}
       </h2>
@@ -104,7 +104,7 @@ export function AnimatedHeading({
       {description && (
         <p
           data-heading-anim
-          className="mt-3 text-[14px] leading-relaxed text-[#9A9E9F] sm:text-[15px]"
+          className="mt-3 text-[14.5px] leading-relaxed text-[#B4C1C3] sm:text-[15.5px]"
         >
           {description}
         </p>

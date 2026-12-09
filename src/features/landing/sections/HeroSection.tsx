@@ -33,19 +33,19 @@ export function HeroSection() {
       mm.add('(prefers-reduced-motion: no-preference)', () => {
         const tl = gsap.timeline({ defaults: { ease: 'power2.out' } });
         if (labelEl) {
-          tl.from(labelEl, { y: 10, opacity: 0.3, duration: 0.32, clearProps: 'transform,opacity' });
+          tl.from(labelEl, { y: 10, opacity: 0.72, duration: 0.32, clearProps: 'transform,opacity' });
         }
         if (copyEls.length > 0) {
           tl.from(
             copyEls,
-            { y: 12, opacity: 0.3, duration: 0.38, stagger: 0.06, clearProps: 'transform,opacity' },
+            { y: 10, opacity: 0.72, duration: 0.36, stagger: 0.05, clearProps: 'transform,opacity' },
             '-=0.12',
           );
         }
         if (visualEl) {
           tl.from(
             visualEl,
-            { scale: 0.985, opacity: 0.35, duration: 0.55, clearProps: 'transform,opacity' },
+            { scale: 0.985, opacity: 0.72, duration: 0.48, clearProps: 'transform,opacity' },
             '-=0.28',
           );
         }
@@ -61,7 +61,7 @@ export function HeroSection() {
       id="hero"
       ref={sectionRef}
       aria-labelledby="hero-heading"
-      className="relative overflow-hidden border-b border-[#111E20] bg-[#020607] pt-10 pb-14 md:pt-14 md:pb-20"
+      className="relative overflow-hidden border-b border-[#111E20] bg-[#020607]/55 pt-10 pb-14 md:pt-14 md:pb-20"
     >
       {/* Subtle atmospheric petroleum radial gradient */}
       <div
@@ -86,7 +86,7 @@ export function HeroSection() {
             <TextReveal
               as="h1"
               lines={HERO_HEADLINE_LINES}
-              className="text-[clamp(2.2rem,4.7vw,3.75rem)] font-medium leading-[1.06] tracking-[-0.032em] text-[#FBFBFB]"
+              className="pb-1 text-[clamp(2.15rem,4.6vw,3.75rem)] font-medium leading-[1.14] tracking-[-0.03em] text-[#FBFBFB]"
               lineClassName="last:text-[#37E5DB]"
             />
           </div>
@@ -100,14 +100,14 @@ export function HeroSection() {
 
           <p
             data-hero-copy
-            className="mt-3 max-w-xl text-[14.5px] leading-relaxed text-[#9A9E9F] sm:text-[15.5px]"
+            className="mt-3 max-w-xl text-[14.5px] leading-relaxed text-[#B4C1C3] sm:text-[15.5px]"
           >
             CyberSentinel helps you identify suspicious messages, deceptive website links, phishing
             attempts, digital arrest scams and potentially risky applications through explainable
             cybersecurity assessments.
           </p>
 
-          <p data-hero-copy className="mt-2 text-[14px] font-medium text-[#B8C4C5]">
+          <p data-hero-copy className="mt-2.5 text-[14px] font-medium text-[#D2DCDF]">
             Understand the warning signs before taking action.
           </p>
 

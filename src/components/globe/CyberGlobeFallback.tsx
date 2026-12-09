@@ -42,17 +42,19 @@ export function CyberGlobeFallback({ message }: CyberGlobeFallbackProps) {
           rx="138"
           ry="52"
           stroke="#19C0BA"
-          strokeOpacity="0.18"
-          strokeDasharray="3 4"
+          strokeOpacity="0.24"
+          strokeDasharray="4 5"
+          className="cs-globe-orbit-cw"
         />
         <ellipse
           cx="180"
           cy="180"
           rx="62"
           ry="138"
-          stroke="#19C0BA"
-          strokeOpacity="0.18"
-          strokeDasharray="3 4"
+          stroke="#37E5DB"
+          strokeOpacity="0.22"
+          strokeDasharray="4 5"
+          className="cs-globe-orbit-ccw"
         />
         <path
           d="M95 148 Q180 86 266 155"
