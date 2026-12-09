@@ -1,8 +1,16 @@
 'use client';
 
 import { useState } from 'react';
-import { ChevronDown } from 'lucide-react';
-import type { SequenceTimelinePoint } from '@/types/dashboard';
+import { Check, ChevronDown } from 'lucide-react';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
+import type { SequenceTimelinePoint, TimeRangeFilter } from '@/types/dashboard';
+
+const TIME_RANGES: TimeRangeFilter[] = ['Last 24 Hours', 'Last 7 Days', 'Last 30 Days'];
 
 interface DetectionSequenceChartProps {
   alertsValue: string;
@@ -12,6 +20,7 @@ interface DetectionSequenceChartProps {
   windowLabel: string;
   points: SequenceTimelinePoint[];
   isIllustrative: boolean;
+  onSelectWindow?: (range: TimeRangeFilter) => void;
 }
 
 export function DetectionSequenceChart({
@@ -22,16 +31,22 @@ export function DetectionSequenceChart({
   windowLabel,
   points,
   isIllustrative,
+  onSelectWindow,
 }: DetectionSequenceChartProps) {
-  const [selectedIdx, setSelectedIdx] = useState(1);
+  const [selectedIdx, setSelectedIdx] = useState<number | null>(null);
 
   const w = 480;
   const h = 112;
   const baselineY = 58;
   const cols = 16;
-  const activeCol = Math.min(Math.max(selectedIdx, 0), Math.max(points.length - 1, 0));
-  const activeX =
-    points.length > 1 ? 42 + (activeCol / (points.length - 1)) * (w - 84) : w * 0.35;
+  const activeNodeIdx = points.findIndex((p) => p.activeNode);
+  const defaultIdx =
+    activeNodeIdx >= 0 ? activeNodeIdx : Math.min(1, Math.max(points.length - 1, 0));
+  const activeCol = Math.min(
+    Math.max(selectedIdx ?? defaultIdx, 0),
+    Math.max(points.length - 1, 0),
+  );
+  const activeX = points.length > 1 ? 42 + (activeCol / (points.length - 1)) * (w - 84) : w * 0.35;
 
   const activePoint = points[activeCol];
 
@@ -48,10 +63,32 @@ export function DetectionSequenceChart({
           <span className="text-[11px] text-[#7D8587]">{alertsLabel}</span>
         </div>
 
-        <span className="inline-flex items-center gap-1 rounded-md border border-[#1B282A] bg-[#0D1517] px-2.5 py-1 text-[11px] text-[#B8C0C1]">
-          <span>{windowLabel}</span>
-          <ChevronDown className="h-3 w-3 text-[#8A9496]" />
-        </span>
+        {onSelectWindow ? (
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <button
+                type="button"
+                aria-label={`Select detection sequence window (${windowLabel})`}
+                className="inline-flex items-center gap-1 rounded-md border border-[#1B282A] bg-[#0D1517] px-2.5 py-1 text-[11px] text-[#B8C0C1] transition-colors hover:border-[#19C0BA] hover:text-[#FBFBFB] focus-visible:ring-1 focus-visible:ring-[#19C0BA] focus-visible:outline-none"
+              >
+                <span>{windowLabel}</span>
+                <ChevronDown className="h-3 w-3 text-[#8A9496]" aria-hidden="true" />
+              </button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="center">
+              {TIME_RANGES.map((range) => (
+                <DropdownMenuItem key={range} onSelect={() => onSelectWindow(range)}>
+                  <span>{range}</span>
+                  {windowLabel === range && <Check className="h-3.5 w-3.5 text-[#19C0BA]" />}
+                </DropdownMenuItem>
+              ))}
+            </DropdownMenuContent>
+          </DropdownMenu>
+        ) : (
+          <span className="inline-flex items-center rounded-md border border-[#1B282A] bg-[#0D1517] px-2.5 py-1 text-[11px] text-[#B8C0C1]">
+            <span>{windowLabel}</span>
+          </span>
+        )}
 
         <div className="flex items-center gap-2">
           <span
@@ -85,28 +122,13 @@ export function DetectionSequenceChart({
           {Array.from({ length: cols }, (_, i) => {
             const gx = (i / (cols - 1)) * (w - 20) + 10;
             return (
-              <line
-                key={i}
-                x1={gx}
-                y1={10}
-                x2={gx}
-                y2={h - 22}
-                stroke="#131E20"
-                strokeWidth={1}
-              />
+              <line key={i} x1={gx} y1={10} x2={gx} y2={h - 22} stroke="#131E20" strokeWidth={1} />
             );
           })}
 
           {/* Highlight vertical glow column */}
           <rect x={activeX - 24} y={10} width={48} height={h - 32} fill="url(#cs-seq-beam)" />
-          <line
-            x1={activeX}
-            y1={10}
-            x2={activeX}
-            y2={h - 22}
-            stroke="#246B6D"
-            strokeWidth={1}
-          />
+          <line x1={activeX} y1={10} x2={activeX} y2={h - 22} stroke="#246B6D" strokeWidth={1} />
 
           {/* Horizontal baseline */}
           <line
@@ -126,10 +148,20 @@ export function DetectionSequenceChart({
             const hasSignal = pt.flagged > 0 || pt.cleared > 0;
             return (
               <g
-                key={pt.time}
-                className="cursor-pointer"
+                key={`${pt.id ?? pt.time}-${idx}`}
+                role="button"
+                tabIndex={0}
+                aria-label={`${pt.time}: ${pt.flagged} flagged, ${pt.cleared} cleared`}
+                className="cursor-pointer focus:outline-none"
                 onClick={() => setSelectedIdx(idx)}
                 onMouseEnter={() => setSelectedIdx(idx)}
+                onFocus={() => setSelectedIdx(idx)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    setSelectedIdx(idx);
+                  }
+                }}
               >
                 {hasSignal && (
                   <>

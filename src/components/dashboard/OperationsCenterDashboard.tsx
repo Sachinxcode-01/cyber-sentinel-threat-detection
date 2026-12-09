@@ -2,7 +2,7 @@
 
 import { useCallback, useState } from 'react';
 import Link from 'next/link';
-import { ArrowRight, Download, FileText, PhoneCall, ScanSearch } from 'lucide-react';
+import { ArrowRight, Download, FileText, PhoneCall, ScanSearch, Sparkles } from 'lucide-react';
 import { RiskBadge } from '@/components/risk/risk-badge';
 import { DetectionSequenceChart } from '@/components/charts/DetectionSequenceChart';
 import { RiskAssessmentRadar } from '@/components/charts/RiskAssessmentRadar';
@@ -18,9 +18,12 @@ import { LiveTelemetryFeed } from '@/components/telemetry/LiveTelemetryFeed';
 import { downloadJsonReport, downloadPdfReport } from '@/lib/export-report';
 import { useDashboardData } from '@/providers/DashboardDataProvider';
 import { useSessionScanStore } from '@/stores/session-scan.store';
+import { useWorkspaceStore } from '@/stores/workspace-store';
 
 export function OperationsCenterDashboard() {
   const dataset = useDashboardData();
+  const setDataMode = useWorkspaceStore((s) => s.setDataMode);
+  const setTimeRange = useWorkspaceStore((s) => s.setTimeRange);
   const scans = useSessionScanStore((s) => s.scans);
   const latestScanId = useSessionScanStore((s) => s.latestScanId);
   const activeScan =
@@ -40,12 +43,12 @@ export function OperationsCenterDashboard() {
 
   const vectorRows = activeScan?.vectorScores
     ? [
-      { label: 'Phishing', score: activeScan.vectorScores.phishing },
-      { label: 'URL Deception', score: activeScan.vectorScores.urlDeception },
-      { label: 'Authority Coercion', score: activeScan.vectorScores.authorityCoercion },
-      { label: 'Malicious App', score: activeScan.vectorScores.maliciousApp },
-      { label: 'Social Engineering', score: activeScan.vectorScores.socialEngineering },
-    ]
+        { label: 'Phishing', score: activeScan.vectorScores.phishing },
+        { label: 'URL Deception', score: activeScan.vectorScores.urlDeception },
+        { label: 'Authority Coercion', score: activeScan.vectorScores.authorityCoercion },
+        { label: 'Malicious App', score: activeScan.vectorScores.maliciousApp },
+        { label: 'Social Engineering', score: activeScan.vectorScores.socialEngineering },
+      ]
     : null;
 
   return (
@@ -76,7 +79,7 @@ export function OperationsCenterDashboard() {
               <div className="mt-3 flex flex-wrap items-center gap-2">
                 <Link
                   href="/scan"
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-[#19C0BA] px-3.5 py-1.5 text-[12px] font-medium text-[#020607] transition-colors hover:bg-[#37E5DB] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#37E5DB]"
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-[#19C0BA] px-3.5 py-1.5 text-[12px] font-medium text-[#020607] transition-colors hover:bg-[#37E5DB] focus-visible:ring-2 focus-visible:ring-[#37E5DB] focus-visible:outline-none"
                 >
                   <ScanSearch className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Scan Threat Now</span>
@@ -84,7 +87,7 @@ export function OperationsCenterDashboard() {
                 </Link>
                 <Link
                   href="/emergency"
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-[#3A2224] bg-[#170D0F]/90 px-3 py-1.5 text-[12px] font-medium text-[#FCA5A5] transition-colors hover:bg-[#241316] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EF4444]"
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-[#3A2224] bg-[#170D0F]/90 px-3 py-1.5 text-[12px] font-medium text-[#FCA5A5] transition-colors hover:bg-[#241316] focus-visible:ring-2 focus-visible:ring-[#EF4444] focus-visible:outline-none"
                 >
                   <PhoneCall className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Emergency Help (1930)</span>
@@ -160,6 +163,7 @@ export function OperationsCenterDashboard() {
                 windowLabel={dataset.detectionSequence.windowLabel}
                 points={dataset.detectionSequence.points}
                 isIllustrative={dataset.isIllustrative}
+                onSelectWindow={setTimeRange}
               />
             </section>
           </div>
@@ -186,13 +190,32 @@ export function OperationsCenterDashboard() {
               isIllustrative={dataset.isIllustrative}
             />
 
+            {!dataset.isIllustrative && dataset.sessionCount === 0 && (
+              <div className="mt-2.5 flex flex-col gap-2 rounded-lg border border-[#18282A] bg-[#081012] p-2.5 text-[11px]">
+                <p className="leading-relaxed text-[#9A9E9F]">
+                  No scans in this window yet. Paste a suspicious link/message below or preview
+                  illustrative telemetry.
+                </p>
+                <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => setDataMode('sample')}
+                    className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-[5px] border border-[#1E3B3E] bg-[#0F2123] px-2.5 py-1.5 text-[10.5px] font-medium text-[#37E5DB] transition-colors hover:bg-[#173235] focus-visible:ring-1 focus-visible:ring-[#19C0BA] focus-visible:outline-none"
+                  >
+                    <Sparkles className="h-3 w-3" aria-hidden="true" />
+                    <span>View Sample Demo</span>
+                  </button>
+                </div>
+              </div>
+            )}
+
             {!dataset.isIllustrative && activeScan && (
               <div className="mt-2.5 space-y-2.5 border-t border-[#142325] pt-2.5">
                 {vectorRows && (
                   <div className="space-y-1.5">
                     <div className="flex items-center justify-between text-[10.5px]">
                       <span className="font-medium text-[#DDE3E4]">Threat Vector Confidence</span>
-                      <span className="cs-mono-meta uppercase text-[#37E5DB]">
+                      <span className="cs-mono-meta text-[#37E5DB] uppercase">
                         {activeScan.inputType}
                       </span>
                     </div>
@@ -215,7 +238,7 @@ export function OperationsCenterDashboard() {
 
                 {activeScan.explanations && activeScan.explanations.length > 0 && (
                   <div className="rounded-md border border-[#182628] bg-[#081012] p-2">
-                    <p className="mb-1 text-[10px] font-medium uppercase tracking-wide text-[#7D8587]">
+                    <p className="mb-1 text-[10px] font-medium tracking-wide text-[#7D8587] uppercase">
                       Why Flagged
                     </p>
                     <ul className="space-y-1 text-[10.5px] leading-snug text-[#D2DADB]">
@@ -318,10 +341,7 @@ export function OperationsCenterDashboard() {
 
       {/* Live Session Recent Indicators Strip (renders below fold when session scans exist) */}
       {!dataset.isIllustrative && dataset.recentIndicators.length > 0 && (
-        <section
-          aria-label="Recent Detected Indicators"
-          className="cs-card mt-3 p-3.5"
-        >
+        <section aria-label="Recent Detected Indicators" className="cs-card mt-3 p-3.5">
           <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
               <h2 className="cs-card-title">Recent Session Indicators</h2>
@@ -344,7 +364,7 @@ export function OperationsCenterDashboard() {
               >
                 <div className="flex items-center justify-between gap-2">
                   <RiskBadge level={ind.severity} />
-                  <span className="text-[10px] uppercase text-[#7D8587]">{ind.category}</span>
+                  <span className="text-[10px] text-[#7D8587] uppercase">{ind.category}</span>
                 </div>
                 <p className="mt-1.5 font-medium text-[#E6EBEB]">{ind.title}</p>
                 <p className="cs-mono-meta mt-1 truncate text-[10px] text-[#7D8587]">

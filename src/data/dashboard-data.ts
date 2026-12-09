@@ -17,6 +17,7 @@ interface FilterContext {
   category: ScanCategoryFilter;
   timeRange: TimeRangeFilter;
   sessionScans?: Array<{ result: ScanResult }>;
+  selectedScanId?: string | null;
 }
 
 const REGION_FACTOR: Record<RegionFilter, number> = {
@@ -25,6 +26,18 @@ const REGION_FACTOR: Record<RegionFilter, number> = {
   India: 0.72,
   'North America': 0.91,
   Europe: 0.78,
+};
+
+const TIME_RANGE_FACTOR: Record<TimeRangeFilter, number> = {
+  'Last 24 Hours': 1,
+  'Last 7 Days': 4.8,
+  'Last 30 Days': 16.4,
+};
+
+const TIME_RANGE_MS: Record<TimeRangeFilter, number> = {
+  'Last 24 Hours': 24 * 60 * 60 * 1000,
+  'Last 7 Days': 7 * 24 * 60 * 60 * 1000,
+  'Last 30 Days': 30 * 24 * 60 * 60 * 1000,
 };
 
 const CATEGORY_BOOST: Record<ScanCategoryFilter, number> = {
@@ -73,10 +86,7 @@ function emptyCommunicationStats(): CommunicationSessionStats {
   };
 }
 
-function buildEmptyDataset(
-  mode: 'live' | 'empty',
-  timeRange: TimeRangeFilter,
-): DashboardDataset {
+function buildEmptyDataset(mode: 'live' | 'empty', timeRange: TimeRangeFilter): DashboardDataset {
   return {
     mode,
     isIllustrative: false,
@@ -230,18 +240,28 @@ function buildLiveSessionDataset(
   sessionScans: Array<{ result: ScanResult }>,
   category: ScanCategoryFilter,
   timeRange: TimeRangeFilter,
+  selectedScanId?: string | null,
 ): DashboardDataset {
-  const allResults = sessionScans.map((s) => s.result);
+  const cutoffMs = Date.now() - TIME_RANGE_MS[timeRange];
+  const withinWindow = sessionScans
+    .map((s) => s.result)
+    .filter((r) => {
+      const ts = Date.parse(r.analyzedAt);
+      return Number.isNaN(ts) || ts >= cutoffMs;
+    });
+
   const filtered =
     category === 'All Categories'
-      ? allResults
-      : allResults.filter((r) => r.categories.includes(FILTER_TO_CATEGORY[category]));
+      ? withinWindow
+      : withinWindow.filter((r) => r.categories.includes(FILTER_TO_CATEGORY[category]));
 
   if (filtered.length === 0) {
     return buildEmptyDataset('live', timeRange);
   }
 
-  const latest = filtered[0]!;
+  const latest =
+    (selectedScanId ? filtered.find((r) => r.scanId === selectedScanId) : undefined) ??
+    filtered[0]!;
   const latestMeta = getRiskLevelMeta(latest.riskLevel);
   const highAndCriticalCount = filtered.filter(
     (r) => r.riskLevel === 'high' || r.riskLevel === 'critical',
@@ -262,7 +282,11 @@ function buildLiveSessionDataset(
 
     const ch = r.channel ?? r.communicationAssessment?.channel ?? 'unknown';
     const isCommScan =
-      ch === 'email' || ch === 'sms' || ch === 'whatsapp' || ch === 'notification' || r.categories.includes('phishing');
+      ch === 'email' ||
+      ch === 'sms' ||
+      ch === 'whatsapp' ||
+      ch === 'notification' ||
+      r.categories.includes('phishing');
     if (r.categories.includes('phishing')) communicationStats.phishingAssessments += 1;
     if (ch === 'email') communicationStats.emailAssessments += 1;
     if (ch === 'sms') communicationStats.smsAssessments += 1;
@@ -324,9 +348,7 @@ function buildLiveSessionDataset(
   });
 
   const maxScoreInSession = Math.max(...filtered.map((r) => r.riskScore));
-  const avgScore = Math.round(
-    filtered.reduce((acc, r) => acc + r.riskScore, 0) / filtered.length,
-  );
+  const avgScore = Math.round(filtered.reduce((acc, r) => acc + r.riskScore, 0) / filtered.length);
 
   // Group session scans by 2-hour buckets across the day
   const hourBuckets = Array.from({ length: 12 }, (_, idx) => ({
@@ -350,16 +372,20 @@ function buildLiveSessionDataset(
   }));
 
   const seqSource = chronological.slice(-5);
+  const activeSequenceIdx = seqSource.findIndex((r) => r.scanId === latest.scanId);
+  const resolvedActiveIdx = activeSequenceIdx >= 0 ? activeSequenceIdx : seqSource.length - 1;
   const sequencePoints =
     seqSource.length > 0
       ? seqSource.map((r, idx) => ({
+          id: r.scanId,
           time: new Date(r.analyzedAt).toLocaleTimeString([], {
             hour: '2-digit',
             minute: '2-digit',
+            second: '2-digit',
           }),
           flagged: r.riskScore >= 40 ? r.riskScore : Math.max(0, r.findings.length * 15),
           cleared: r.riskScore < 40 ? Math.max(20, 100 - r.riskScore) : 0,
-          activeNode: idx === seqSource.length - 1,
+          activeNode: idx === resolvedActiveIdx,
         }))
       : buildEmptyDataset('live', timeRange).detectionSequence.points;
 
@@ -376,8 +402,7 @@ function buildLiveSessionDataset(
   const reputationCheckedCount = filtered.filter(
     (r) =>
       r.reputation &&
-      (r.reputation.assessmentStatus === 'complete' ||
-        r.reputation.assessmentStatus === 'partial'),
+      (r.reputation.assessmentStatus === 'complete' || r.reputation.assessmentStatus === 'partial'),
   ).length;
   const providerListedCount = filtered.filter((r) => r.reputation?.hasListedThreat).length;
   const incompleteReputationCount = filtered.filter(
@@ -491,7 +516,11 @@ function buildLiveSessionDataset(
         {
           id: 'phishing-cov',
           label: 'Phishing Signals',
-          percent: pct(categoryCounts.phishing + categoryCounts['financial-fraud'] > 0 ? Math.min(totalScans, categoryCounts.phishing) : 0),
+          percent: pct(
+            categoryCounts.phishing + categoryCounts['financial-fraud'] > 0
+              ? Math.min(totalScans, categoryCounts.phishing)
+              : 0,
+          ),
           tone: 'primary',
         },
         {
@@ -506,8 +535,7 @@ function buildLiveSessionDataset(
           percent: pct(
             filtered.filter(
               (r) =>
-                r.categories.includes('deceptive-url') ||
-                Boolean(r.reputation?.hasListedThreat),
+                r.categories.includes('deceptive-url') || Boolean(r.reputation?.hasListedThreat),
             ).length,
           ),
           tone: 'primary',
@@ -524,16 +552,18 @@ export function getDashboardDataset({
   category,
   timeRange,
   sessionScans = [],
+  selectedScanId = null,
 }: FilterContext): DashboardDataset {
   if (mode === 'empty') {
     return buildEmptyDataset('empty', timeRange);
   }
 
   if (mode === 'live') {
-    return buildLiveSessionDataset(sessionScans, category, timeRange);
+    return buildLiveSessionDataset(sessionScans, category, timeRange, selectedScanId);
   }
 
   const f = REGION_FACTOR[region] * CATEGORY_BOOST[category];
+  const volumeFactor = f * TIME_RANGE_FACTOR[timeRange];
 
   return {
     mode: 'sample',
@@ -562,7 +592,7 @@ export function getDashboardDataset({
       {
         id: 'high-risk-detected',
         title: 'High-Risk Scans Detected',
-        value: scaleInt(14872, f),
+        value: scaleInt(14872, volumeFactor),
         deltaLabel: 'Sample +18%',
         deltaTone: 'positive',
         meta: 'Illustrative flagged threats',
@@ -570,7 +600,7 @@ export function getDashboardDataset({
       {
         id: 'completed-scans',
         title: 'Completed Scans',
-        value: scaleInt(24389, f),
+        value: scaleInt(24389, volumeFactor),
         deltaLabel: 'Sample +14%',
         deltaTone: 'positive',
         meta: 'Illustrative community checks',
@@ -578,7 +608,7 @@ export function getDashboardDataset({
       {
         id: 'critical-assessments',
         title: 'Critical Risk Assessments',
-        value: scaleInt(38, f),
+        value: scaleInt(38, volumeFactor),
         deltaLabel: 'Sample -12%',
         deltaTone: 'caution',
         meta: 'Illustrative urgent escalations',
@@ -672,7 +702,7 @@ export function getDashboardDataset({
       ],
     },
     detectionTrend: {
-      totalLabel: scaleInt(983421, f),
+      totalLabel: scaleInt(983421, volumeFactor),
       unitLabel: 'Events (Sample)',
       bars: [
         { time: '00:00', events: 240 },
@@ -703,9 +733,9 @@ export function getDashboardDataset({
       })),
     },
     detectionSequence: {
-      alertsValue: (161.35 * f).toFixed(2),
+      alertsValue: (161.35 * volumeFactor).toFixed(2),
       alertsLabel: 'Alerts',
-      resolvedValue: (96.15 * f).toFixed(2),
+      resolvedValue: (96.15 * volumeFactor).toFixed(2),
       resolvedLabel: 'Resolved',
       windowLabel: timeRange,
       points: [
@@ -717,10 +747,10 @@ export function getDashboardDataset({
       ],
     },
     detectionEngine: {
-      highRisk: { count: scaleInt(89, f), status: 'Critical' },
-      medium: { count: scaleInt(215, f), status: 'Monitoring' },
-      low: { count: scaleInt(1203, f), status: 'Stable' },
-      resolved: { count: scaleInt(532, f), status: '+48' },
+      highRisk: { count: scaleInt(89, volumeFactor), status: 'Critical' },
+      medium: { count: scaleInt(215, volumeFactor), status: 'Monitoring' },
+      low: { count: scaleInt(1203, volumeFactor), status: 'Stable' },
+      resolved: { count: scaleInt(532, volumeFactor), status: '+48' },
       coverage: [
         { id: 'phishing-cov', label: 'Phishing Classification', percent: 97, tone: 'primary' },
         { id: 'arrest-cov', label: 'Digital Arrest Detection', percent: 94, tone: 'caution' },

@@ -2,13 +2,7 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import {
-  Bell,
-  Check,
-  ChevronDown,
-  Menu,
-  Search,
-} from 'lucide-react';
+import { Bell, Check, ChevronDown, Menu, Search, SlidersHorizontal } from 'lucide-react';
 import { CyberSentinelLogo } from '@/components/branding/CyberSentinelLogo';
 import { AccountMenu } from '@/components/navigation/account-menu';
 import { GuestActions } from '@/components/navigation/guest-actions';
@@ -24,11 +18,7 @@ import { SCANNER_MAX_LENGTH, SCANNER_MIN_LENGTH } from '@/core/security/input-va
 import { useSupabaseAuth } from '@/providers/SupabaseAuthProvider';
 import { useSessionScanStore } from '@/stores/session-scan.store';
 import { useWorkspaceStore } from '@/stores/workspace-store';
-import type {
-  RegionFilter,
-  ScanCategoryFilter,
-  TimeRangeFilter,
-} from '@/types/dashboard';
+import type { RegionFilter, ScanCategoryFilter, TimeRangeFilter } from '@/types/dashboard';
 import { cn } from '@/lib/utils';
 
 const REGIONS: RegionFilter[] = ['Global', 'Asia Pacific', 'India', 'North America', 'Europe'];
@@ -146,7 +136,9 @@ export function AppHeader({ onOpenMobileNav }: AppHeaderProps) {
               </button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="start">
-              <DropdownMenuLabel>Focus Region</DropdownMenuLabel>
+              <DropdownMenuLabel>
+                {dataMode === 'sample' ? 'Focus Region' : 'Focus Region (Sample Mode)'}
+              </DropdownMenuLabel>
               {REGIONS.map((item) => (
                 <DropdownMenuItem key={item} onSelect={() => setRegion(item)}>
                   <span>{item}</span>
@@ -206,8 +198,49 @@ export function AppHeader({ onOpenMobileNav }: AppHeaderProps) {
         </div>
       </div>
 
-      {/* Right: Mode Indicator + Search + Notifications + Guest */}
+      {/* Right: Mode Indicator + Mobile Filters + Search + Notifications + Guest */}
       <div className="flex items-center gap-2">
+        {/* Compact Filter & Mode Menu for Mobile/Tablet (< lg) */}
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <button
+              type="button"
+              aria-label="Workspace filters and mode"
+              title="Workspace filters and mode"
+              className="cs-pill-control flex h-8 w-8 items-center justify-center text-[#E6EBEB] lg:hidden"
+            >
+              <SlidersHorizontal className="h-3.5 w-3.5 text-[#19C0BA]" aria-hidden="true" />
+            </button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" className="w-60">
+            <DropdownMenuLabel>Data Mode</DropdownMenuLabel>
+            <DropdownMenuItem onSelect={() => setDataMode('live')}>
+              <span>Live Session (In-Memory)</span>
+              {dataMode !== 'sample' && <Check className="h-3.5 w-3.5 text-[#19C0BA]" />}
+            </DropdownMenuItem>
+            <DropdownMenuItem onSelect={() => setDataMode('sample')}>
+              <span>Sample Data (Demo Mode)</span>
+              {dataMode === 'sample' && <Check className="h-3.5 w-3.5 text-[#19C0BA]" />}
+            </DropdownMenuItem>
+            <DropdownMenuSeparator />
+            <DropdownMenuLabel>Time Range</DropdownMenuLabel>
+            {TIME_RANGES.map((item) => (
+              <DropdownMenuItem key={`mob-tr-${item}`} onSelect={() => setTimeRange(item)}>
+                <span>{item}</span>
+                {timeRange === item && <Check className="h-3.5 w-3.5 text-[#19C0BA]" />}
+              </DropdownMenuItem>
+            ))}
+            <DropdownMenuSeparator />
+            <DropdownMenuLabel>Category</DropdownMenuLabel>
+            {CATEGORIES.map((item) => (
+              <DropdownMenuItem key={`mob-cat-${item}`} onSelect={() => setCategory(item)}>
+                <span>{item}</span>
+                {category === item && <Check className="h-3.5 w-3.5 text-[#19C0BA]" />}
+              </DropdownMenuItem>
+            ))}
+          </DropdownMenuContent>
+        </DropdownMenu>
+
         {/* Live Session vs Illustrative Demo Mode Toggle */}
         <button
           type="button"
@@ -223,7 +256,11 @@ export function AppHeader({ onOpenMobileNav }: AppHeaderProps) {
           <span
             className={cn(
               'h-1.5 w-1.5 rounded-full',
-              dataMode === 'sample' ? 'bg-[#19C0BA]' : scans.length > 0 ? 'bg-[#37E5DB]' : 'bg-[#8A9496]',
+              dataMode === 'sample'
+                ? 'bg-[#19C0BA]'
+                : scans.length > 0
+                  ? 'bg-[#37E5DB]'
+                  : 'bg-[#8A9496]',
             )}
           />
           <span>
@@ -317,9 +354,7 @@ export function AppHeader({ onOpenMobileNav }: AppHeaderProps) {
                       }}
                       className="flex w-full items-center justify-between rounded-md border border-[#172628] bg-[#081012] px-2 py-1.5 text-left text-[11px] hover:border-[#19C0BA]"
                     >
-                      <span className="truncate text-[#E6EBEB]">
-                        {r.categories.join(', ')}
-                      </span>
+                      <span className="truncate text-[#E6EBEB]">{r.categories.join(', ')}</span>
                       <span className="cs-mono-meta ml-2 shrink-0 text-[#37E5DB]">
                         {r.riskScore}/100
                       </span>

@@ -56,4 +56,64 @@ describe('dashboard-data provider', () => {
     expect(data.metrics.find((m) => m.id === 'critical-assessments')?.value).toBe('1');
     expect(data.recentIndicators.length).toBeGreaterThan(0);
   });
+
+  it('filters live scans by timeRange and syncs selectedScanId across KPIs and radar', () => {
+    const scanOld = analyzeThreat(
+      'CBI Cyber Cell Notice: Stay on WhatsApp video call and transfer Rs. 25,000 via UPI immediately.',
+    );
+    const scanRecent = analyzeThreat('Never share your OTP with anyone.');
+    expect(scanOld.success && scanRecent.success).toBe(true);
+    if (!scanOld.success || !scanRecent.success) return;
+
+    const threeDaysAgo = new Date(Date.now() - 3 * 24 * 60 * 60 * 1000).toISOString();
+    const oldResult = { ...scanOld.data, analyzedAt: threeDaysAgo };
+    const recentResult = { ...scanRecent.data, analyzedAt: new Date().toISOString() };
+
+    const last24h = getDashboardDataset({
+      mode: 'live',
+      region: 'Global',
+      category: 'All Categories',
+      timeRange: 'Last 24 Hours',
+      sessionScans: [{ result: recentResult }, { result: oldResult }],
+    });
+    expect(last24h.sessionCount).toBe(1);
+
+    const last7dSelectedOld = getDashboardDataset({
+      mode: 'live',
+      region: 'Global',
+      category: 'All Categories',
+      timeRange: 'Last 7 Days',
+      sessionScans: [{ result: recentResult }, { result: oldResult }],
+      selectedScanId: oldResult.scanId,
+    });
+    expect(last7dSelectedOld.sessionCount).toBe(2);
+    expect(last7dSelectedOld.riskRadar.overallScore).toBe(String(oldResult.riskScore));
+    expect(last7dSelectedOld.metrics.find((m) => m.id === 'risk-score')?.value).toBe(
+      `${oldResult.riskScore}/100`,
+    );
+    expect(last7dSelectedOld.detectionSequence.points.find((p) => p.activeNode)?.id).toBe(
+      oldResult.scanId,
+    );
+  });
+
+  it('scales sample volume by timeRange while keeping radar dimensions bounded 0-100', () => {
+    const sample24h = getDashboardDataset({
+      mode: 'sample',
+      region: 'Global',
+      category: 'All Categories',
+      timeRange: 'Last 24 Hours',
+    });
+    const sample30d = getDashboardDataset({
+      mode: 'sample',
+      region: 'Global',
+      category: 'All Categories',
+      timeRange: 'Last 30 Days',
+    });
+
+    expect(sample30d.detectionTrend.totalLabel).not.toBe(sample24h.detectionTrend.totalLabel);
+    for (const dim of sample30d.riskRadar.dimensions) {
+      expect(dim.score).toBeGreaterThanOrEqual(0);
+      expect(dim.score).toBeLessThanOrEqual(100);
+    }
+  });
 });

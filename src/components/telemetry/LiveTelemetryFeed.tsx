@@ -1,7 +1,7 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Activity, RefreshCw, Search, ShieldAlert } from 'lucide-react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Activity, Check, RefreshCw, Search, ShieldAlert } from 'lucide-react';
 import { RiskBadge } from '@/components/risk/risk-badge';
 import { redactSensitiveText } from '@/core/security/redaction';
 import { defangPreviewText } from '@/core/security/safe-url';
@@ -22,6 +22,25 @@ export function LiveTelemetryFeed({ onTelemetryLoaded }: LiveTelemetryFeedProps)
 
   const [feed, setFeed] = useState<LiveTelemetryFeedResponse | null>(null);
   const [isRefreshing, setIsRefreshing] = useState(false);
+  const [loadedId, setLoadedId] = useState<string | null>(null);
+  const loadFeedbackTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (loadFeedbackTimerRef.current) {
+        clearTimeout(loadFeedbackTimerRef.current);
+      }
+    };
+  }, []);
+
+  const handleLoadIndicator = (item: TelemetryIocItem) => {
+    setSearchQuery(item.indicator);
+    setLoadedId(item.id);
+    if (loadFeedbackTimerRef.current) {
+      clearTimeout(loadFeedbackTimerRef.current);
+    }
+    loadFeedbackTimerRef.current = setTimeout(() => setLoadedId(null), 2000);
+  };
 
   const fetchTelemetry = useCallback(
     async (refresh: boolean) => {
@@ -95,10 +114,7 @@ export function LiveTelemetryFeed({ onTelemetryLoaded }: LiveTelemetryFeedProps)
   }, [scans, feed]);
 
   return (
-    <section
-      aria-label="Live Attack Telemetry Feed"
-      className="cs-card mt-3 p-3.5"
-    >
+    <section aria-label="Live Attack Telemetry Feed" className="cs-card mt-3 p-3.5">
       <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-2">
           <Activity className="h-3.5 w-3.5 text-[#2CE0D6]" aria-hidden="true" />
@@ -142,13 +158,11 @@ export function LiveTelemetryFeed({ onTelemetryLoaded }: LiveTelemetryFeedProps)
               <div>
                 <div className="flex items-center justify-between gap-2">
                   <RiskBadge level={item.severity} />
-                  <span className="cs-mono-meta rounded bg-[#0E1B1D] px-1.5 py-0.5 text-[9px] uppercase text-[#7D8587]">
+                  <span className="cs-mono-meta rounded bg-[#0E1B1D] px-1.5 py-0.5 text-[9px] text-[#7D8587] uppercase">
                     {item.iocType}
                   </span>
                 </div>
-                <p className="mt-1.5 line-clamp-1 font-medium text-[#E6EBEB]">
-                  {item.threatLabel}
-                </p>
+                <p className="mt-1.5 line-clamp-1 font-medium text-[#E6EBEB]">{item.threatLabel}</p>
                 <p
                   className="cs-mono-meta mt-1 truncate text-[10px] text-[#37E5DB]"
                   title={item.indicator}
@@ -161,11 +175,20 @@ export function LiveTelemetryFeed({ onTelemetryLoaded }: LiveTelemetryFeedProps)
                 <span className="truncate">{item.source}</span>
                 <button
                   type="button"
-                  onClick={() => setSearchQuery(item.indicator)}
+                  onClick={() => handleLoadIndicator(item)}
                   className="inline-flex shrink-0 items-center gap-1 text-[#19C0BA] hover:text-[#37E5DB]"
                 >
-                  <Search className="h-2.5 w-2.5" aria-hidden="true" />
-                  <span>Load</span>
+                  {loadedId === item.id ? (
+                    <>
+                      <Check className="h-2.5 w-2.5" aria-hidden="true" />
+                      <span>Loaded</span>
+                    </>
+                  ) : (
+                    <>
+                      <Search className="h-2.5 w-2.5" aria-hidden="true" />
+                      <span>Load</span>
+                    </>
+                  )}
                 </button>
               </div>
             </div>

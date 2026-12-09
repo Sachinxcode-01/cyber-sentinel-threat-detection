@@ -14,6 +14,7 @@ export function DashboardDataProvider({ children }: { children: ReactNode }) {
   const category = useWorkspaceStore((s) => s.category);
   const timeRange = useWorkspaceStore((s) => s.timeRange);
   const sessionScans = useSessionScanStore((s) => s.scans);
+  const latestScanId = useSessionScanStore((s) => s.latestScanId);
 
   const dataset = useMemo(
     () =>
@@ -23,13 +24,12 @@ export function DashboardDataProvider({ children }: { children: ReactNode }) {
         category,
         timeRange,
         sessionScans,
+        selectedScanId: latestScanId,
       }),
-    [dataMode, region, category, timeRange, sessionScans],
+    [dataMode, region, category, timeRange, sessionScans, latestScanId],
   );
 
-  return (
-    <DashboardDataContext.Provider value={dataset}>{children}</DashboardDataContext.Provider>
-  );
+  return <DashboardDataContext.Provider value={dataset}>{children}</DashboardDataContext.Provider>;
 }
 
 export function useDashboardData(): DashboardDataset {

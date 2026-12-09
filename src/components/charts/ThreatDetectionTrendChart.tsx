@@ -1,14 +1,6 @@
 'use client';
 
-import {
-  Bar,
-  BarChart,
-  Cell,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from 'recharts';
+import { Bar, BarChart, Cell, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import type { TrendBarPoint } from '@/types/dashboard';
 
 interface ThreatDetectionTrendChartProps {
@@ -25,11 +17,14 @@ export function ThreatDetectionTrendChart({
   isIllustrative = false,
 }: ThreatDetectionTrendChartProps) {
   const maxVal = Math.max(...bars.map((b) => b.events), 0);
+  const sampleTop = Math.max(800, Math.ceil(maxVal * 1.15));
+  const sampleMid = Math.round(sampleTop / 2);
   const liveTop = Math.max(2, Math.ceil(maxVal * 1.25));
   const liveMid = Math.max(1, Math.round(liveTop / 2));
-  const yTicks = isIllustrative ? [0, 400, 800] : [0, liveMid, liveTop];
+  const yTicks = isIllustrative ? [0, sampleMid, sampleTop] : [0, liveMid, liveTop];
   const yFormatter = isIllustrative
-    ? (v: number) => (v === 0 ? '0' : v >= 600 ? '1M' : '500K')
+    ? (v: number) =>
+        v === 0 ? '0' : v >= 1000 ? `${(v / 1000).toFixed(1)}K` : v >= 600 ? '1M' : '500K'
     : (v: number) => String(v);
   return (
     <div className="flex flex-col gap-2">
@@ -42,7 +37,11 @@ export function ThreatDetectionTrendChart({
 
       <div className="h-26 w-full">
         <ResponsiveContainer width="100%" height="100%" minWidth={180} minHeight={96}>
-          <BarChart data={bars} margin={{ top: 6, right: 2, left: -24, bottom: 0 }} barCategoryGap={3}>
+          <BarChart
+            data={bars}
+            margin={{ top: 6, right: 2, left: -24, bottom: 0 }}
+            barCategoryGap={3}
+          >
             <XAxis
               dataKey="time"
               tickLine={false}
@@ -54,7 +53,7 @@ export function ThreatDetectionTrendChart({
               tickLine={false}
               axisLine={false}
               tick={{ fill: '#8A9496', fontSize: 9 }}
-              domain={isIllustrative ? [0, 800] : [0, liveTop]}
+              domain={isIllustrative ? [0, sampleTop] : [0, liveTop]}
               tickFormatter={yFormatter}
               ticks={yTicks}
             />

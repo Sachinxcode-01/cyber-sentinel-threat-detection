@@ -12,6 +12,7 @@ import {
 import { authSignUpRateLimiter } from '@/core/security/rate-limit';
 import { registerSchema } from '@/features/auth/schemas/register.schema';
 import { ensureUserProfileAndPreferences } from '@/features/auth/services/profile-init.server';
+import { sendWelcomeEmailIfEligible } from '@/features/auth/services/welcome-email.server';
 import type { AuthActionResult } from '@/features/auth/types/auth.types';
 import { createClient } from '@/lib/supabase/server';
 
@@ -113,6 +114,10 @@ export async function signUpAction(input: {
       } = await supabase.auth.getUser();
       if (user) {
         await ensureUserProfileAndPreferences(supabase, user);
+        await sendWelcomeEmailIfEligible(supabase, user, {
+          isExplicitSignup: true,
+          appUrl: origin,
+        });
         return {
           ok: true,
           data: {

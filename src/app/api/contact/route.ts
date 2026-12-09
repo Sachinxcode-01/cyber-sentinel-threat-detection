@@ -7,6 +7,12 @@ import {
   isSameOriginRequest,
 } from '@/core/security/request-guards';
 import { contactFormSchema } from '@/lib/contact-schema';
+import {
+  buildContactConfirmationEmail,
+  buildContactDeskAlertEmail,
+} from '@/services/email/email-templates';
+import { sendCyberSentinelEmail } from '@/services/email/mailer.service';
+import { loadSmtpConfig, resolveAppWebsiteUrl } from '@/services/email/smtp.config';
 
 const contactRateLimiter = new SlidingWindowRateLimiter(60_000, 10);
 
@@ -71,6 +77,40 @@ export async function POST(request: Request) {
     }
 
     const referenceId = `CS-${randomBytes(3).toString('hex').toUpperCase()}`;
+    const receivedAt = new Date().toISOString();
+    const appUrl = resolveAppWebsiteUrl();
+    const smtpConfig = loadSmtpConfig();
+
+    let emailDispatched = false;
+    if (smtpConfig) {
+      const confirmationContent = buildContactConfirmationEmail({
+        referenceId,
+        submission: validated.data,
+        appUrl,
+        receivedAtIso: receivedAt,
+      });
+      const deskAlertContent = buildContactDeskAlertEmail({
+        referenceId,
+        submission: validated.data,
+        appUrl,
+        receivedAtIso: receivedAt,
+      });
+
+      const [deskResult, userResult] = await Promise.all([
+        sendCyberSentinelEmail({
+          to: smtpConfig.supportInbox,
+          replyTo: validated.data.email,
+          content: deskAlertContent,
+        }),
+        sendCyberSentinelEmail({
+          to: validated.data.email,
+          replyTo: smtpConfig.supportInbox,
+          content: confirmationContent,
+        }),
+      ]);
+
+      emailDispatched = deskResult.sent || userResult.sent;
+    }
 
     return NextResponse.json(
       {
@@ -78,7 +118,8 @@ export async function POST(request: Request) {
         data: {
           referenceId,
           category: validated.data.category,
-          receivedAt: new Date().toISOString(),
+          receivedAt,
+          emailDispatched,
         },
       },
       { status: 201, headers: { 'Cache-Control': 'no-store' } },

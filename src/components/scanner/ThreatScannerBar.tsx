@@ -26,7 +26,12 @@ import { cn } from '@/lib/utils';
 
 gsap.registerPlugin(useGSAP);
 
-export const SAMPLE_THREAT_PRESETS: Array<{ id: string; label: string; category: string; value: string }> = [
+export const SAMPLE_THREAT_PRESETS: Array<{
+  id: string;
+  label: string;
+  category: string;
+  value: string;
+}> = [
   {
     id: 'digital-arrest-upi',
     label: '1. Digital Arrest + TRAI & UPI',
@@ -38,8 +43,7 @@ export const SAMPLE_THREAT_PRESETS: Array<{ id: string; label: string; category:
     id: 'typosquat-banking-url',
     label: '2. Typosquatted Banking URL',
     category: 'URL Phishing',
-    value:
-      'https://sbi-kyc.paypa1-verify.xyz/auth/login?session=94821',
+    value: 'https://sbi-kyc.paypa1-verify.xyz/auth/login?session=94821',
   },
   {
     id: 'banking-trojan-apk',
@@ -56,8 +60,7 @@ const SAMPLE_PROMPTS: Record<ScannerMode, string> = {
     'Dear Customer, your SBI YONO KYC is suspended. Verify via https://sbi-kyc.paypa1-verify.xyz/auth/login and share your OTP immediately.',
   email:
     'From: "SBI Support" <alert@sbi-kyc-portal.example>\nSubject: Urgent KYC Suspension\n\nDear Customer, your SBI YONO KYC is suspended. Verify via https://sbi-kyc.paypa1-verify.xyz/auth/login and share your OTP immediately.',
-  sms:
-    'Dear Customer, your electricity connection will be disconnected tonight at 9:30 PM. Update bill via http://power-desk-pay.example and enter your OTP.',
+  sms: 'Dear Customer, your electricity connection will be disconnected tonight at 9:30 PM. Update bill via http://power-desk-pay.example and enter your OTP.',
   whatsapp:
     'Hi, I am HR manager recruiting for part-time online job from home. Earn Rs 5000 daily liking videos on Telegram. Pay registration fee Rs 500 to start.',
   url: SAMPLE_THREAT_PRESETS[1]!.value,
@@ -71,7 +74,8 @@ const QUICK_EXAMPLES: { label: string; value: string }[] = [
   { label: 'Trojan APK + C2', value: SAMPLE_THREAT_PRESETS[2]!.value },
   {
     label: 'Legitimate Notice',
-    value: 'Security reminder: Never share your OTP, UPI PIN, or password with anyone claiming to be bank staff.',
+    value:
+      'Security reminder: Never share your OTP, UPI PIN, or password with anyone claiming to be bank staff.',
   },
 ];
 
@@ -88,7 +92,6 @@ export function ThreatScannerBar({
   showInlineVerdict = true,
   className,
 }: ThreatScannerBarProps) {
-  const searchQuery = useWorkspaceStore((s) => s.searchQuery);
   const setSearchQuery = useWorkspaceStore((s) => s.setSearchQuery);
   const dataMode = useWorkspaceStore((s) => s.dataMode);
   const setDataMode = useWorkspaceStore((s) => s.setDataMode);
@@ -112,22 +115,29 @@ export function ThreatScannerBar({
   const abortControllerRef = useRef<AbortController | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const formRef = useRef<HTMLFormElement>(null);
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
   const verdictRef = useRef<HTMLDivElement>(null);
 
   const activeScan: ScanResult | null =
     scans.find((s) => s.result.scanId === latestScanId)?.result ?? null;
 
   useEffect(() => {
-    if (searchQuery) {
+    if (useWorkspaceStore.getState().searchQuery) {
       setSearchQuery('');
     }
     return useWorkspaceStore.subscribe((state) => {
       if (state.searchQuery) {
         setValue(state.searchQuery);
         setSearchQuery('');
+        setLocalError(null);
+        clearError();
+        if (typeof containerRef.current?.scrollIntoView === 'function') {
+          containerRef.current.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+        textareaRef.current?.focus({ preventScroll: true });
       }
     });
-  }, [searchQuery, setSearchQuery]);
+  }, [setSearchQuery, clearError]);
 
   useEffect(() => {
     return () => {
@@ -269,7 +279,7 @@ export function ThreatScannerBar({
               key={ex.label}
               type="button"
               onClick={() => handleLoadSample(ex.value)}
-              className="rounded-[5px] border border-[#1B2D30] bg-[#0B1517] px-2 py-0.5 text-[10.5px] text-[#B8C1C2] transition-colors hover:border-[#19C0BA] hover:text-[#37E5DB] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#19C0BA]"
+              className="rounded-[5px] border border-[#1B2D30] bg-[#0B1517] px-2 py-0.5 text-[10.5px] text-[#B8C1C2] transition-colors hover:border-[#19C0BA] hover:text-[#37E5DB] focus-visible:ring-1 focus-visible:ring-[#19C0BA] focus-visible:outline-none"
             >
               {ex.label}
             </button>
@@ -303,6 +313,7 @@ export function ThreatScannerBar({
             Paste a suspicious message, URL or application link
           </label>
           <textarea
+            ref={textareaRef}
             id={`scanner-input-${mode}`}
             rows={compact ? 1 : 4}
             dir="auto"
@@ -332,7 +343,7 @@ export function ThreatScannerBar({
             }}
             placeholder="Paste a suspicious message, URL or application link..."
             className={cn(
-              'cs-scanner-textarea w-full resize-none rounded-sm bg-transparent text-[12.5px] leading-relaxed text-[#FBFBFB] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#19C0BA]/60',
+              'cs-scanner-textarea w-full resize-none rounded-sm bg-transparent text-[12.5px] leading-relaxed text-[#FBFBFB] focus-visible:ring-1 focus-visible:ring-[#19C0BA]/60 focus-visible:outline-none',
               compact ? 'min-h-6 py-0.5' : 'min-h-22',
             )}
           />
@@ -354,7 +365,7 @@ export function ThreatScannerBar({
                 type="button"
                 onClick={() => handleLoadSample()}
                 disabled={isScanning}
-                className="inline-flex items-center gap-1 rounded-l-[5px] border border-[#1B2D30] bg-[#0C1719] px-2 py-0.5 text-[10.5px] text-[#C5CDCE] transition-colors hover:border-[#19C0BA] hover:text-[#37E5DB] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#19C0BA] disabled:opacity-50"
+                className="inline-flex items-center gap-1 rounded-l-[5px] border border-[#1B2D30] bg-[#0C1719] px-2 py-0.5 text-[10.5px] text-[#C5CDCE] transition-colors hover:border-[#19C0BA] hover:text-[#37E5DB] focus-visible:ring-1 focus-visible:ring-[#19C0BA] focus-visible:outline-none disabled:opacity-50"
               >
                 <span>+ Sample input</span>
               </button>
@@ -364,7 +375,7 @@ export function ThreatScannerBar({
                     type="button"
                     aria-label="Sample threat scenarios"
                     disabled={isScanning}
-                    className="inline-flex items-center rounded-r-[5px] border border-l-0 border-[#1B2D30] bg-[#0C1719] px-1 py-0.5 text-[#9A9E9F] transition-colors hover:border-[#19C0BA] hover:text-[#37E5DB] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#19C0BA] disabled:opacity-50"
+                    className="inline-flex items-center rounded-r-[5px] border border-l-0 border-[#1B2D30] bg-[#0C1719] px-1 py-0.5 text-[#9A9E9F] transition-colors hover:border-[#19C0BA] hover:text-[#37E5DB] focus-visible:ring-1 focus-visible:ring-[#19C0BA] focus-visible:outline-none disabled:opacity-50"
                   >
                     <ChevronDown className="h-3 w-3" aria-hidden="true" />
                   </button>
@@ -403,7 +414,7 @@ export function ThreatScannerBar({
 
           <Link
             href="/assistant"
-            className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[#B8C1C2] transition-colors hover:text-[#37E5DB] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#19C0BA]"
+            className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[#B8C1C2] transition-colors hover:text-[#37E5DB] focus-visible:ring-1 focus-visible:ring-[#19C0BA] focus-visible:outline-none"
           >
             <ShieldCheck className="h-3.5 w-3.5 text-[#19C0BA]" aria-hidden="true" />
             <span>Cybersecurity Assistant</span>
@@ -417,7 +428,7 @@ export function ThreatScannerBar({
           ? 'Threat analysis in progress.'
           : activeScan
             ? `Analysis complete. Indicator risk score ${activeScan.riskScore} out of 100, classified as ${activeScan.riskLevel}. ${activeScan.findings.length} indicators found.`
-            : cancelledNotice ?? ''}
+            : (cancelledNotice ?? '')}
       </div>
 
       {/* Validation error feedback (never clears user input) */}
@@ -472,14 +483,14 @@ export function ThreatScannerBar({
             <button
               type="button"
               onClick={clearActiveReport}
-              className="inline-flex items-center gap-1 rounded-[5px] border border-[#1B2C2F] bg-[#0B1416] px-2 py-1 text-[10.5px] text-[#9A9E9F] transition-colors hover:text-[#FBFBFB] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#19C0BA]"
+              className="inline-flex items-center gap-1 rounded-[5px] border border-[#1B2C2F] bg-[#0B1416] px-2 py-1 text-[10.5px] text-[#9A9E9F] transition-colors hover:text-[#FBFBFB] focus-visible:ring-1 focus-visible:ring-[#19C0BA] focus-visible:outline-none"
             >
               <RotateCcw className="h-3 w-3" aria-hidden="true" />
               <span>Reset</span>
             </button>
             <Link
               href={activeScan.inputType === 'url' ? '/scan/url' : '/scan'}
-              className="inline-flex items-center gap-1 rounded-[5px] border border-[#1E3B3E] bg-[#132728] px-2.5 py-1 text-[10.5px] font-medium text-[#37E5DB] transition-colors hover:bg-[#193537] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#19C0BA]"
+              className="inline-flex items-center gap-1 rounded-[5px] border border-[#1E3B3E] bg-[#132728] px-2.5 py-1 text-[10.5px] font-medium text-[#37E5DB] transition-colors hover:bg-[#193537] focus-visible:ring-1 focus-visible:ring-[#19C0BA] focus-visible:outline-none"
             >
               <span>Full Analysis Report</span>
               <ArrowRight className="h-3 w-3" aria-hidden="true" />

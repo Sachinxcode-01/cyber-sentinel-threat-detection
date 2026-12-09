@@ -25,7 +25,10 @@ additional_redirect_urls = [
   "http://localhost:3000/reset-password",
   "http://127.0.0.1:3100/auth/callback",
   "http://127.0.0.1:3100/auth/confirm",
-  "http://127.0.0.1:3100/reset-password"
+  "http://127.0.0.1:3100/reset-password",
+  "https://cyber-sentinel-threat-detection.vercel.app/auth/callback",
+  "https://cyber-sentinel-threat-detection.vercel.app/auth/confirm",
+  "https://cyber-sentinel-threat-detection.vercel.app/reset-password"
 ]
 jwt_expiry = 3600
 enable_refresh_token_rotation = true
@@ -37,6 +40,62 @@ minimum_password_length = 12
 enable_signup = true
 double_confirm_changes = true
 enable_confirmations = true
+
+[auth.email.smtp]
+enabled = true
+host = "smtp.gmail.com"
+port = 465
+user = "env(SMTP_USER)"
+pass = "env(SMTP_PASS)"
+admin_email = "heyyysachiii88@gmail.com"
+sender_name = "CyberSentinel"
+
+[auth.email.template.confirmation]
+subject = "Confirm your CyberSentinel account"
+content_path = "./supabase/templates/confirm-signup.html"
+
+[auth.email.template.recovery]
+subject = "Reset your CyberSentinel password"
+content_path = "./supabase/templates/reset-password.html"
+
+[auth.email.template.email_change]
+subject = "Confirm your CyberSentinel email update"
+content_path = "./supabase/templates/change-email.html"
+
+[auth.email.notification.password_changed]
+enabled = true
+subject = "Security alert: Your CyberSentinel password was changed"
+content_path = "./supabase/templates/password-changed-notification.html"
+
+[auth.email.notification.email_changed]
+enabled = true
+subject = "Security alert: Your CyberSentinel email address was changed"
+content_path = "./supabase/templates/email-changed-notification.html"
+
+[auth.email.notification.phone_changed]
+enabled = true
+subject = "Security alert: Your CyberSentinel phone number was changed"
+content_path = "./supabase/templates/phone-changed-notification.html"
+
+[auth.email.notification.identity_linked]
+enabled = true
+subject = "Security notice: New sign-in method linked to CyberSentinel"
+content_path = "./supabase/templates/identity-linked-notification.html"
+
+[auth.email.notification.identity_unlinked]
+enabled = true
+subject = "Security alert: Sign-in method removed from CyberSentinel"
+content_path = "./supabase/templates/identity-unlinked-notification.html"
+
+[auth.email.notification.mfa_factor_enrolled]
+enabled = true
+subject = "Security notice: New MFA method added to CyberSentinel"
+content_path = "./supabase/templates/mfa-factor-enrolled-notification.html"
+
+[auth.email.notification.mfa_factor_unenrolled]
+enabled = true
+subject = "Security alert: MFA method removed from CyberSentinel"
+content_path = "./supabase/templates/mfa-factor-unenrolled-notification.html"
 
 [auth.external.google]
 enabled = false

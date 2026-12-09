@@ -85,8 +85,14 @@ export function ScamActivityChart({
             return (
               <g
                 key={pt.slot}
+                tabIndex={0}
+                role="img"
+                aria-label={`Slot ${pt.slot}: ${pt.value}${isIllustrative ? ' (sample)' : ''}`}
+                className="cursor-pointer focus:outline-none"
                 onMouseEnter={() => setHoveredIdx(idx)}
                 onMouseLeave={() => setHoveredIdx(null)}
+                onFocus={() => setHoveredIdx(idx)}
+                onBlur={() => setHoveredIdx(null)}
               >
                 <rect
                   x={x}

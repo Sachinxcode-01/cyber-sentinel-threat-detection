@@ -3,11 +3,7 @@ import type { RiskLevel, ThreatCategory } from '@/core/detection/types';
 export type DataMode = 'live' | 'sample' | 'empty';
 
 export type ScanCategoryFilter =
-  | 'All Categories'
-  | 'Phishing'
-  | 'Deceptive URLs'
-  | 'Digital Arrest'
-  | 'Malicious Apps';
+  'All Categories' | 'Phishing' | 'Deceptive URLs' | 'Digital Arrest' | 'Malicious Apps';
 
 export type RegionFilter = 'Global' | 'Asia Pacific' | 'India' | 'North America' | 'Europe';
 
@@ -44,6 +40,7 @@ export interface TrendBarPoint {
 }
 
 export interface SequenceTimelinePoint {
+  id?: string;
   time: string;
   flagged: number;
   cleared: number;

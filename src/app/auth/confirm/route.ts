@@ -6,6 +6,7 @@ import { sanitizeRedirectPath } from '@/core/auth/redirect-policy';
 import { SESSION_CACHE_HEADERS } from '@/core/auth/session-policy';
 import { getTrustedCallbackOrigin } from '@/core/security/origin-validation';
 import { ensureUserProfileAndPreferences } from '@/features/auth/services/profile-init.server';
+import { sendWelcomeEmailIfEligible } from '@/features/auth/services/welcome-email.server';
 import {
   applyPendingCookies,
   createClient,
@@ -69,6 +70,12 @@ export async function GET(request: Request) {
 
   if (user) {
     await ensureUserProfileAndPreferences(supabase, user);
+    if (rawType === 'signup') {
+      await sendWelcomeEmailIfEligible(supabase, user, {
+        isExplicitSignup: true,
+        appUrl: redirectOrigin,
+      });
+    }
   }
 
   if (rawType === 'recovery') {

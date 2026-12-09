@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { ThreatScannerBar } from '@/components/scanner/ThreatScannerBar';
 import { useSessionScanStore } from '@/stores/session-scan.store';
@@ -9,6 +9,7 @@ describe('ThreatScannerBar Phase 02 integration', () => {
   beforeEach(() => {
     useSessionScanStore.getState().resetSession();
     useWorkspaceStore.getState().setDataMode('live');
+    useWorkspaceStore.getState().setSearchQuery('');
   });
 
   it('shows validation error on empty submission without clearing non-empty invalid input', () => {
@@ -35,5 +36,20 @@ describe('ThreatScannerBar Phase 02 integration', () => {
 
     fireEvent.click(screen.getByRole('button', { name: /reset/i }));
     expect(useSessionScanStore.getState().latestScanId).toBeNull();
+  });
+
+  it('loads searchQuery from workspace store, clears it, and focuses the scanner input', () => {
+    render(<ThreatScannerBar mode="unified" />);
+    const textarea = screen.getByPlaceholderText(
+      /paste a suspicious message, url or application link/i,
+    ) as HTMLTextAreaElement;
+
+    act(() => {
+      useWorkspaceStore.getState().setSearchQuery('hxxps://sbi-kyc-verify-portal.xyz/auth/otp');
+    });
+
+    expect(textarea.value).toBe('hxxps://sbi-kyc-verify-portal.xyz/auth/otp');
+    expect(useWorkspaceStore.getState().searchQuery).toBe('');
+    expect(document.activeElement).toBe(textarea);
   });
 });
