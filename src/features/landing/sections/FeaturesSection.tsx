@@ -177,7 +177,7 @@ function FeaturePreview({ type }: { type: BentoFeatureItem['visualType'] }) {
 
 export function FeaturesSection() {
   return (
-    <section id="features" aria-labelledby="features-heading" className="py-16 md:py-22">
+    <section id="features" aria-labelledby="features-heading" className="scroll-mt-20 py-16 md:py-22">
       <div className="mx-auto max-w-340 px-4 md:px-8">
         <div id="features-heading">
           <SectionHeading

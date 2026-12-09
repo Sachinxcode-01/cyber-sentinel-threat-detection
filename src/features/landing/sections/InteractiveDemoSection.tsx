@@ -137,7 +137,7 @@ export function InteractiveDemoSection() {
   };
 
   return (
-    <section id="interactive-demo" aria-labelledby="demo-heading" className="py-16 md:py-22">
+    <section id="interactive-demo" aria-labelledby="demo-heading" className="scroll-mt-20 py-16 md:py-22">
       <div className="mx-auto max-w-340 px-4 md:px-8">
         <div id="demo-heading">
           <SectionHeading

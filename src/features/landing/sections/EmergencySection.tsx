@@ -18,7 +18,7 @@ export function EmergencySection() {
     <section
       id="emergency"
       aria-labelledby="emergency-heading"
-      className="py-16 md:py-22"
+      className="scroll-mt-20 py-16 md:py-22"
     >
       <div className="mx-auto max-w-340 px-4 md:px-8">
         <div className="rounded-2xl border border-[#3E2225] bg-linear-to-b from-[#130A0C] to-[#08090B] p-6 md:p-8">

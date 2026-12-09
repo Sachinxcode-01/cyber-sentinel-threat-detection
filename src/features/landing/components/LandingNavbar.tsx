@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { LayoutGrid, LogIn, Menu, ScanSearch, X } from 'lucide-react';
+import { LayoutGrid, LogIn, Menu, PhoneCall, ScanSearch, X } from 'lucide-react';
 import { CyberSentinelLogo } from '@/components/branding/CyberSentinelLogo';
 import { AccountMenu } from '@/components/navigation/account-menu';
 import { LANDING_NAV_ITEMS } from '@/features/landing/content/landing-content';
@@ -18,7 +18,7 @@ const SECTION_IDS = LANDING_NAV_ITEMS.map((item) => item.sectionId).filter(
 export function LandingNavbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const { isScrolled, activeSectionId } = useScrollProgress(SECTION_IDS);
-  const { user, isLoading: authLoading, signOut } = useSupabaseAuth();
+  const { user, signOut } = useSupabaseAuth();
 
   useEffect(() => {
     if (!mobileOpen) return;
@@ -36,11 +36,11 @@ export function LandingNavbar() {
       className={cn(
         'sticky top-0 z-40 w-full transition-colors duration-200',
         isScrolled
-          ? 'border-b border-[#182A2D] bg-[#020607]/92 backdrop-blur-md'
-          : 'border-b border-[#111B1D]/70 bg-[#020607]/75 backdrop-blur-xs',
+          ? 'border-b border-[#182A2D] bg-[#020607]/94 backdrop-blur-md'
+          : 'border-b border-[#111B1D]/70 bg-[#020607]/82 backdrop-blur-sm',
       )}
     >
-      <div className="mx-auto flex h-16 max-w-340 items-center justify-between gap-4 px-4 md:px-8">
+      <div className="mx-auto flex h-16 max-w-340 items-center justify-between gap-3 px-4 md:px-8">
         {/* Brand Identity */}
         <Link
           href="/"
@@ -58,7 +58,10 @@ export function LandingNavbar() {
         </Link>
 
         {/* Primary Desktop Anchor Navigation */}
-        <nav aria-label="Landing page sections" className="hidden items-center gap-1 lg:flex">
+        <nav
+          aria-label="Landing page sections"
+          className="hidden items-center gap-0.5 lg:flex xl:gap-1"
+        >
           {LANDING_NAV_ITEMS.map((item) => {
             const active = activeSectionId === item.sectionId;
             return (
@@ -67,31 +70,32 @@ export function LandingNavbar() {
                 href={item.href}
                 aria-current={active ? 'location' : undefined}
                 className={cn(
-                  'rounded-md px-2.5 py-1.5 text-[12px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#19C0BA]',
+                  'relative whitespace-nowrap rounded-md px-2.5 py-1.5 text-[12px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#19C0BA]',
                   active
                     ? 'bg-[#102325] text-[#37E5DB]'
-                    : 'text-[#9A9E9F] hover:bg-[#0B1416] hover:text-[#FBFBFB]',
+                    : 'text-[#A8B2B4] hover:bg-[#0B1416] hover:text-[#FBFBFB]',
                 )}
               >
                 {item.label}
+                {active && (
+                  <span
+                    aria-hidden="true"
+                    className="absolute inset-x-2.5 -bottom-px h-0.5 rounded-full bg-[#37E5DB]"
+                  />
+                )}
               </a>
             );
           })}
         </nav>
 
-        {/* Right-side Actions (Auth-Aware) */}
-        <div className="hidden items-center gap-2 md:flex">
-          {authLoading ? (
-            <div
-              aria-hidden="true"
-              className="h-8 w-20 animate-pulse rounded-lg border border-[#1C292B] bg-[#0B1113]"
-            />
-          ) : user ? (
+        {/* Desktop & Tablet Actions (render crisp Sign In immediately without blank skeleton box) */}
+        <div className="hidden shrink-0 items-center gap-2 md:flex">
+          {user ? (
             <AccountMenu user={user} onClientSignOut={signOut} />
           ) : (
             <Link
               href="/login"
-              className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-[#1C292B] bg-[#0B1113] px-3 text-[12px] font-medium text-[#DDE4E4] transition-colors hover:border-[#19C0BA] hover:text-[#37E5DB] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#19C0BA]"
+              className="inline-flex h-8 whitespace-nowrap items-center gap-1.5 rounded-lg border border-[#1C292B] bg-[#0B1113] px-3 text-[12px] font-medium text-[#DDE4E4] transition-colors hover:border-[#19C0BA] hover:text-[#37E5DB] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#19C0BA]"
             >
               <LogIn className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Sign In</span>
@@ -101,7 +105,7 @@ export function LandingNavbar() {
           <Link
             href="/dashboard"
             onClick={() => trackLandingInteraction('dashboard_clicked', { source: 'navbar' })}
-            className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-[#1E3B3E] bg-[#0D1A1C] px-3 text-[12px] font-medium text-[#E6EBEB] transition-colors hover:border-[#19C0BA] hover:text-[#37E5DB] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#19C0BA]"
+            className="inline-flex h-8 whitespace-nowrap items-center gap-1.5 rounded-lg border border-[#1E3B3E] bg-[#0D1A1C] px-3 text-[12px] font-medium text-[#E6EBEB] transition-colors hover:border-[#19C0BA] hover:text-[#37E5DB] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#19C0BA]"
           >
             <LayoutGrid className="h-3.5 w-3.5 text-[#19C0BA]" aria-hidden="true" />
             <span>Launch Dashboard</span>
@@ -110,19 +114,19 @@ export function LandingNavbar() {
           <Link
             href="/scan"
             onClick={() => trackLandingInteraction('hero_scan_clicked', { source: 'navbar' })}
-            className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-[#19C0BA] px-3 text-[12px] font-medium text-[#020607] transition-colors hover:bg-[#37E5DB] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#37E5DB]"
+            className="inline-flex h-8 whitespace-nowrap items-center gap-1.5 rounded-lg bg-[#19C0BA] px-3 text-[12px] font-medium text-[#020607] transition-colors hover:bg-[#37E5DB] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#37E5DB]"
           >
             <ScanSearch className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Start Free Scan</span>
           </Link>
         </div>
 
-        {/* Mobile Menu Button */}
-        <div className="flex items-center gap-2 md:hidden">
+        {/* Mobile & Tablet Menu Controls (< 1024px) */}
+        <div className="flex shrink-0 items-center gap-2 lg:hidden">
           <Link
             href="/scan"
             onClick={() => trackLandingInteraction('hero_scan_clicked', { source: 'navbar_mobile' })}
-            className="inline-flex h-8 items-center gap-1 rounded-lg bg-[#19C0BA] px-2.5 text-[11.5px] font-medium text-[#020607]"
+            className="inline-flex h-8 items-center gap-1 rounded-lg bg-[#19C0BA] px-2.5 text-[11.5px] font-medium text-[#020607] md:hidden"
           >
             <ScanSearch className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Scan</span>
@@ -133,36 +137,45 @@ export function LandingNavbar() {
             aria-controls="landing-mobile-menu"
             aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
             onClick={() => setMobileOpen((prev) => !prev)}
-            className="flex h-9 w-9 items-center justify-center rounded-lg border border-[#1C292B] bg-[#0B1113] text-[#E6EBEB] hover:border-[#19C0BA]"
+            className="flex h-9 w-9 items-center justify-center rounded-lg border border-[#1C292B] bg-[#0B1113] text-[#E6EBEB] transition-colors hover:border-[#19C0BA] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#19C0BA]"
           >
             {mobileOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
           </button>
         </div>
       </div>
 
-      {/* Accessible Mobile Drawer */}
+      {/* Accessible Mobile & Tablet Drawer (< 1024px) */}
       {mobileOpen && (
         <div
           id="landing-mobile-menu"
           role="dialog"
           aria-modal="true"
           aria-label="Mobile landing navigation"
-          className="border-t border-[#162528] bg-[#040A0C] px-4 py-4 md:hidden"
+          className="border-t border-[#162528] bg-[#040A0C]/98 px-4 py-4 backdrop-blur-md lg:hidden"
         >
-          <nav aria-label="Mobile sections" className="grid grid-cols-2 gap-1.5">
-            {LANDING_NAV_ITEMS.map((item) => (
-              <a
-                key={item.id}
-                href={item.href}
-                onClick={() => setMobileOpen(false)}
-                className="rounded-lg border border-[#142224] bg-[#091113] px-3 py-2 text-[12.5px] font-medium text-[#D8E0E0] hover:border-[#19C0BA] hover:text-[#37E5DB]"
-              >
-                {item.label}
-              </a>
-            ))}
+          <nav aria-label="Mobile sections" className="grid grid-cols-2 gap-1.5 sm:grid-cols-3">
+            {LANDING_NAV_ITEMS.map((item) => {
+              const active = activeSectionId === item.sectionId;
+              return (
+                <a
+                  key={item.id}
+                  href={item.href}
+                  aria-current={active ? 'location' : undefined}
+                  onClick={() => setMobileOpen(false)}
+                  className={cn(
+                    'rounded-lg border px-3 py-2 text-[12.5px] font-medium transition-colors',
+                    active
+                      ? 'border-[#19C0BA] bg-[#102325] text-[#37E5DB]'
+                      : 'border-[#142224] bg-[#091113] text-[#D8E0E0] hover:border-[#19C0BA] hover:text-[#37E5DB]',
+                  )}
+                >
+                  {item.label}
+                </a>
+              );
+            })}
           </nav>
 
-          <div className="mt-4 flex flex-col gap-2 border-t border-[#142224] pt-4">
+          <div className="mt-4 flex flex-col gap-2 border-t border-[#142224] pt-4 md:hidden">
             <Link
               href="/scan"
               onClick={() => {
@@ -184,6 +197,14 @@ export function LandingNavbar() {
             >
               <LayoutGrid className="h-4 w-4 text-[#19C0BA]" aria-hidden="true" />
               <span>Launch Dashboard</span>
+            </Link>
+            <Link
+              href="/emergency"
+              onClick={() => setMobileOpen(false)}
+              className="inline-flex min-h-10 items-center justify-center gap-2 rounded-lg border border-[#4A1C20] bg-[#2B1215] px-4 text-[13px] font-medium text-[#FCA5A5]"
+            >
+              <PhoneCall className="h-4 w-4" aria-hidden="true" />
+              <span>Emergency Help (India 1930)</span>
             </Link>
             {user ? (
               <div className="flex items-center justify-between rounded-lg border border-[#1C292B] bg-[#0A1214] px-3 py-2">

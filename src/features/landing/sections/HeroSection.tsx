@@ -61,7 +61,7 @@ export function HeroSection() {
       id="hero"
       ref={sectionRef}
       aria-labelledby="hero-heading"
-      className="relative overflow-hidden border-b border-[#111E20] bg-[#020607]/55 pt-10 pb-14 md:pt-14 md:pb-20"
+      className="relative scroll-mt-20 overflow-hidden border-b border-[#111E20] bg-[#020607]/55 pt-10 pb-14 md:pt-14 md:pb-20"
     >
       {/* Subtle atmospheric petroleum radial gradient */}
       <div
