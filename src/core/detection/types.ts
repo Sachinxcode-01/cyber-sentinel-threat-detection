@@ -279,7 +279,7 @@ export interface ThreatVectorScores {
 export interface DetectionModuleStatus {
   moduleId: 'url-reputation' | 'apk-analyzer' | 'nlp-coercion' | 'financial-verifier';
   label: string;
-  mode: 'live-api' | 'heuristic-fallback' | 'skipped';
+  mode: 'live-api' | 'local-deterministic' | 'heuristic-fallback' | 'skipped';
   detail: string;
 }
 

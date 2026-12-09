@@ -1,6 +1,5 @@
 import type {
   DetectionFinding,
-  DetectorContext,
   ExtractedCryptoAddress,
 } from '@/core/detection/types';
 import { SIGNAL_WEIGHTS } from '@/core/scoring/risk-weights';
@@ -234,12 +233,4 @@ export function extractAndVerifyFinancialHandles(
     cryptoAddresses,
     findings,
   };
-}
-
-export function runFinancialVerifier(ctx: DetectorContext): FinancialExtractionResult {
-  return extractAndVerifyFinancialHandles(
-    ctx.original,
-    false,
-    ctx.hasProtectiveGuidance || ctx.hasEducationalContext,
-  );
 }

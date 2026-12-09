@@ -3,7 +3,7 @@ import {
   extractEmailAddressParts,
 } from '@/core/email/reply-to-analyzer';
 import type { SenderAssessment, SenderIdentityMismatch } from '@/core/email/types';
-import { maskEmailAddress } from '@/core/security/sensitive-data-redaction';
+import { maskEmailAddress } from '@/core/security/redaction';
 import { analyzeBrandImpersonation } from '@/core/url/brand-similarity';
 import { parseDomainComponents } from '@/core/url/domain-parser';
 import { inspectUnicodeHostname } from '@/core/url/unicode-inspector';

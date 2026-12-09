@@ -1,5 +1,11 @@
 import { randomBytes } from 'node:crypto';
 import { z } from 'zod';
+import { isConfiguredEnvValue, normalizeEnvValue } from '@/config/env-utils';
+
+const optionalSecretSchema = z
+  .string()
+  .optional()
+  .transform((v) => (isConfiguredEnvValue(v) ? normalizeEnvValue(v) : ''));
 
 const booleanFlagSchema = z
   .string()
@@ -30,46 +36,19 @@ const serverEnvSchema = z.object({
   THREAT_FEEDS_LIVE_ENABLED: defaultTrueBooleanFlagSchema,
   RDAP_LOOKUP_ENABLED: defaultTrueBooleanFlagSchema,
   GOOGLE_SAFE_BROWSING_ENABLED: booleanFlagSchema,
-  GOOGLE_SAFE_BROWSING_API_KEY: z
-    .string()
-    .optional()
-    .transform((v) => v?.trim() ?? ''),
-  GOOGLE_SAFE_BROWSING_KEY: z
-    .string()
-    .optional()
-    .transform((v) => v?.trim() ?? ''),
+  GOOGLE_SAFE_BROWSING_API_KEY: optionalSecretSchema,
+  GOOGLE_SAFE_BROWSING_KEY: optionalSecretSchema,
   URLHAUS_ENABLED: booleanFlagSchema,
-  URLHAUS_AUTH_KEY: z
-    .string()
-    .optional()
-    .transform((v) => v?.trim() ?? ''),
-  MALWAREBAZAAR_AUTH_KEY: z
-    .string()
-    .optional()
-    .transform((v) => v?.trim() ?? ''),
-  VIRUSTOTAL_API_KEY: z
-    .string()
-    .optional()
-    .transform((v) => v?.trim() ?? ''),
-  PHISHTANK_API_KEY: z
-    .string()
-    .optional()
-    .transform((v) => v?.trim() ?? ''),
-  ALIENVAULT_OTX_API_KEY: z
-    .string()
-    .optional()
-    .transform((v) => v?.trim() ?? ''),
-  CHAINABUSE_API_KEY: z
-    .string()
-    .optional()
-    .transform((v) => v?.trim() ?? ''),
+  URLHAUS_AUTH_KEY: optionalSecretSchema,
+  MALWAREBAZAAR_AUTH_KEY: optionalSecretSchema,
+  VIRUSTOTAL_API_KEY: optionalSecretSchema,
+  PHISHTANK_API_KEY: optionalSecretSchema,
+  ALIENVAULT_OTX_API_KEY: optionalSecretSchema,
+  CHAINABUSE_API_KEY: optionalSecretSchema,
   REPUTATION_REQUEST_TIMEOUT_MS: boundedIntSchema(8000, 1000, 20000),
   REPUTATION_MAX_URL_LENGTH: boundedIntSchema(4096, 256, 16384),
   REPUTATION_MAX_CONCURRENT_REQUESTS: boundedIntSchema(2, 1, 5),
-  REPUTATION_CACHE_HMAC_SECRET: z
-    .string()
-    .optional()
-    .transform((v) => v?.trim() ?? ''),
+  REPUTATION_CACHE_HMAC_SECRET: optionalSecretSchema,
 });
 
 export interface ServerIntelligenceEnv {
@@ -96,6 +75,9 @@ const EPHEMERAL_CACHE_SECRET = randomBytes(32).toString('hex');
 export function loadServerEnvironment(
   envSource: Record<string, string | undefined> = process.env,
 ): ServerIntelligenceEnv {
+  if (typeof window !== 'undefined') {
+    throw new Error('environment.server.ts must never be imported in browser bundles.');
+  }
   const parsed = serverEnvSchema.safeParse(envSource);
   if (!parsed.success) {
     return {

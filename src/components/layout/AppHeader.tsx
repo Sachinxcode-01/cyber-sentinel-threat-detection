@@ -61,6 +61,7 @@ export function AppHeader({ onOpenMobileNav }: AppHeaderProps) {
   } = useWorkspaceStore();
 
   const scans = useSessionScanStore((s) => s.scans);
+  const selectScan = useSessionScanStore((s) => s.selectScan);
   const { user, isLoading: authLoading, signOut } = useSupabaseAuth();
   const [localSearch, setLocalSearch] = useState(searchQuery);
   const [searchError, setSearchError] = useState<string | null>(null);
@@ -291,21 +292,40 @@ export function AppHeader({ onOpenMobileNav }: AppHeaderProps) {
               </p>
             ) : (
               <div className="space-y-2">
-                {scans.slice(0, 3).map((s) => (
-                  <button
-                    key={s.result.scanId}
-                    type="button"
-                    onClick={() => router.push('/scan')}
-                    className="flex w-full items-center justify-between rounded-md border border-[#172628] bg-[#081012] px-2 py-1.5 text-left text-[11px] hover:border-[#19C0BA]"
-                  >
-                    <span className="truncate text-[#E6EBEB]">
-                      {s.result.categories.join(', ')}
-                    </span>
-                    <span className="cs-mono-meta ml-2 shrink-0 text-[#37E5DB]">
-                      {s.result.riskScore}/100
-                    </span>
-                  </button>
-                ))}
+                {scans.slice(0, 3).map((s) => {
+                  const r = s.result;
+                  const targetHref = r.categories.includes('digital-arrest')
+                    ? '/scan/digital-arrest'
+                    : r.inputType === 'apk'
+                      ? '/scan/application'
+                      : r.channel === 'email'
+                        ? '/scan/email'
+                        : r.channel === 'sms'
+                          ? '/scan/sms'
+                          : r.channel === 'whatsapp'
+                            ? '/scan/whatsapp'
+                            : r.inputType === 'url'
+                              ? '/scan/url'
+                              : '/scan';
+                  return (
+                    <button
+                      key={r.scanId}
+                      type="button"
+                      onClick={() => {
+                        selectScan(r.scanId);
+                        router.push(targetHref);
+                      }}
+                      className="flex w-full items-center justify-between rounded-md border border-[#172628] bg-[#081012] px-2 py-1.5 text-left text-[11px] hover:border-[#19C0BA]"
+                    >
+                      <span className="truncate text-[#E6EBEB]">
+                        {r.categories.join(', ')}
+                      </span>
+                      <span className="cs-mono-meta ml-2 shrink-0 text-[#37E5DB]">
+                        {r.riskScore}/100
+                      </span>
+                    </button>
+                  );
+                })}
               </div>
             )}
           </DropdownMenuContent>

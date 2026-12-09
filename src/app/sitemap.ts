@@ -7,7 +7,8 @@ const STATIC_PUBLIC_ROUTES: Array<{
   changeFrequency: MetadataRoute.Sitemap[number]['changeFrequency'];
   priority: number;
 }> = [
-  { path: '/dashboard', changeFrequency: 'daily', priority: 1.0 },
+  { path: '/', changeFrequency: 'weekly', priority: 1.0 },
+  { path: '/dashboard', changeFrequency: 'daily', priority: 0.95 },
   { path: '/scan', changeFrequency: 'weekly', priority: 0.9 },
   { path: '/scan/url', changeFrequency: 'weekly', priority: 0.9 },
   { path: '/scan/phishing', changeFrequency: 'weekly', priority: 0.85 },

@@ -69,6 +69,7 @@ interface SessionScanState {
   ) => { ok: true; result: ScanResult } | { ok: false; error?: string; code?: string; cancelled?: boolean };
   updateScanReputation: (scanId: string, reputation: ReputationAggregationOutput) => ScanResult | null;
   enrichScanResult: (scanId: string, enriched: ScanResult) => void;
+  addScanResult: (result: ScanResult, rawOriginal?: string) => void;
   selectScan: (scanId: string) => void;
   clearActiveReport: () => void;
   resetSession: () => void;
@@ -245,6 +246,22 @@ export const useSessionScanStore = create<SessionScanState>((set, get) => ({
           : s,
       ),
     })),
+
+  addScanResult: (result, rawOriginal) => {
+    const sanitizedOriginal = sanitizeUserText(rawOriginal ?? result.analyzedContentPreview);
+    const entry: SessionScanEntry = {
+      result,
+      transientOriginalText: sanitizedOriginal,
+    };
+    set((state) => ({
+      scans: [entry, ...state.scans].slice(0, MAX_SESSION_SCANS),
+      latestScanId: result.scanId,
+      isScanning: false,
+      activeStage: null,
+      error: null,
+      cancelledNotice: null,
+    }));
+  },
 
   selectScan: (scanId) => set({ latestScanId: scanId, error: null, cancelledNotice: null }),
 

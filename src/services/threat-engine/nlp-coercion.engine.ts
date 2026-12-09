@@ -24,10 +24,10 @@ export async function runNlpCoercionEngine(scan: ScanResult): Promise<NlpCoercio
     status: {
       moduleId: 'nlp-coercion',
       label: 'NLP Digital Arrest & Coercion Classifier',
-      mode: 'live-api',
+      mode: 'local-deterministic',
       detail: hasSignals
-        ? `Analyzed [${langs.join(', ')}]: ${agencies.length} agency claim(s), ${badges.length} case/badge ID(s), ${phones.length} phone handle(s).`
-        : `Evaluated [${langs.join(', ')}] text for coercion, urgency, and impersonation signals.`,
+        ? `Analyzed locally [${langs.join(', ')}]: ${agencies.length} agency claim(s), ${badges.length} case/badge ID(s), ${phones.length} phone handle(s).`
+        : `Evaluated locally [${langs.join(', ')}] for coercion, urgency, and impersonation signals.`,
     },
   };
 }

@@ -1,7 +1,7 @@
 import type { EmailHeaderEntry, ReceivedHopSummary } from '@/core/email/types';
 import { PROCESSING_LIMITS } from '@/core/security/processing-limits';
 import { sanitizeUserText } from '@/core/security/sanitization';
-import { maskEmailAddress } from '@/core/security/sensitive-data-redaction';
+import { maskEmailAddress } from '@/core/security/redaction';
 
 const ENCODED_WORD_RE = /=\?([A-Za-z0-9_-]{1,32})\?([BbQq])\?([^?]{1,400})\?=/g;
 

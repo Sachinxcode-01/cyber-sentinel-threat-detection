@@ -27,3 +27,7 @@ npm-debug.log*
 .DS_Store
 Thumbs.db
 supabase/.temp/
+
+# Generated / IDE / Build Artifacts
+tsconfig.tsbuildinfo
+.code-review-graph/

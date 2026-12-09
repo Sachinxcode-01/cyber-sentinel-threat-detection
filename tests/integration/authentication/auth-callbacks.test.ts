@@ -98,9 +98,8 @@ describe('OAuth callback and email confirmation routes', () => {
       digest: expect.stringContaining('NEXT_REDIRECT;replace;/auth/callback?code=pkce-fallback-code&next=%2Fdashboard'),
     });
 
-    await expect(HomePage({ searchParams: Promise.resolve({}) })).rejects.toMatchObject({
-      digest: expect.stringContaining('NEXT_REDIRECT;replace;/dashboard'),
-    });
+    const landingElement = await HomePage({ searchParams: Promise.resolve({}) });
+    expect(landingElement).toBeTruthy();
   });
 
   it('attaches pending Supabase SSR cookies directly to redirect responses and preserves active loopback origin', () => {

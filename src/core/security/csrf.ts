@@ -62,10 +62,7 @@ export function validateServerActionOrigin(requestHeaders: Headers): boolean {
     return false;
   }
 
-  const host = (requestHeaders.get('x-forwarded-host') ?? requestHeaders.get('host'))
-    ?.split(',')[0]
-    ?.trim()
-    .toLowerCase();
+  const host = requestHeaders.get('host')?.split(',')[0]?.trim().toLowerCase();
   if (host && originHost === host) return true;
 
   if (isLoopbackOrigin(origin) && (!host || isLoopbackOrigin(`http://${host}`))) {

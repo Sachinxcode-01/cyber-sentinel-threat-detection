@@ -165,6 +165,22 @@ export function ThreatSummary({ result }: { result: ScanResult }) {
                   {ref}
                 </span>
               ))}
+              {iocs?.phoneNumbers.map((phone) => (
+                <span
+                  key={phone}
+                  className="cs-mono-meta rounded border border-[#1E3B3E] bg-[#0C1B1D] px-2 py-0.5 text-[#D8E0E0]"
+                >
+                  Tel: {phone}
+                </span>
+              ))}
+              {iocs?.suspiciousIps.map((ip) => (
+                <span
+                  key={ip}
+                  className="cs-mono-meta rounded border border-[#5B1D24] bg-[#260B0E] px-2 py-0.5 text-[#FCA5A5]"
+                >
+                  IP: {ip}
+                </span>
+              ))}
               {iocs?.apkPermissions.map((p) => (
                 <span
                   key={p}

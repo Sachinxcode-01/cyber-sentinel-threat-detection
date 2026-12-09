@@ -39,9 +39,7 @@ export function isSameOriginRequest(request: Request): boolean {
     return false;
   }
 
-  const targetHost = normalizeHostHeader(
-    request.headers.get('x-forwarded-host') ?? request.headers.get('host'),
-  );
+  const targetHost = normalizeHostHeader(request.headers.get('host'));
   if (!targetHost) {
     try {
       const urlHost = new URL(request.url).host.toLowerCase();

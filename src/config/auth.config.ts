@@ -37,10 +37,7 @@ export function isAllowedAvatarUrl(rawUrl: string | null | undefined): boolean {
     const parsed = new URL(rawUrl);
     if (parsed.protocol !== 'https:') return false;
     const host = parsed.hostname.toLowerCase();
-    return (
-      AUTH_CONFIG.allowedAvatarHosts.includes(host) ||
-      host.endsWith('.googleusercontent.com')
-    );
+    return AUTH_CONFIG.allowedAvatarHosts.includes(host);
   } catch {
     return false;
   }

@@ -17,6 +17,7 @@ import {
 import { GoogleSafeBrowsingProvider } from '@/services/intelligence/providers/google-safe-browsing.provider';
 import type { ReputationResult } from '@/services/intelligence/providers/provider.interface';
 import { UrlhausProvider } from '@/services/intelligence/providers/urlhaus.provider';
+import { reputationRateLimitService } from '@/services/rate-limit/rate-limit.service';
 
 const RESERVED_TEST_TLDS = new Set(['example', 'test', 'invalid', 'localhost', 'local']);
 
@@ -171,7 +172,7 @@ async function lookupVirusTotalUrl(
 
     if (status === 404) {
       return {
-        providerId: 'local-rules-engine',
+        providerId: 'virustotal',
         providerName: 'VirusTotal v3',
         status: 'no-match',
         threatCategories: [],
@@ -186,7 +187,7 @@ async function lookupVirusTotalUrl(
 
     if (status < 200 || status >= 300) {
       return {
-        providerId: 'local-rules-engine',
+        providerId: 'virustotal',
         providerName: 'VirusTotal v3',
         status: status === 429 ? 'rate-limited' : 'unavailable',
         threatCategories: [],
@@ -212,7 +213,7 @@ async function lookupVirusTotalUrl(
     const urlHash = createHash('sha256').update(normalizedUrl).digest('hex');
 
     return {
-      providerId: 'local-rules-engine',
+      providerId: 'virustotal',
       providerName: 'VirusTotal v3',
       status: listed ? 'listed' : 'no-match',
       threatCategories: listed ? ['Malicious / Phishing URL'] : [],
@@ -228,7 +229,7 @@ async function lookupVirusTotalUrl(
     };
   } catch {
     return {
-      providerId: 'local-rules-engine',
+      providerId: 'virustotal',
       providerName: 'VirusTotal v3',
       status: 'unavailable',
       threatCategories: [],
@@ -275,7 +276,7 @@ async function lookupPhishTankUrl(
 
     if (status < 200 || status >= 300) {
       return {
-        providerId: 'local-rules-engine',
+        providerId: 'phishtank',
         providerName: 'PhishTank',
         status: status === 429 ? 'rate-limited' : 'unavailable',
         threatCategories: [],
@@ -293,7 +294,7 @@ async function lookupPhishTankUrl(
     };
     const isPhish = Boolean(json.results?.in_database && json.results?.valid);
     return {
-      providerId: 'local-rules-engine',
+      providerId: 'phishtank',
       providerName: 'PhishTank',
       status: isPhish ? 'listed' : 'no-match',
       threatCategories: isPhish ? ['Phishing'] : [],
@@ -306,7 +307,7 @@ async function lookupPhishTankUrl(
     };
   } catch {
     return {
-      providerId: 'local-rules-engine',
+      providerId: 'phishtank',
       providerName: 'PhishTank',
       status: 'unavailable',
       threatCategories: [],
@@ -335,10 +336,11 @@ export interface UrlReputationModuleOutput {
 export async function runUrlReputationEngine(params: {
   scan: ScanResult;
   env: ServerIntelligenceEnv;
+  consentExternalIntel?: boolean;
   signal?: AbortSignal;
   fetchImpl?: FetchLike;
 }): Promise<UrlReputationModuleOutput> {
-  const { scan, env, signal, fetchImpl } = params;
+  const { scan, env, consentExternalIntel = false, signal, fetchImpl } = params;
   const analyses = scan.urlAnalyses ?? [];
 
   if (analyses.length === 0) {
@@ -381,43 +383,54 @@ export async function runUrlReputationEngine(params: {
     .filter((a) => a.eligibility.eligible && !isNonRoutableTestDomain(a.parsed.asciiHostname))
     .slice(0, 3);
 
+  const externalReputationAllowed = Boolean(env.threatIntelligenceEnabled && consentExternalIntel);
   const vtKey = env.virustotalApiKey ?? '';
   const gsbKey = env.googleSafeBrowsingApiKey ?? '';
   const urlhausKey = env.urlhausAuthKey ?? '';
   const phishtankKey = env.phishtankApiKey ?? '';
 
   const providerCalls: Promise<ReputationResult>[] = [];
-  for (const target of eligibleUrls) {
-    const normalizedUrl = target.parsed.normalizedInput;
-    if (vtKey) {
-      providerCalls.push(
-        lookupVirusTotalUrl(normalizedUrl, vtKey, env.requestTimeoutMs, signal, fetchImpl),
-      );
-    }
-    if (gsbKey) {
-      const gsb = new GoogleSafeBrowsingProvider({
-        enabled: true,
-        apiKey: gsbKey,
-        fetchImpl,
-      });
-      providerCalls.push(
-        gsb.lookup({ normalizedUrl, timeoutMs: Math.min(env.requestTimeoutMs, 3500) }, signal),
-      );
-    }
-    if (urlhausKey) {
-      const uh = new UrlhausProvider({
-        enabled: true,
-        authKey: urlhausKey,
-        fetchImpl,
-      });
-      providerCalls.push(
-        uh.lookup({ normalizedUrl, timeoutMs: Math.min(env.requestTimeoutMs, 3500) }, signal),
-      );
-    }
-    if (phishtankKey) {
-      providerCalls.push(
-        lookupPhishTankUrl(normalizedUrl, phishtankKey, env.requestTimeoutMs, signal, fetchImpl),
-      );
+  if (externalReputationAllowed) {
+    for (const target of eligibleUrls) {
+      const normalizedUrl = target.parsed.normalizedInput;
+      if (vtKey && !reputationRateLimitService.isProviderCoolingDown('virustotal')) {
+        providerCalls.push(
+          lookupVirusTotalUrl(normalizedUrl, vtKey, env.requestTimeoutMs, signal, fetchImpl),
+        );
+      }
+      if (
+        env.googleSafeBrowsingEnabled &&
+        gsbKey &&
+        !reputationRateLimitService.isProviderCoolingDown('google-safe-browsing')
+      ) {
+        const gsb = new GoogleSafeBrowsingProvider({
+          enabled: true,
+          apiKey: gsbKey,
+          fetchImpl,
+        });
+        providerCalls.push(
+          gsb.lookup({ normalizedUrl, timeoutMs: Math.min(env.requestTimeoutMs, 3500) }, signal),
+        );
+      }
+      if (
+        env.urlhausEnabled &&
+        urlhausKey &&
+        !reputationRateLimitService.isProviderCoolingDown('urlhaus')
+      ) {
+        const uh = new UrlhausProvider({
+          enabled: true,
+          authKey: urlhausKey,
+          fetchImpl,
+        });
+        providerCalls.push(
+          uh.lookup({ normalizedUrl, timeoutMs: Math.min(env.requestTimeoutMs, 3500) }, signal),
+        );
+      }
+      if (phishtankKey && !reputationRateLimitService.isProviderCoolingDown('phishtank')) {
+        providerCalls.push(
+          lookupPhishTankUrl(normalizedUrl, phishtankKey, env.requestTimeoutMs, signal, fetchImpl),
+        );
+      }
     }
   }
 

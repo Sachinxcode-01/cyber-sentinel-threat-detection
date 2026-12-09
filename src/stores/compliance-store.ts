@@ -22,6 +22,7 @@ export interface PersistedComplianceState {
   bannerDismissed: boolean;
   cookiePreferences: CookiePreferences;
   marketingConsent: MarketingConsentState;
+  cloudHistorySyncConsent: boolean;
   updatedAt: string | null;
 }
 
@@ -33,6 +34,7 @@ interface ComplianceStore extends PersistedComplianceState {
   saveCookiePreferences: (prefs: Omit<CookiePreferences, 'essential'>) => void;
   updateMarketingConsent: (next: MarketingConsentState) => void;
   withdrawMarketingConsent: () => void;
+  setCloudHistorySyncConsent: (enabled: boolean) => void;
   reopenBanner: () => void;
   resetConsentPreferences: () => void;
 }
@@ -54,6 +56,7 @@ const DEFAULT_PERSISTED_STATE: PersistedComplianceState = {
   bannerDismissed: false,
   cookiePreferences: DEFAULT_COOKIE_PREFERENCES,
   marketingConsent: DEFAULT_MARKETING_CONSENT,
+  cloudHistorySyncConsent: false,
   updatedAt: null,
 };
 
@@ -116,6 +119,7 @@ function readPersistedState(): PersistedComplianceState | null {
         productUpdates: Boolean(mc?.productUpdates),
         researchBulletins: Boolean(mc?.researchBulletins),
       },
+      cloudHistorySyncConsent: Boolean(parsed.cloudHistorySyncConsent),
       updatedAt: typeof parsed.updatedAt === 'string' ? parsed.updatedAt : null,
     };
   } catch {
@@ -149,6 +153,7 @@ export const useComplianceStore = create<ComplianceStore>((set, get) => ({
         diagnostics: true,
       },
       marketingConsent: get().marketingConsent,
+      cloudHistorySyncConsent: get().cloudHistorySyncConsent,
       updatedAt: new Date().toISOString(),
     };
     persistState(next);
@@ -160,6 +165,7 @@ export const useComplianceStore = create<ComplianceStore>((set, get) => ({
       bannerDismissed: true,
       cookiePreferences: { ...DEFAULT_COOKIE_PREFERENCES },
       marketingConsent: get().marketingConsent,
+      cloudHistorySyncConsent: get().cloudHistorySyncConsent,
       updatedAt: new Date().toISOString(),
     };
     persistState(next);
@@ -175,6 +181,7 @@ export const useComplianceStore = create<ComplianceStore>((set, get) => ({
         diagnostics: Boolean(prefs.diagnostics),
       },
       marketingConsent: get().marketingConsent,
+      cloudHistorySyncConsent: get().cloudHistorySyncConsent,
       updatedAt: new Date().toISOString(),
     };
     persistState(next);
@@ -195,6 +202,7 @@ export const useComplianceStore = create<ComplianceStore>((set, get) => ({
       bannerDismissed: get().bannerDismissed,
       cookiePreferences: get().cookiePreferences,
       marketingConsent: nextMarketing,
+      cloudHistorySyncConsent: get().cloudHistorySyncConsent,
       updatedAt: new Date().toISOString(),
     };
     persistState(next);
@@ -206,6 +214,19 @@ export const useComplianceStore = create<ComplianceStore>((set, get) => ({
       bannerDismissed: get().bannerDismissed,
       cookiePreferences: get().cookiePreferences,
       marketingConsent: { ...DEFAULT_MARKETING_CONSENT },
+      cloudHistorySyncConsent: get().cloudHistorySyncConsent,
+      updatedAt: new Date().toISOString(),
+    };
+    persistState(next);
+    set({ ...next, hydrated: true });
+  },
+
+  setCloudHistorySyncConsent: (enabled) => {
+    const next: PersistedComplianceState = {
+      bannerDismissed: get().bannerDismissed,
+      cookiePreferences: get().cookiePreferences,
+      marketingConsent: get().marketingConsent,
+      cloudHistorySyncConsent: Boolean(enabled),
       updatedAt: new Date().toISOString(),
     };
     persistState(next);

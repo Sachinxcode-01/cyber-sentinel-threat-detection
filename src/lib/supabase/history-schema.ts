@@ -52,7 +52,7 @@ export interface ScanHistoryRecord {
 
 export function sanitizePreviewForStorage(rawPreview: string): string {
   const redacted = redactSensitiveText(rawPreview);
-  const defanged = defangPreviewText(redacted);
+  const defanged = defangPreviewText(redacted, 500);
   return defanged.trim().slice(0, 500) || '[REDACTED]';
 }
 
@@ -67,7 +67,7 @@ export function buildPersistScanPayload(result: ScanResult): PersistScanRequest 
     categories: result.categories,
     findingsCount: result.findings.length,
     analyzedContentPreview: sanitizePreviewForStorage(result.analyzedContentPreview),
-    extractedUrls: result.extractedUrls.slice(0, 25).map((u) => defangPreviewText(redactSensitiveText(u))),
+    extractedUrls: result.extractedUrls.slice(0, 25).map((u) => defangPreviewText(redactSensitiveText(u), 512)),
     explanations: (result.explanations ?? []).slice(0, 20).map((e) => redactSensitiveText(e).slice(0, 400)),
     analyzedAt: result.analyzedAt,
   };

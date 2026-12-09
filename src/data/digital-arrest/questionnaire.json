@@ -1,0 +1,66 @@
+[
+  {
+    "id": "video_call_isolation",
+    "prompt": "Are they keeping you on a continuous video or audio call (Skype, WhatsApp, Zoom, Telegram) and telling you not to hang up?",
+    "category": "isolation",
+    "signalGroup": "coercive-isolation",
+    "weight": 22,
+    "unknownGuidance": "If you are currently on a call with someone claiming to be an officer, hang up safely and verify independently — real officers do not forbid disconnecting."
+  },
+  {
+    "id": "secrecy_from_family",
+    "prompt": "Have they warned you not to tell family members, friends, bank staff, or a lawyer ('national security secrecy')?",
+    "category": "isolation",
+    "signalGroup": "secrecy-pressure",
+    "weight": 14,
+    "unknownGuidance": "Always involve a trusted family member or colleague before acting on any urgent legal or financial claim."
+  },
+  {
+    "id": "arrest_warrant_threat",
+    "prompt": "Are they threatening immediate 'digital arrest', house arrest, or a non-bailable warrant unless you comply?",
+    "category": "threat",
+    "signalGroup": "arrest-threat",
+    "weight": 25,
+    "unknownGuidance": "Indian law does not recognize 'digital arrest' over video calls. Treat any remote arrest threat as a scam indicator."
+  },
+  {
+    "id": "authority_badge_claim",
+    "prompt": "Do they claim to be from CBI, Police, Cyber Cell, ED, TRAI, Customs, RBI, or a Court (showing an ID card, uniform, or FIR/warrant PDF)?",
+    "category": "authority",
+    "signalGroup": "authority-impersonation",
+    "weight": 18,
+    "unknownGuidance": "Scammers frequently display forged badges, fake courtrooms, and fabricated FIRs. CyberSentinel cannot verify officer identities; confirm directly via official channels."
+  },
+  {
+    "id": "escrow_transfer_demand",
+    "prompt": "Are they asking you to transfer money, break a fixed deposit (FD), or send funds to an 'RBI/escrow/safe custody' account?",
+    "category": "financial",
+    "signalGroup": "financial-demand",
+    "weight": 24,
+    "unknownGuidance": "No legitimate authority asks citizens to transfer money for 'verification' or 'safe custody'. Never send money to prove innocence."
+  },
+  {
+    "id": "remote_access_app",
+    "prompt": "Have they asked you to install AnyDesk, TeamViewer, QuickSupport, or an APK file, or share your screen/OTP?",
+    "category": "takeover",
+    "signalGroup": "remote-access",
+    "weight": 22,
+    "unknownGuidance": "Check your device for recently installed screen-sharing or unknown APK apps and disconnect internet/uninstall immediately if instructed by an unknown caller."
+  },
+  {
+    "id": "money_already_sent",
+    "prompt": "Have you already transferred any money or shared banking PINs, OTPs, or passwords?",
+    "category": "incident",
+    "signalGroup": "financial-handle-coercion",
+    "weight": 20,
+    "unknownGuidance": "If you are unsure whether a transfer or credential exposure occurred, check your bank statement immediately and call 1930 and your bank's official fraud helpline."
+  },
+  {
+    "id": "unsolicited_parcel_sim",
+    "prompt": "Did the contact start with an unexpected claim about an illegal courier parcel (FedEx/DHL), Aadhaar/PAN misuse, or SIM disconnection?",
+    "category": "lure",
+    "signalGroup": "authority-impersonation",
+    "weight": 14,
+    "unknownGuidance": "Unsolicited 'illegal parcel' and 'SIM disconnection in 2 hours' calls are the primary opening scripts of digital arrest syndicates."
+  }
+]

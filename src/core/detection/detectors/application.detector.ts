@@ -19,6 +19,22 @@ const C2_WEBHOOK_RE =
 const SUSPICIOUS_IP_ENDPOINT_RE =
   /\b(?:https?:\/\/)?((?:(?:25[0-5]|2[0-4]\d|1?\d?\d)\.){3}(?:25[0-5]|2[0-4]\d|1?\d?\d))(?::(\d{1,5}))?(?:\/[^\s<>"']*)?/g;
 
+function isPrivateOrLoopbackIpv4(ip: string): boolean {
+  const parts = ip.split('.').map(Number);
+  if (parts.length !== 4 || parts.some((n) => !Number.isInteger(n) || n < 0 || n > 255)) {
+    return true;
+  }
+  const [a, b] = parts as [number, number, number, number];
+  return (
+    a === 0 ||
+    a === 10 ||
+    a === 127 ||
+    (a === 169 && b === 254) ||
+    (a === 172 && b >= 16 && b <= 31) ||
+    (a === 192 && b === 168)
+  );
+}
+
 export interface ApkIndicatorsSummary {
   permissions: string[];
   c2Webhooks: string[];
@@ -43,7 +59,7 @@ export function extractApkIndicators(text: string): ApkIndicatorsSummary {
   let ipm: RegExpExecArray | null;
   while ((ipm = SUSPICIOUS_IP_ENDPOINT_RE.exec(text)) !== null) {
     const ip = ipm[1];
-    if (ip && !ip.startsWith('127.') && !ip.startsWith('0.')) {
+    if (ip && !isPrivateOrLoopbackIpv4(ip)) {
       ipSet.add(ipm[2] ? `${ip}:${ipm[2]}` : ip);
     }
     if (ipSet.size >= 5) break;
@@ -81,6 +97,9 @@ export function runApplicationDetector(ctx: DetectorContext): DetectionFinding[]
         indicators.permissions.includes('SYSTEM_ALERT_WINDOW') ||
         indicators.permissions.includes('REQUEST_INSTALL_PACKAGES'));
 
+    const firstPerm = indicators.permissions[0];
+    const permIdx = firstPerm ? ctx.original.toUpperCase().indexOf(firstPerm) : -1;
+
     findings.push({
       id: 'APP-COMBO-001',
       ruleId: 'APP-COMBO-001',
@@ -95,10 +114,14 @@ export function runApplicationDetector(ctx: DetectorContext): DetectionFinding[]
       evidence: indicators.permissions.join(', '),
       severity: hasOtpAndTakeoverCombo ? 'critical' : 'high',
       weight: SIGNAL_WEIGHTS['permission-combo'],
+      ...(permIdx >= 0 && firstPerm ? { startIndex: permIdx, endIndex: permIdx + firstPerm.length } : {}),
     });
   }
 
   if (indicators.suspiciousIps.length > 0 && (indicators.permissions.length > 0 || /\.apk\b/i.test(ctx.original))) {
+    const firstIp = indicators.suspiciousIps[0];
+    const ipIdx = firstIp ? ctx.original.indexOf(firstIp) : -1;
+
     findings.push({
       id: 'APP-IP-001',
       ruleId: 'APP-IP-001',
@@ -110,6 +133,7 @@ export function runApplicationDetector(ctx: DetectorContext): DetectionFinding[]
       evidence: indicators.suspiciousIps.join(', '),
       severity: 'high',
       weight: SIGNAL_WEIGHTS['c2-webhook'],
+      ...(ipIdx >= 0 && firstIp ? { startIndex: ipIdx, endIndex: ipIdx + firstIp.length } : {}),
     });
   }
 

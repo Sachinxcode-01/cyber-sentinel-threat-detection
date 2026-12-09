@@ -11,7 +11,7 @@ import type {
   RiskLevel,
   ThreatCategory,
 } from '@/core/detection/types';
-import { maskSensitiveEvidence } from '@/core/security/sensitive-data-redaction';
+import { maskSensitiveEvidence } from '@/core/security/redaction';
 import { truncateSafely } from '@/core/security/sanitization';
 
 export interface TextRuleDefinition {

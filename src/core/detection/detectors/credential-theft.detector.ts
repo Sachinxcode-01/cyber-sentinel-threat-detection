@@ -7,7 +7,7 @@ import type {
   DetectorContext,
   SensitiveDataIndicator,
 } from '@/core/detection/types';
-import { maskSensitiveEvidence } from '@/core/security/sensitive-data-redaction';
+import { maskSensitiveEvidence } from '@/core/security/redaction';
 import { truncateSafely } from '@/core/security/sanitization';
 
 const SENSITIVE_TERM_PATTERNS: Array<{

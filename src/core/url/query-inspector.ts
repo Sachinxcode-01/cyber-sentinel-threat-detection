@@ -1,40 +1,10 @@
-import { redactUrlQueryParams } from '@/core/security/redaction';
+import {
+  isSensitiveQueryKey,
+  looksSecretQueryValue,
+  redactUrlQueryParams,
+} from '@/core/security/redaction';
 import type { QueryInspectionResult } from '@/core/url/types';
 import { REDIRECT_QUERY_KEYS } from '@/data/trusted-domains';
-
-const SENSITIVE_KEY_EXACT = new Set([
-  'token',
-  'auth',
-  'auth_token',
-  'access_token',
-  'id_token',
-  'refresh_token',
-  'reset_token',
-  'session',
-  'sessionid',
-  'sid',
-  'otp',
-  'pin',
-  'cvv',
-  'password',
-  'pass',
-  'pwd',
-  'secret',
-  'key',
-  'api_key',
-  'apikey',
-  'code',
-  'ssn',
-  'aadhaar',
-  'pan',
-  'account',
-  'acct',
-  'upi',
-  'card',
-  'email',
-  'phone',
-  'mobile',
-]);
 
 export function inspectQueryParameters(searchParams: URLSearchParams): QueryInspectionResult {
   const redactedParams = redactUrlQueryParams(searchParams);
@@ -50,11 +20,7 @@ export function inspectQueryParameters(searchParams: URLSearchParams): QueryInsp
     }
 
     const lowerKey = key.toLowerCase();
-    const isSensitiveKey =
-      SENSITIVE_KEY_EXACT.has(lowerKey) ||
-      Array.from(SENSITIVE_KEY_EXACT).some((k) => lowerKey.includes(k)) ||
-      value.length >= 24 ||
-      /^[A-Za-z0-9_-]{20,}\.[A-Za-z0-9_-]+/.test(value);
+    const isSensitiveKey = isSensitiveQueryKey(key) || looksSecretQueryValue(value);
 
     if (isSensitiveKey && !sensitiveParamKeys.includes(key)) {
       sensitiveParamKeys.push(key.slice(0, 48));

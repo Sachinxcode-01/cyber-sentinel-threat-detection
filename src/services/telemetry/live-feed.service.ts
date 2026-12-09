@@ -29,7 +29,7 @@ const telemetryCache = new BoundedMemoryCache<LiveTelemetryFeedResponse>(8);
 const CACHE_KEY = 'global-live-telemetry';
 const FEED_CACHE_TTL_MS = 2 * 60 * 1000;
 
-const CURATED_FALLBACK_IOCS: Omit<TelemetryIocItem, 'observedAt'>[] = [
+const CURATED_FALLBACK_IOCS: TelemetryIocItem[] = [
   {
     id: 'ioc-fb-1',
     indicator: 'hxxps://sbi-kyc-verify-portal.xyz/auth/otp',
@@ -38,6 +38,7 @@ const CURATED_FALLBACK_IOCS: Omit<TelemetryIocItem, 'observedAt'>[] = [
     severity: 'critical',
     source: 'Curated Threat Feed (Offline Fallback)',
     sourceType: 'curated-fallback',
+    observedAt: '2026-12-01T09:00:00.000Z',
     tags: ['phishing', 'sbi-lookalike', 'kyc'],
   },
   {
@@ -48,6 +49,7 @@ const CURATED_FALLBACK_IOCS: Omit<TelemetryIocItem, 'observedAt'>[] = [
     severity: 'critical',
     source: 'Curated Threat Feed (Offline Fallback)',
     sourceType: 'curated-fallback',
+    observedAt: '2026-12-01T08:45:00.000Z',
     tags: ['digital-arrest', 'trai', 'upi-extortion'],
   },
   {
@@ -58,6 +60,7 @@ const CURATED_FALLBACK_IOCS: Omit<TelemetryIocItem, 'observedAt'>[] = [
     severity: 'high',
     source: 'Curated Threat Feed (Offline Fallback)',
     sourceType: 'curated-fallback',
+    observedAt: '2026-12-01T08:30:00.000Z',
     tags: ['android', 'read_sms', 'accessibility-abuse'],
   },
   {
@@ -68,6 +71,7 @@ const CURATED_FALLBACK_IOCS: Omit<TelemetryIocItem, 'observedAt'>[] = [
     severity: 'high',
     source: 'Curated Threat Feed (Offline Fallback)',
     sourceType: 'curated-fallback',
+    observedAt: '2026-12-01T08:15:00.000Z',
     tags: ['typosquat', 'homograph', 'paypal'],
   },
   {
@@ -78,6 +82,7 @@ const CURATED_FALLBACK_IOCS: Omit<TelemetryIocItem, 'observedAt'>[] = [
     severity: 'high',
     source: 'Curated Threat Feed (Offline Fallback)',
     sourceType: 'curated-fallback',
+    observedAt: '2026-12-01T08:00:00.000Z',
     tags: ['apk-hash', 'spyware', 'telegram-c2'],
   },
   {
@@ -88,6 +93,7 @@ const CURATED_FALLBACK_IOCS: Omit<TelemetryIocItem, 'observedAt'>[] = [
     severity: 'suspicious',
     source: 'Curated Threat Feed (Offline Fallback)',
     sourceType: 'curated-fallback',
+    observedAt: '2026-12-01T07:45:00.000Z',
     tags: ['fedex', 'customs', 'fee-scam'],
   },
 ];
@@ -233,11 +239,7 @@ export async function getLiveTelemetryFeed(options?: {
     liveItems = [...urlhausItems, ...otxItems];
   }
 
-  const now = Date.now();
-  const fallbackItems: TelemetryIocItem[] = CURATED_FALLBACK_IOCS.map((item, idx) => ({
-    ...item,
-    observedAt: new Date(now - idx * 4 * 60_000).toISOString(),
-  }));
+  const fallbackItems: TelemetryIocItem[] = CURATED_FALLBACK_IOCS;
 
   const response: LiveTelemetryFeedResponse =
     liveItems.length > 0

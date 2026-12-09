@@ -1,9 +1,11 @@
 import { getIntelligenceRuntimeConfig } from '@/config/intelligence.config';
 import {
   analyzeThreat,
+  deriveCommunicationCategories,
   type AnalyzeThreatOptions,
   type AnalyzeThreatOutcome,
 } from '@/core/detection/engine';
+import { buildManipulationIndicators } from '@/core/detection/detectors/social-engineering.detector';
 import type {
   DetectionModuleStatus,
   ExtractedIocs,
@@ -32,6 +34,7 @@ export type DeepScanOutcome = AnalyzeThreatOutcome;
 export async function runDeepThreatScan(
   rawContent: string,
   options: AnalyzeThreatOptions & {
+    consentExternalIntel?: boolean;
     signal?: AbortSignal;
     fetchImpl?: FetchLike;
   } = {},
@@ -46,7 +49,13 @@ export async function runDeepThreatScan(
   const env = getIntelligenceRuntimeConfig();
 
   const [urlRes, apkRes, nlpRes, finRes] = await Promise.allSettled([
-    runUrlReputationEngine({ scan: base, env, signal: options.signal, fetchImpl: options.fetchImpl }),
+    runUrlReputationEngine({
+      scan: base,
+      env,
+      consentExternalIntel: options.consentExternalIntel,
+      signal: options.signal,
+      fetchImpl: options.fetchImpl,
+    }),
     runApkAnalyzerEngine({ scan: base, env, signal: options.signal, fetchImpl: options.fetchImpl }),
     runNlpCoercionEngine(base),
     runFinancialVerifierEngine({
@@ -134,7 +143,7 @@ export async function runDeepThreatScan(
     nlpOut?.status ?? {
       moduleId: 'nlp-coercion',
       label: 'NLP Digital Arrest & Coercion Classifier',
-      mode: 'live-api',
+      mode: 'local-deterministic',
       detail: 'Completed local multilingual coercion analysis.',
     },
     finOut?.status ?? {
@@ -174,6 +183,26 @@ export async function runDeepThreatScan(
   const finishedAt = typeof performance !== 'undefined' ? performance.now() : Date.now();
   const durationMs = Math.max(1, Math.round((finishedAt - startedAt) * 100) / 100);
 
+  const updatedCommunicationAssessment = base.communicationAssessment
+    ? {
+        ...base.communicationAssessment,
+        categories: deriveCommunicationCategories(scoring.deduplicatedFindings),
+        findings: scoring.deduplicatedFindings,
+        manipulationIndicators: buildManipulationIndicators(scoring.deduplicatedFindings),
+        coverage: {
+          ...base.communicationAssessment.coverage,
+          externalReputation:
+            providerResults.length > 0
+              ? providerResults.some((p) => p.status === 'listed' || p.status === 'no-match')
+                ? ('completed' as const)
+                : ('partial' as const)
+              : options.consentExternalIntel === false && base.urlDetails.length > 0
+                ? ('declined' as const)
+                : base.communicationAssessment.coverage.externalReputation,
+        },
+      }
+    : undefined;
+
   return {
     success: true,
     data: {
@@ -190,6 +219,7 @@ export async function runDeepThreatScan(
       extractedIocs: mergedIocs,
       moduleStatuses,
       reputation,
+      communicationAssessment: updatedCommunicationAssessment,
       durationMs,
     },
   };

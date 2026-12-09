@@ -12,12 +12,16 @@ const AGENCY_PATTERNS: Array<{ label: string; pattern: RegExp }> = [
   { label: 'CBI', pattern: /\b(?:cbi|central\s+bureau\s+of\s+investigation)\b|सीबीआई/i },
   { label: 'TRAI', pattern: /\b(?:trai|telecom\s+regulatory)\b|ट्राई/i },
   { label: 'FedEx', pattern: /\bfedex\b/i },
+  { label: 'DHL / Blue Dart', pattern: /\b(?:dhl|blue\s*dart)\b/i },
   { label: 'Customs', pattern: /\bcustoms(?:\s+(?:department|officer|clearance))?\b/i },
   { label: 'Police / Cyber Cell', pattern: /\b(?:police|cyber\s*cell|crime\s+branch|thana)\b|पुलिस|साइबर\s+सेल/i },
   { label: 'IRS', pattern: /\birs\b/i },
   { label: 'Enforcement Directorate (ED)', pattern: /\b(?:enforcement\s+directorate|ed\s+officer)\b/i },
   { label: 'NCB', pattern: /\b(?:ncb|narcotics\s+control)\b/i },
   { label: 'RBI', pattern: /\b(?:rbi|reserve\s+bank\s+of\s+india)\b/i },
+  { label: 'SEBI', pattern: /\bsebi\b/i },
+  { label: 'MHA / Interpol', pattern: /\b(?:mha|ministry\s+of\s+home\s+affairs|interpol)\b/i },
+  { label: 'Courts / Magistrate', pattern: /\b(?:supreme\s+court|high\s+court|magistrate|virtual\s+court)\b/i },
   { label: 'Income Tax Department', pattern: /\bincome\s+tax(?:\s+department)?\b/i },
 ];
 

@@ -6,7 +6,17 @@ export type AnalyticsEventName =
   | 'scan_completed'
   | 'cta_clicked'
   | 'contact_submitted'
-  | 'consent_updated';
+  | 'consent_updated'
+  | 'landing_view'
+  | 'hero_scan_clicked'
+  | 'dashboard_clicked'
+  | 'feature_opened'
+  | 'demo_started'
+  | 'demo_completed'
+  | 'faq_expanded'
+  | 'emergency_help_clicked'
+  | 'official_resource_clicked'
+  | 'registration_clicked';
 
 export type AnalyticsMetaValue = string | number | boolean;
 

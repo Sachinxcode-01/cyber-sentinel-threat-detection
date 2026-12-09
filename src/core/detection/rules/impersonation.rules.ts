@@ -8,11 +8,11 @@ export const IMPERSONATION_RULES: readonly TextRuleDefinition[] = [
     category: 'digital-arrest',
     title: 'Law enforcement or regulatory authority claim',
     description:
-      'Message claims to originate from Police, CBI, ED, NCB, Cyber Cell, Customs, FedEx, IRS, RBI, TRAI, or a Court.',
+      'Message claims to originate from Police, CBI, ED, NCB, Cyber Cell, Customs, FedEx/DHL/Blue Dart, SEBI, MHA, Interpol, IRS, RBI, TRAI, or a Court.',
     severity: 'high',
     weight: SIGNAL_WEIGHTS['authority-impersonation'],
     pattern:
-      /\b(?:cbi|enforcement\s+directorate|ed\s+officer|ncb|narcotics\s+control|cyber\s*(?:cell|crime\s*(?:branch|police|department))|crime\s+branch|police\s+(?:commissioner|station|headquarters|notice)|customs\s+(?:department|officer|notice|clearance)|trai\s+(?:notice|officer|department|&|and)?|irs\s+(?:officer|agent|notice|tax\s+fraud|treasury)|fedex\s+(?:customs|security|parcel|compliance)|supreme\s+court\s+notice|reserve\s+bank\s+notice)\b/i,
+      /\b(?:cbi|enforcement\s+directorate|ed\s+officer|ncb|narcotics\s+control|cyber\s*(?:cell|crime\s*(?:branch|police|department))|crime\s+branch|police\s+(?:commissioner|station|headquarters|notice)|customs\s+(?:department|officer|notice|clearance)|trai\s+(?:notice|officer|department|&|and)?|sebi\s+(?:officer|notice|order)|mha\s+(?:notice|order|officer)|interpol\s+(?:notice|warrant)|irs\s+(?:officer|agent|notice|tax\s+fraud|treasury)|(?:fedex|dhl|blue\s*dart)\s+(?:customs|security|parcel|compliance)|(?:supreme|high)\s+court\s+(?:notice|order|virtual\s+hearing)|magistrate\s+(?:order|hearing)|reserve\s+bank\s+notice)\b/i,
     respectProtectiveContext: true,
     respectEducationalContext: true,
   },

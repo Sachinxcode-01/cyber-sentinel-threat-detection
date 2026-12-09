@@ -11,6 +11,7 @@ import {
 } from 'react';
 import type { User } from '@supabase/supabase-js';
 import { createClient } from '@/lib/supabase/client';
+import { useSessionScanStore } from '@/stores/session-scan.store';
 
 interface SupabaseAuthContextValue {
   user: User | null;
@@ -89,6 +90,7 @@ export function SupabaseAuthProvider({
       data: { subscription },
     } = supabase.auth.onAuthStateChange((event) => {
       if (event === 'SIGNED_OUT') {
+        useSessionScanStore.getState().resetSession();
         setUser(null);
         setIsLoading(false);
         return;
@@ -119,6 +121,7 @@ export function SupabaseAuthProvider({
   }, [supabase]);
 
   const signOut = useCallback(async () => {
+    useSessionScanStore.getState().resetSession();
     if (!supabase) return;
     await supabase.auth.signOut();
     setUser(null);

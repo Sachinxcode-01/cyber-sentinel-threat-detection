@@ -134,11 +134,17 @@ export function buildThreatReportPdfBytes(scan: ScanResult): Uint8Array {
     if (iocs.badgeOrCaseNumbers.length > 0) {
       lines.push(`  Case / Badge Refs: ${iocs.badgeOrCaseNumbers.join(', ')}`);
     }
+    if (iocs.phoneNumbers.length > 0) {
+      lines.push(`  Masked Phone Handles: ${iocs.phoneNumbers.join(', ')}`);
+    }
     if (iocs.apkPermissions.length > 0) {
       lines.push(`  APK Permissions: ${iocs.apkPermissions.join(', ')}`);
     }
     if (iocs.c2Webhooks.length > 0) {
       lines.push(`  C2 Webhooks: ${iocs.c2Webhooks.join(', ')}`);
+    }
+    if (iocs.suspiciousIps.length > 0) {
+      lines.push(`  Direct IP Endpoints: ${iocs.suspiciousIps.join(', ')}`);
     }
     lines.push('');
   }

@@ -72,10 +72,10 @@ const MODE_META: Record<
   },
   application: {
     title: 'Application Risk Checker',
-    subtitle: 'Review suspicious APK names, sideloading instructions, or high-risk mobile permissions.',
+    subtitle: 'Review suspicious APK filenames, sideloading instructions, C2 webhooks, or high-risk mobile permissions.',
     guidance: [
-      'Be cautious of apps requesting BIND_ACCESSIBILITY_SERVICE, READ_SMS, or screen overlay permissions outside official stores.',
-      'Never disable Google Play Protect or install APKs sent over chat; Phase 02 evaluates text indicators without executing binaries.',
+      'Be cautious of apps requesting BIND_ACCESSIBILITY_SERVICE, READ_SMS, SEND_SMS, or screen overlay permissions outside official stores.',
+      'Never disable Google Play Protect or install APKs sent over chat; CyberSentinel inspects static text indicators only and never downloads, installs, or executes APK binaries.',
     ],
   },
 };

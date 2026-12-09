@@ -3,6 +3,8 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Activity, RefreshCw, Search, ShieldAlert } from 'lucide-react';
 import { RiskBadge } from '@/components/risk/risk-badge';
+import { redactSensitiveText } from '@/core/security/redaction';
+import { defangPreviewText } from '@/core/security/safe-url';
 import type {
   LiveTelemetryFeedResponse,
   TelemetryIocItem,
@@ -73,10 +75,9 @@ export function LiveTelemetryFeed({ onTelemetryLoaded }: LiveTelemetryFeedProps)
     const sessionItems: TelemetryIocItem[] = scans.slice(0, 4).map((entry) => {
       const r = entry.result;
       const firstUrl = r.extractedUrls[0];
-      const firstUpi = r.extractedIocs?.upiIds[0];
-      const indicator =
-        firstUrl ??
-        (firstUpi ? `UPI: ${firstUpi}` : r.analyzedContentPreview.slice(0, 72));
+      const indicator = firstUrl
+        ? defangPreviewText(redactSensitiveText(firstUrl), 80)
+        : defangPreviewText(redactSensitiveText(r.analyzedContentPreview), 72);
       return {
         id: `session-${r.scanId}`,
         indicator,
@@ -107,7 +108,7 @@ export function LiveTelemetryFeed({ onTelemetryLoaded }: LiveTelemetryFeedProps)
             <span>
               {feed?.feedStatus === 'live'
                 ? `Live · ${feed.connectedFeeds.join(' + ')}`
-                : 'Stream Active · URLhaus / OTX Fallback + Session'}
+                : 'Curated Offline IoCs + Local Session'}
             </span>
           </span>
         </div>

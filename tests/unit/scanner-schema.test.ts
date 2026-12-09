@@ -4,11 +4,8 @@ import {
   SCANNER_MAX_LENGTH,
   validateScannerSubmission,
 } from '@/core/detection/scanner-schema';
-import {
-  defangPreviewText,
-  isSafeExternalHttpUrl,
-  sanitizeUserText,
-} from '@/core/security/input-sanitizer';
+import { defangPreviewText, isSafeExternalHttpUrl } from '@/core/security/safe-url';
+import { sanitizeUserText } from '@/core/security/sanitization';
 
 describe('input-sanitizer', () => {
   it('strips control and bidirectional override characters', () => {

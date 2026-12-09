@@ -6,7 +6,7 @@ import gsap from 'gsap';
 import { Check, Copy, Eye, FileWarning } from 'lucide-react';
 import { RiskBadge } from '@/components/risk/risk-badge';
 import type { DetectionFinding, RiskLevel } from '@/core/detection/types';
-import { maskSensitiveEvidence } from '@/core/security/sensitive-data-redaction';
+import { maskSensitiveEvidence } from '@/core/security/redaction';
 import { defangPreviewText } from '@/core/security/safe-url';
 import { cn } from '@/lib/utils';
 

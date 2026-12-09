@@ -1,4 +1,3 @@
-import { createHash } from 'node:crypto';
 import type { ServerIntelligenceEnv } from '@/config/environment.server';
 import { PROVIDER_ENDPOINTS } from '@/config/intelligence.config';
 import type {
@@ -55,21 +54,17 @@ export async function runApkAnalyzerEngine(params: {
     };
   }
 
-  // If no explicit SHA-256 was pasted but an APK URL was provided, compute a deterministic identifier hash
-  // only for local auditability; query MalwareBazaar only for explicit SHA-256 binary hashes.
+  // Query MalwareBazaar only for explicit SHA-256 binary hashes (never synthesize URL hashes as binary IoCs).
   const targetHashes = hashes.slice(0, 2);
   if (targetHashes.length === 0) {
-    const derivedFingerprint = scan.extractedUrls[0]
-      ? createHash('sha256').update(scan.extractedUrls[0]).digest('hex')
-      : null;
     return {
       findings: [],
-      checkedHashes: derivedFingerprint ? [derivedFingerprint] : [],
+      checkedHashes: [],
       status: {
         moduleId: 'apk-analyzer',
         label: 'APK & MalwareBazaar Analyzer',
         mode: 'heuristic-fallback',
-        detail: `Evaluated ${permissions.length} permission flag(s) and ${webhooks.length} C2 webhook(s); provide a binary SHA-256 hash to query MalwareBazaar.`,
+        detail: `Evaluated ${permissions.length} permission flag(s) and ${webhooks.length} C2 webhook(s) via static text rules; no binary APK file or SHA-256 hash was supplied.`,
       },
     };
   }

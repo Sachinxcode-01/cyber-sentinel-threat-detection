@@ -9,6 +9,22 @@ const SEVERITY_RANK: Record<DetectionFinding['severity'], number> = {
   critical: 4,
 };
 
+const EQUIVALENT_SPAN_FAMILIES: Record<string, string> = {
+  'remote-access': 'remote-support-span',
+  'support-impersonation': 'remote-support-span',
+  'arrest-threat': 'warrant-arrest-span',
+  'authority-impersonation': 'warrant-arrest-span',
+};
+
+function spansOverlap(
+  aStart: number,
+  aEnd: number,
+  bStart: number,
+  bEnd: number,
+): boolean {
+  return Math.max(aStart, bStart) < Math.min(aEnd, bEnd);
+}
+
 /**
  * Deduplicates findings sharing the same rule or overlapping text span and
  * aggregates capped contributions per `signalGroup` so correlated indicators
@@ -33,6 +49,23 @@ export function deduplicateFindings(findings: DetectionFinding[]): DetectionFind
     if (seenKey.has(spanKey)) {
       continue;
     }
+
+    const family = EQUIVALENT_SPAN_FAMILIES[item.signalGroup];
+    if (
+      family &&
+      item.startIndex !== undefined &&
+      item.endIndex !== undefined &&
+      deduped.some(
+        (existing) =>
+          EQUIVALENT_SPAN_FAMILIES[existing.signalGroup] === family &&
+          existing.startIndex !== undefined &&
+          existing.endIndex !== undefined &&
+          spansOverlap(item.startIndex!, item.endIndex!, existing.startIndex, existing.endIndex),
+      )
+    ) {
+      continue;
+    }
+
     seenKey.add(spanKey);
     deduped.push(item);
   }

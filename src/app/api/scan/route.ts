@@ -94,6 +94,7 @@ export async function POST(request: Request) {
       mode: validated.data.mode,
       inputType: validated.data.inputType,
       channel: validated.data.channel,
+      consentExternalIntel: validated.data.consentExternalIntel,
       signal: request.signal,
     });
 

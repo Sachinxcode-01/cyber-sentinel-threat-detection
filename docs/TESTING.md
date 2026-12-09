@@ -1,6 +1,6 @@
-# Testing & Validation Report (Phase 03)
+# Testing & Validation Report (Phase 06.1)
 
-## Test Commands
+## Verification Commands
 
 ```bash
 npm run lint
@@ -13,23 +13,33 @@ npm audit
 
 ## Synthetic Fixtures
 
-All fixtures in `tests/fixtures/` use fictional messages, RFC 2606 reserved `.example` domains, and mocked provider payloads—never real user credentials or live malicious websites:
+All automated fixtures and E2E inputs use synthetic data, RFC 2606 `.example` domains, and mocked external provider payloads. Live victim communications or real credentials are never committed or replayed:
 
-- `tests/fixtures/benign-urls.json`: Standard HTTPS, verified official banking/government domains, and neutral unfamiliar domains.
-- `tests/fixtures/unicode-urls.json`: Mixed-script homograph Punycode, direct Cyrillic confusables, and legitimate single-script IDN test cases.
-- `tests/fixtures/suspicious-urls.json`: Brand-subdomain spoofing, raw IP login URLs, embedded `user@host` authority, `.apk` download paths, and URL shorteners.
-- `tests/fixtures/provider-responses/`: Mocked official response schemas for Google Safe Browsing v5 (`google-safe-browsing-no-match.json`) and abuse.ch URLhaus (`urlhaus-listed.json`, `urlhaus-no-results.json`).
-- `tests/fixtures/legitimate-messages.json`, `phishing-messages.json`, `digital-arrest-messages.json`, `evaluation-dataset.json`: Phase 02 message detection fixtures preserved.
+- `tests/fixtures/digital-arrest-messages.json`: English/Hindi/Hinglish digital arrest lures alongside benign news/police/governmental educational passages.
+- `tests/fixtures/benign-urls.json`, `tests/fixtures/unicode-urls.json`, `tests/fixtures/suspicious-urls.json`: URL parser, homograph, IP classification, and defanging fixtures.
+- `tests/fixtures/provider-responses/`: Mocked response schemas for Google Safe Browsing v5 and abuse.ch URLhaus.
+- `tests/fixtures/legitimate-messages.json`, `tests/fixtures/phishing-messages.json`, `tests/fixtures/evaluation-dataset.json`: Deterministic classification precision/recall evaluation sets.
 
-## Test Coverage
+## Automated Unit, Integration & Security Suite (`npm run test`)
 
-- **Unit & Integration & Security (`npm run test`):** `22` test files (`89` tests total):
-  - `tests/unit/url/url-analysis.test.ts` (7 tests): WHATWG + `tldts` parsing, query redaction, benign/unfamiliar URL tolerance, IPv4/IPv6/decimal/hex/octal/shorthand/cloud-metadata IP classification, UTS #39 homographs & legitimate IDN support, brand impersonation heuristics, indicator strengths (`strong`/`moderate`/`weak`), Safe Browsing v5 canonicalization.
-  - `tests/unit/intelligence/reputation-aggregation.test.ts` (4 tests): consent refusal, conflicting results aggregation, HMAC cache key isolation, partial failure resilience, cache expiration.
-  - `tests/unit/scoring/hybrid-scoring.test.ts` (3 tests): multi-provider threat deduplication, expired/unavailable/no-match neutrality, hybrid scan merging without duplicate scan records.
-  - `tests/integration/reputation/reputation-api.test.ts` (3 tests): mocked Google Safe Browsing v5 full-SHA-256 matching vs. prefix collisions, URLhaus listed/`no_results`/`429`/missing-key handling, `POST /api/reputation` consent, internal URL guard, and rate limiting.
-  - `tests/security/url-security.test.ts` (4 tests): intercepted `fetch` proof that no outbound call ever targets user-submitted URLs, SSRF target blocking (localhost, RFC1918, alternate IPs, cloud metadata, embedded credentials, sensitive params), allowlist/redirect/oversized-body/timeout/schema enforcement, and zero secret leakage.
-  - Multi-layered engine, telemetry, legal & storage suites: `threat-engine-upgrade.test.ts` (6), `production-checklist.test.ts` (6), `legal-controls.test.tsx` (4), `legal-compliance.test.ts` (3), `site-and-metadata.test.ts` (5), `api-history.test.ts` (4), `supabase-env-and-history.test.ts` (4).
-  - Preserved Phase 02 suites: `normalizer-and-url.test.ts` (3), `detectors.test.ts` (5), `evaluation.test.ts` (1), `scoring-engine.test.ts` (3), `security-controls.test.ts` (7), `dashboard-data.test.ts` (3), `scanner-schema.test.ts` (7), `api-scan.test.ts` (4), `scanner-bar.test.tsx` (2), `scanner-report.test.tsx` (1).
-- **End-to-End (`npm run test:e2e`):** `5` Playwright Chromium tests across `dashboard.spec.ts` (3), `url-scanner.spec.ts` (1), and `threat-intelligence.spec.ts` (1), covering desktop (`1920px`–`1024px`), tablet (`768px`), and mobile (`390px`, `360px`) viewports.
-- **Live Provider Verification Status:** External threat intelligence adapters are implemented and verified with mocked official response schemas; live external lookups are not run without user-supplied API keys in `.env.local`.
+- **Result:** `45` passed test files (`45` total), `189` passed tests (`189` total), `0` failures, `0` skipped.
+- **Phase 06.1 Additions:**
+  - `tests/unit/digital-arrest/phase06-digital-arrest.test.ts` (`6` tests): Contextual digital arrest vs. ordinary government/educational references, officer ID non-verification disclaimer, transcript turn & financial coercion escalation, guided questionnaire including `"unknown"` / `"not sure"` responses, and score-independent emergency policy activation across all 6 crisis situations.
+  - `tests/integration/phase06-digital-arrest-emergency-ui.test.tsx` (`3` tests): `DigitalArrestScanner` mode switching (`message` / `transcript` / `questionnaire` / `combined`), report & incident timeline & evidence rendering, `EmergencyWorkspace` unauthenticated rendering with clickable `1930` / `https://cybercrime.gov.in/`, and `CloudHistorySync` blocking sync when `cloudHistorySyncConsent` is `false`.
+  - `tests/security/phase06-security-regressions.test.ts` (`8` tests): Consolidated sensitive redaction (`UPI`, phone, secrets), query param capping (`30` params), strict `isAllowedAvatarUrl` allowlisting, CSRF/host-poisoning origin checks on `/api/reputation`, `/api/scan` channel forwarding (`whatsapp`/`sms`/`email`), sign-out volatile session clearing, and non-circular config helpers.
+- **Preserved Suites:** Communication fraud (`phase04-communication`, `phase04-evaluation`, `phase04-email-security`, `phase04-scoring`), URL/SSRF (`url-analysis`, `url-security`, `reputation-api`, `reputation-aggregation`), authentication & authorization (`auth-actions`, `auth-callbacks`, `account-delete`, `account-isolation`, `authorization`, `rls`, `redirects`), compliance & storage (`legal-controls`, `legal-compliance`, `api-history`, `supabase-env-and-history`, `scanner-schema`, `security-controls`), and landing (`landing-content-and-seo`, `landing-page`).
+
+## End-to-End Browser Verification (`npm run test:e2e`)
+
+- **Target Configuration:** Playwright Chromium against production server (`next start`), configured in `playwright.config.ts`.
+- **Covered Workflows (`19` E2E tests across `9` spec files):**
+  - `authentication.spec.ts` (`4` tests), `dashboard.spec.ts` (`3` tests), `landing.spec.ts` (`3` tests), `password-recovery.spec.ts` (`1` test), `phase04-communication.spec.ts` (`2` tests), `phase06-digital-arrest-emergency.spec.ts` (`2` tests), `protected-navigation.spec.ts` (`2` tests), `threat-intelligence.spec.ts` (`1` test), `url-scanner.spec.ts` (`1` test).
+- **Phase 06.1 E2E Scenarios (`tests/e2e/phase06-digital-arrest-emergency.spec.ts`):**
+  - End-to-end journey: Dashboard -> Digital Arrest Scanner -> Synthetic extortion message scan -> Incident Escalation Timeline -> Safety Actions -> Unauthenticated Emergency Help (`1930`, `cybercrime.gov.in`) without console/page errors.
+  - Guided Questionnaire with `"Not sure / Unknown"` answers + mobile (`390x844`) and tablet (`768x1024`) horizontal overflow verification.
+- **Responsive Visual Verification:** Headless Chromium screenshots inspected across desktop (`1440x929`), tablet (`768x1024`), and mobile (`390x844`) viewports on `/dashboard`, `/scan/digital-arrest`, `/emergency`, and `/scan/application` confirmed `0` console/page errors and `0` horizontal overflow (`scrollWidth <= innerWidth`).
+
+## Dependency & Live Service Boundaries
+
+- `npm audit` & `npm audit --omit=dev --audit-level=high`: `0` vulnerabilities reported.
+- **Blocked / External Environments:** Live Supabase RLS multi-account CRUD/isolation against a hosted DB with migration `005`, live Google/GitHub OAuth round-trips, and live external threat-intel APIs (GSB/URLhaus/VirusTotal/PhishTank/AI providers) remain unverified in local isolation without active provider keys / service-role credentials.

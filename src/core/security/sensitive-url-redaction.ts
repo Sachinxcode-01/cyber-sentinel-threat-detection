@@ -1,34 +1,11 @@
-import { redactSensitiveText, redactUrlQueryParams } from '@/core/security/redaction';
+import {
+  isSensitiveQueryKey,
+  redactSensitiveText,
+  redactUrlQueryParams,
+} from '@/core/security/redaction';
 import type { ParsedUrlComponents } from '@/core/url/types';
 
 export { redactSensitiveText, redactUrlQueryParams };
-
-const SENSITIVE_PARAM_PATTERNS = [
-  'token',
-  'auth',
-  'session',
-  'sid',
-  'reset',
-  'otp',
-  'pin',
-  'cvv',
-  'password',
-  'pass',
-  'pwd',
-  'secret',
-  'key',
-  'code',
-  'ssn',
-  'aadhaar',
-  'pan',
-  'account',
-  'acct',
-  'upi',
-  'card',
-  'email',
-  'phone',
-  'mobile',
-];
 
 export interface SensitiveUrlDetection {
   hasSensitive: boolean;
@@ -59,9 +36,8 @@ export function detectSensitiveUrlComponents(parsed: ParsedUrlComponents): Sensi
   }
 
   for (const key of parsed.queryParamNames) {
-    const lower = key.toLowerCase();
     if (
-      SENSITIVE_PARAM_PATTERNS.some((pat) => lower.includes(pat)) &&
+      (isSensitiveQueryKey(key) || key.toLowerCase().includes('reset')) &&
       !flaggedKeys.includes(key)
     ) {
       reasons.push(`Potentially sensitive query parameter (${key})`);

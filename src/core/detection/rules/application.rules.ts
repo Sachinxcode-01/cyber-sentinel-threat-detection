@@ -38,7 +38,7 @@ export const APPLICATION_RULES: readonly TextRuleDefinition[] = [
     severity: 'high',
     weight: SIGNAL_WEIGHTS['risky-permissions'],
     pattern:
-      /\b(?:BIND_ACCESSIBILITY_SERVICE|READ_SMS|RECEIVE_SMS|SYSTEM_ALERT_WINDOW|BIND_DEVICE_ADMIN|REQUEST_INSTALL_PACKAGES|grant\s+accessibility\s+(?:permission|access)|allow\s+sms\s+(?:reading|permission)|enable\s+device\s+admin)\b/i,
+      /\b(?:BIND_ACCESSIBILITY_SERVICE|READ_SMS|RECEIVE_SMS|SEND_SMS|SYSTEM_ALERT_WINDOW|BIND_DEVICE_ADMIN|REQUEST_INSTALL_PACKAGES|grant\s+accessibility\s+(?:permission|access)|allow\s+sms\s+(?:reading|permission)|enable\s+device\s+admin)\b/i,
     respectEducationalContext: true,
   },
   {

@@ -106,6 +106,7 @@ export async function executeApiScan(
         content: params.content,
         mode: params.mode ?? 'unified',
         inputType: params.inputType ?? 'auto',
+        channel: params.channel,
       }),
       signal: params.signal,
     });

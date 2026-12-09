@@ -15,51 +15,55 @@ export function buildRadarDimensionsForScan(scan: ScanResult): RadarDimension[] 
   };
 
   for (const contrib of scan.scoreContributions) {
+    const g = contrib.signalGroup;
     if (
-      contrib.signalGroup === 'credential-solicitation' ||
-      contrib.signalGroup === 'account-threat' ||
-      contrib.signalGroup === 'brand-impersonation'
+      g === 'credential-solicitation' ||
+      g === 'account-threat' ||
+      g === 'brand-impersonation' ||
+      g === 'sender-impersonation' ||
+      g === 'reply-to-mismatch' ||
+      g === 'authentication-anomaly' ||
+      g === 'delivery-scam' ||
+      g === 'bec-indicator'
     ) {
-      bucket.phishing += contrib.appliedWeight * 3;
+      bucket.phishing += contrib.appliedWeight * 2.5;
     } else if (
-      contrib.signalGroup === 'deceptive-domain' ||
-      contrib.signalGroup === 'dangerous-url-scheme' ||
-      contrib.signalGroup === 'suspicious-url-structure' ||
-      contrib.signalGroup === 'shortened-url' ||
-      contrib.signalGroup === 'external-threat-intelligence'
+      g === 'deceptive-domain' ||
+      g === 'dangerous-url-scheme' ||
+      g === 'suspicious-url-structure' ||
+      g === 'shortened-url' ||
+      g === 'newly-registered-domain' ||
+      (g === 'external-threat-intelligence' && contrib.category !== 'malicious-application')
     ) {
-      bucket.url += contrib.appliedWeight * 3;
-    } else if (
-      contrib.signalGroup === 'authority-impersonation' ||
-      contrib.signalGroup === 'arrest-threat'
-    ) {
+      bucket.url += contrib.appliedWeight * 2.5;
+    } else if (g === 'authority-impersonation' || g === 'arrest-threat') {
       bucket.authority += contrib.appliedWeight * 2.5;
     } else if (
-      contrib.signalGroup === 'financial-demand' ||
-      contrib.signalGroup === 'unsolicited-lure'
+      g === 'financial-demand' ||
+      g === 'financial-handle-coercion' ||
+      g === 'crypto-scam-indicator' ||
+      g === 'payment-redirection' ||
+      g === 'employment-scam' ||
+      g === 'investment-scam' ||
+      g === 'unsolicited-lure'
     ) {
-      bucket.financial += contrib.appliedWeight * 3.5;
+      bucket.financial += contrib.appliedWeight * 2.5;
     } else if (
-      contrib.signalGroup === 'apk-installation' ||
-      contrib.signalGroup === 'security-bypass' ||
-      contrib.signalGroup === 'risky-permissions' ||
-      contrib.signalGroup === 'remote-access'
+      g === 'apk-installation' ||
+      g === 'security-bypass' ||
+      g === 'risky-permissions' ||
+      g === 'remote-access' ||
+      g === 'permission-combo' ||
+      g === 'third-party-app-store' ||
+      g === 'c2-webhook' ||
+      g === 'attachment-risk' ||
+      (g === 'external-threat-intelligence' && contrib.category === 'malicious-application')
     ) {
-      bucket.malwareApp += contrib.appliedWeight * 2.5;
+      bucket.malwareApp += contrib.appliedWeight * 2.2;
     } else {
-      bucket.socialEng += contrib.appliedWeight * 3.5;
-    }
-  }
-
-  // Coercive isolation and fear/secrecy also elevate social engineering axis
-  for (const finding of scan.findings) {
-    if (
-      finding.signalGroup === 'coercive-isolation' ||
-      finding.signalGroup === 'secrecy-pressure' ||
-      finding.signalGroup === 'fear-manipulation' ||
-      finding.signalGroup === 'artificial-urgency'
-    ) {
-      bucket.socialEng += 18;
+      // artificial-urgency, coercive-isolation, secrecy-pressure, fear-manipulation,
+      // support-impersonation, reward-manipulation, verification-avoidance, trust-exploitation
+      bucket.socialEng += contrib.appliedWeight * 2.4;
     }
   }
 

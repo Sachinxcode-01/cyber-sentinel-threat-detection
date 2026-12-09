@@ -51,14 +51,6 @@ export const PROTECTED_ROUTES = [
 ] as const;
 
 export const AUTH_LOOP_DISALLOWED_TARGETS = [
-  '/login',
-  '/register',
-  '/forgot-password',
-  '/reset-password',
-  '/verify-email',
-  '/auth-error',
-  '/auth/login',
-  '/auth/error',
-  '/auth/callback',
-  '/auth/confirm',
+  ...GUEST_AUTH_ROUTES,
+  ...AUTH_PROCESSING_ROUTES,
 ] as const;

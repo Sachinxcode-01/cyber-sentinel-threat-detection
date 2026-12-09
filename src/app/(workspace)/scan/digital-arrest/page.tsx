@@ -1,12 +1,12 @@
 import type { Metadata } from 'next';
-import { ScannerWorkspace } from '@/components/scanner/ScannerWorkspace';
+import { DigitalArrestScanner } from '@/features/digital-arrest/components/digital-arrest-scanner';
 
 export const metadata: Metadata = {
   title: 'Digital Arrest Detection',
   description:
-    'Identify coercive digital arrest scam scripts impersonating police, CBI, ED, customs, or regulators with immediate containment guidance.',
+    'Analyze coercive digital arrest scripts, conversation transcripts, and guided situational risk impersonating police, CBI, ED, TRAI, customs, or regulators.',
 };
 
 export default function DigitalArrestScanPage() {
-  return <ScannerWorkspace mode="digital-arrest" />;
+  return <DigitalArrestScanner />;
 }

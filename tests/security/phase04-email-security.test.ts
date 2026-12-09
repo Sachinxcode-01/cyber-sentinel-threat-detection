@@ -4,7 +4,7 @@ import { parseEmailSubmission } from '@/core/email/email-parser';
 import { validateEmailUploadMetadata } from '@/core/security/file-validation';
 import { PROCESSING_LIMITS } from '@/core/security/processing-limits';
 import { htmlToSafePlainText } from '@/core/security/safe-text-rendering';
-import { maskEmailAddress, maskSensitiveEvidence } from '@/core/security/sensitive-data-redaction';
+import { maskEmailAddress, maskSensitiveEvidence } from '@/core/security/redaction';
 
 describe('Phase 04 email & communication security controls', () => {
   it('strips scripts, tracking pixels, and remote resources when converting HTML emails', () => {

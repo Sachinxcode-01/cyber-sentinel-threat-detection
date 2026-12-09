@@ -1,0 +1,65 @@
+{
+  "india": [
+    {
+      "id": "india-1930",
+      "name": "National Cyber Crime Helpline",
+      "channel": "1930",
+      "href": "tel:1930",
+      "type": "phone",
+      "availability": "24×7 Toll-Free (India)",
+      "description": "Call immediately if money was transferred, demanded, or you are being pressured on a digital arrest call. Early reporting helps banks freeze beneficiary accounts where possible."
+    },
+    {
+      "id": "india-portal",
+      "name": "National Cyber Crime Reporting Portal",
+      "channel": "https://cybercrime.gov.in/",
+      "href": "https://cybercrime.gov.in/",
+      "type": "portal",
+      "availability": "24×7 Official Government of India Portal",
+      "description": "File an official cyber fraud, financial scam, or impersonation complaint with transaction IDs, UTR numbers, screenshots, and caller handles."
+    },
+    {
+      "id": "india-chakshu",
+      "name": "Chakshu — Sanchar Saathi (DoT / TRAI)",
+      "channel": "https://sancharsaathi.gov.in/",
+      "href": "https://sancharsaathi.gov.in/",
+      "type": "portal",
+      "availability": "Official Department of Telecommunications Portal",
+      "description": "Report suspected fraud calls, SMS/WhatsApp impersonation numbers, and spoofed TRAI/police communications."
+    }
+  ],
+  "international": [
+    {
+      "id": "us-ic3",
+      "name": "FBI Internet Crime Complaint Center (IC3)",
+      "channel": "https://www.ic3.gov/",
+      "href": "https://www.ic3.gov/",
+      "type": "portal",
+      "availability": "United States",
+      "description": "Official U.S. portal for reporting internet-facilitated financial and impersonation crimes."
+    },
+    {
+      "id": "uk-action-fraud",
+      "name": "Action Fraud (UK)",
+      "channel": "https://www.actionfraud.police.uk/",
+      "href": "https://www.actionfraud.police.uk/",
+      "type": "portal",
+      "availability": "United Kingdom",
+      "description": "UK national reporting centre for fraud and cybercrime."
+    },
+    {
+      "id": "au-scamwatch",
+      "name": "Scamwatch (ACCC Australia)",
+      "channel": "https://www.scamwatch.gov.au/",
+      "href": "https://www.scamwatch.gov.au/",
+      "type": "portal",
+      "availability": "Australia",
+      "description": "Australian Competition and Consumer Commission scam reporting and guidance portal."
+    }
+  ],
+  "disclaimers": [
+    "CyberSentinel does not automatically submit complaints to 1930, cybercrime.gov.in, banks, or law enforcement.",
+    "CyberSentinel cannot freeze bank accounts, reverse transactions, or promise financial recovery.",
+    "CyberSentinel cannot verify the real-world identity of any government officer, police personnel, or court official."
+  ]
+}

@@ -1,22 +1,23 @@
-# CyberSentinel Architecture (Phase 04)
+# CyberSentinel Architecture (Phase 06.1)
 
 ## Layer Boundaries
 
-1. **`src/core/` (Pure TypeScript Detection, Email, URL & Security Engine — Zero React/DOM Dependencies):**
-   - `url/`: Modular URL inspection (`parser.ts`, `canonicalization.ts`, `domain-parser.ts`, `ip-address-inspector.ts`, `unicode-inspector.ts`, `protocol-inspector.ts`, `query-inspector.ts`, `shortening-detector.ts`, `brand-similarity.ts`, `structural-analyzer.ts`).
-   - `email/`: Bounded RFC 5322 & MIME inspection (`email-parser.ts`, `header-parser.ts`, `mime-inspector.ts`, `sender-analyzer.ts`, `reply-to-analyzer.ts`, `authentication-analyzer.ts`, `types.ts`).
-   - `detection/`: Text normalization (`normalizer.ts`), URL extraction (`url-extractor.ts`), channel & input classification (`classifier.ts`), contextual analyzers (`context/negation-handler.ts`, `quotation-analyzer.ts`, `intent-analyzer.ts`, `context-matcher.ts`), versioned rule registry (`rules/registry.ts`), domain detectors (`phishing`, `smishing`, `impersonation`, `credential-theft`, `financial-fraud`, `social-engineering`, `digital-arrest`, `application`, `url`), and `engine.ts` (`analyzeThreat`, `analyzeCommunication`).
-   - `scoring/`: Centralized `risk-weights.ts`, `deduplication.ts`, `contextual-scoring.ts`, `reputation-scoring.ts`, `scoring-engine.ts`, `risk-levels.ts`, `recommendations.ts`.
-   - `security/`: `processing-limits.ts`, `file-validation.ts`, `safe-text-rendering.ts`, `sensitive-data-redaction.ts`, `ssrf-protection.ts`, `url-policy.ts`, `safe-url.ts`, `input-validation.ts`, `validation.ts`, `rate-limiter.ts`.
+1. **`src/core/` (Pure TypeScript Detection, Digital Arrest, Email, URL & Security Engine — Zero React/DOM Dependencies):**
+   - `detection/`: Text normalization (`normalizer.ts`), URL extraction (`url-extractor.ts`), channel & input classification (`classifier.ts`), contextual analyzers (`context/*`), versioned rule registry (`rules/registry.ts`), domain detectors (`phishing`, `smishing`, `impersonation`, `credential-theft`, `financial-fraud`, `social-engineering`, `digital-arrest`, `application`, `url`), and `engine.ts` (`analyzeThreat`, `analyzeCommunication`).
+   - `digital-arrest/`: `assessment-engine.ts`, `questionnaire-engine.ts`, `authority-classifier.ts`, `emergency-policy.ts`, `types.ts`. All scoring routes through `calculateExplainableScore`.
+   - `scoring/`: Centralized `risk-weights.ts`, `deduplication.ts` (including overlapping span-family deduplication), `contextual-scoring.ts`, `reputation-scoring.ts`, `scoring-engine.ts`, `risk-levels.ts`, `recommendations.ts`.
+   - `url/` & `email/`: Modular URL inspection (`parser.ts`, `canonicalization.ts`, `domain-parser.ts`, `ip-address-inspector.ts`, `unicode-inspector.ts`, `query-inspector.ts`, `brand-similarity.ts`, `structural-analyzer.ts`) and bounded RFC 5322/MIME inspection (`email-parser.ts`, `header-parser.ts`, `mime-inspector.ts`, `sender-analyzer.ts`, `reply-to-analyzer.ts`, `authentication-analyzer.ts`).
+   - `security/`: Canonical `redaction.ts` (text, email, evidence, query-param redaction), `sanitization.ts`, `safe-url.ts`, `sensitive-url-redaction.ts`, `ssrf-protection.ts`, `url-policy.ts`, `input-validation.ts`, `validation.ts`, `csrf.ts`, `origin-validation.ts`, `request-guards.ts`, `rate-limiter.ts`, `rate-limit.ts`, `file-validation.ts`, `processing-limits.ts`, `safe-text-rendering.ts`.
+   - `auth/`: `auth-errors.ts`, `get-current-user.ts`, `redirect-policy.ts`, `require-auth.ts`, `route-policy.ts`, `session-policy.ts`.
 2. **`src/data/`:**
-   - `scam-patterns/` (`banking.json`, `delivery.json`, `employment.json`, `investment.json`, `government.json`, `customer-support.json`), `trusted-domains/`, `url-shorteners.json`, `safety-recommendations/`, and `dashboard-data.ts`.
+   - `digital-arrest/` (`authority-registry.json`, `questionnaire.json`), `advisories/official-resources.json`, `scam-patterns/`, `trusted-domains/`, `url-shorteners.json`, `safety-recommendations/`, `dashboard-data.ts`.
 3. **`src/config/` & `src/services/` (Server-Only Threat Intelligence & Execution):**
-   - `config/environment.server.ts` & `intelligence.config.ts`: Server-only Zod-validated configuration.
-   - `services/intelligence/`: `ReputationProvider` interface, `GoogleSafeBrowsingProvider` (v5 hash-prefix), `UrlhausProvider` (read-only), `ProviderRegistry`, `reputation-aggregator.ts`, `intelligence.service.ts`.
-   - `services/cache/`: `CacheProvider` interface & `BoundedMemoryCache` with HMAC-SHA256 keys and in-flight coalescing.
-   - `services/rate-limit/`: Per-client sliding window, global provider budget, cooldowns, and bounded concurrency.
+   - `config/env-utils.ts` (shared quote & placeholder filtering), `env.server.ts`, `environment.server.ts`, `intelligence.config.ts`, `assistant.config.ts`, `auth.config.ts`, `routes.config.ts`, `navigation.ts`.
+   - `services/scan/scan.service.ts` (`executeLocalScan`, `executeCommunicationScan`, `executeApiScan`).
+   - `services/threat-engine/`: `deep-scan.service.ts` orchestrating `url-reputation.engine.ts` (consent-gated external lookups + RDAP), `apk-analyzer.engine.ts` (MalwareBazaar on explicit SHA-256 only), `nlp-coercion.engine.ts` (`local-deterministic` telemetry), and `financial-verifier.engine.ts`.
+   - `services/intelligence/`, `services/cache/`, `services/rate-limit/`, `services/telemetry/`, `services/assistant/`.
 4. **`src/app/api/`:**
-   - `GET /api/health`, `POST /api/scan`, `POST /api/reputation`, `GET /api/telemetry`, `POST /api/analytics`, `POST /api/contact`, `/api/history`.
-5. **`src/stores/` & `src/features/`:**
-   - `session-scan.store.ts`: Volatile in-memory store linking unified, phishing, email, SMS, WhatsApp, and URL scanner results without duplicate scan records, plus sanitized session intelligence logs.
-   - `features/phishing/`, `features/email-security/`, `features/sms-security/`, `features/messaging-security/`, `features/social-engineering/`, `features/url-analysis/`, `features/threat-intelligence/`, `features/scan-report/`, `features/legal/`.
+   - `GET /api/health`, `POST /api/scan`, `POST /api/reputation`, `GET /api/telemetry`, `POST /api/analytics`, `POST /api/contact`, `GET/POST/DELETE /api/history`, `POST /api/account/delete`, `GET/POST /api/assistant`.
+5. **`src/features/` & `src/stores/`:**
+   - `digital-arrest/`, `emergency/`, `advisories/`, `phishing/`, `email-security/`, `sms-security/`, `messaging-security/`, `social-engineering/`, `url-analysis/`, `threat-intelligence/`, `scan-report/`, `assistant/`, `auth/`, `profile/`, `account-settings/`, `legal/`.
+   - Stores: `session-scan.store.ts` (volatile RAM), `compliance-store.ts` (non-PII consent incl. `cloudHistorySyncConsent`), `workspace-store.ts`.

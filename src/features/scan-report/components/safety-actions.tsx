@@ -7,9 +7,15 @@ interface SafetyActionsProps {
   recommendations: SafetyRecommendation[];
   riskLevel: RiskLevel;
   categories: ThreatCategory[];
+  emergencyHref?: string;
 }
 
-export function SafetyActions({ recommendations, riskLevel, categories }: SafetyActionsProps) {
+export function SafetyActions({
+  recommendations,
+  riskLevel,
+  categories,
+  emergencyHref = '/emergency',
+}: SafetyActionsProps) {
   const showEmergencyShortcut =
     riskLevel === 'critical' || riskLevel === 'high' || categories.includes('digital-arrest');
 
@@ -23,7 +29,7 @@ export function SafetyActions({ recommendations, riskLevel, categories }: Safety
 
         {showEmergencyShortcut && (
           <Link
-            href="/emergency"
+            href={emergencyHref}
             className="inline-flex items-center gap-1.5 rounded-md border border-[#4A1C20] bg-[#2B1215] px-2.5 py-1 text-[11px] font-medium text-[#FCA5A5] transition-colors hover:bg-[#3B191D] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#EF4444]"
           >
             <PhoneCall className="h-3.5 w-3.5" aria-hidden="true" />

@@ -21,6 +21,8 @@ export function PrivacySettingsPanel({ profile }: PrivacySettingsPanelProps) {
     hydrated,
     hydrate,
     cookiePreferences,
+    cloudHistorySyncConsent,
+    setCloudHistorySyncConsent,
     acceptAllCookies,
     rejectNonEssentialCookies,
   } = useComplianceStore();
@@ -67,9 +69,36 @@ export function PrivacySettingsPanel({ profile }: PrivacySettingsPanelProps) {
         </div>
         <p className="text-[12px] leading-relaxed text-[#9A9E9F]">
           CyberSentinel runs heuristic phishing, digital arrest, and URL structure checks locally
-          without saving raw message submissions. When signed in, only redacted scan summaries and
-          defanged URL previews are synced to your private Supabase history.
+          without saving raw message submissions. Cloud scan history sync requires explicit opt-in
+          below and stores only redacted scan summaries and defanged URL previews.
         </p>
+
+        <div className="mt-3 flex flex-wrap items-center gap-2.5">
+          <button
+            type="button"
+            aria-pressed={!cloudHistorySyncConsent}
+            onClick={() => setCloudHistorySyncConsent(false)}
+            className={`rounded-lg border px-3.5 py-2 text-[12px] font-medium transition-colors ${
+              !cloudHistorySyncConsent
+                ? 'border-[#1E3B3E] bg-[#132728] text-[#2FE3DA]'
+                : 'border-[#1C292B] bg-[#0B1113] text-[#9A9E9F] hover:text-[#FBFBFB]'
+            }`}
+          >
+            Volatile Browser Memory Only (Default)
+          </button>
+          <button
+            type="button"
+            aria-pressed={cloudHistorySyncConsent}
+            onClick={() => setCloudHistorySyncConsent(true)}
+            className={`rounded-lg border px-3.5 py-2 text-[12px] font-medium transition-colors ${
+              cloudHistorySyncConsent
+                ? 'border-[#1E3B3E] bg-[#132728] text-[#2FE3DA]'
+                : 'border-[#1C292B] bg-[#0B1113] text-[#9A9E9F] hover:text-[#FBFBFB]'
+            }`}
+          >
+            Allow Sanitized Cloud History Sync
+          </button>
+        </div>
       </section>
 
       <section className="cs-card max-w-2xl p-5" aria-labelledby="privacy-reputation-heading">

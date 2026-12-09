@@ -45,7 +45,7 @@ export function CyberGlobe({
             ? 'Illustrative geographic telemetry (simulated)'
             : feedStatus === 'live'
               ? `Live attack telemetry connected (${liveFeedCount} IoCs)`
-              : `Live threat telemetry stream active (${liveFeedCount} IoCs)`}
+              : `Curated threat IoCs (${liveFeedCount}) · Illustrative globe`}
         </span>
       </div>
     </div>

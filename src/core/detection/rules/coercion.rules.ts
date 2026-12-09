@@ -26,7 +26,7 @@ export const COERCION_RULES: readonly TextRuleDefinition[] = [
     severity: 'critical',
     weight: SIGNAL_WEIGHTS['coercive-isolation'],
     pattern:
-      /\b(?:stay\s+on\s+(?:the\s+)?(?:skype|whatsapp|zoom|video)\s+call|do\s+not\s+(?:disconnect|hang\s+up|end\s+(?:the\s+)?call)|do\s+not\s+(?:tell|inform|contact)\s+(?:anyone|your\s+family|relatives|friends)|keep\s+camera\s+on|remain\s+under\s+surveillance)\b/i,
+      /\b(?:stay\s+on\s+(?:the\s+)?(?:skype|whatsapp|zoom|telegram|video)\s+call|virtual\s+(?:court|hearing)\s+(?:video|call)|do\s+not\s+(?:disconnect|hang\s+up|end\s+(?:the\s+)?call)|do\s+not\s+(?:tell|inform|contact)\s+(?:anyone|your\s+family|relatives|friends)|keep\s+camera\s+on|remain\s+under\s+surveillance|safe\s+custody\s+(?:transfer|account)|asset\s+verification\s+(?:transfer|deposit)|break\s+(?:your\s+)?fd)\b/i,
     respectProtectiveContext: true,
     respectEducationalContext: true,
   },

@@ -1,4 +1,7 @@
 import { NextResponse } from 'next/server';
+import { getIntelligenceRuntimeConfig } from '@/config/intelligence.config';
+import { validateApiCsrf } from '@/core/security/csrf';
+import { getClientIpKey } from '@/core/security/request-guards';
 import { reputationRequestSchema } from '@/core/security/validation';
 import { executeReputationLookup } from '@/services/intelligence/intelligence.service';
 import { reputationRateLimitService } from '@/services/rate-limit/rate-limit.service';
@@ -29,19 +32,13 @@ function errorResponse(
   );
 }
 
-function getClientKey(request: Request): string {
-  const forwarded = request.headers.get('x-forwarded-for');
-  if (forwarded) {
-    const first = forwarded.split(',')[0]?.trim();
-    if (first) return first.slice(0, 64);
-  }
-  const realIp = request.headers.get('x-real-ip');
-  if (realIp) return realIp.trim().slice(0, 64);
-  return 'local-client';
-}
-
 export async function POST(request: Request) {
   try {
+    const csrf = validateApiCsrf(request);
+    if (!csrf.ok) {
+      return errorResponse('FORBIDDEN_ORIGIN', csrf.reason, 403);
+    }
+
     const contentType = request.headers.get('content-type') ?? '';
     if (!contentType.toLowerCase().includes('application/json')) {
       return errorResponse(
@@ -51,7 +48,7 @@ export async function POST(request: Request) {
       );
     }
 
-    const rateDecision = reputationRateLimitService.checkClient(getClientKey(request));
+    const rateDecision = reputationRateLimitService.checkClient(getClientIpKey(request));
     if (!rateDecision.allowed) {
       return errorResponse(
         'RATE_LIMIT_EXCEEDED',
@@ -93,6 +90,15 @@ export async function POST(request: Request) {
       return errorResponse(
         isConsentError ? 'CONSENT_REQUIRED' : 'INVALID_INPUT',
         firstIssue?.message ?? 'Invalid reputation request.',
+        400,
+      );
+    }
+
+    const { maxUrlLength } = getIntelligenceRuntimeConfig();
+    if (validated.data.url.length > maxUrlLength) {
+      return errorResponse(
+        'INVALID_INPUT',
+        `URL cannot exceed ${maxUrlLength.toLocaleString('en-US')} characters.`,
         400,
       );
     }

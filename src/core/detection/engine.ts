@@ -107,7 +107,7 @@ export type AnalyzeThreatOutcome =
       error: string;
     };
 
-function deriveCommunicationCategories(
+export function deriveCommunicationCategories(
   findings: DetectionFinding[],
 ): CommunicationThreatCategory[] {
   const weights = new Map<CommunicationThreatCategory, number>();

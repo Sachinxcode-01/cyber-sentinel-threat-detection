@@ -111,13 +111,13 @@ export const MESSAGING_RULES: readonly TextRuleDefinition[] = [
     category: 'social-engineering',
     communicationCategory: 'fake-customer-support',
     channels: ['whatsapp', 'sms', 'email', 'general-text'],
-    title: 'Fake customer support helpline or remote-access instruction',
+    title: 'Fake customer support helpline or refund resolution lure',
     description:
-      'Directs the user to contact an unverified WhatsApp/mobile helpline or install screen-sharing software for refund, KYC, or complaint resolution.',
+      'Directs the user to contact an unverified WhatsApp/mobile customer-care helpline or follow unverified support instructions for refund, KYC, or complaint resolution.',
     severity: 'high',
     weight: SIGNAL_WEIGHTS['support-impersonation'],
     pattern:
-      /\b(?:official\s+customer\s+(?:care|support)\s+(?:whatsapp|helpline)|install\s+(?:anydesk|teamviewer|quicksupport|rustdesk)\s+(?:to\s+)?(?:resolve|refund|verify)|share\s+(?:your\s+)?(?:9-digit\s+)?(?:anydesk|teamviewer)\s+(?:code|id))\b/i,
+      /\b(?:official\s+customer\s+(?:care|support)\s+(?:whatsapp|helpline|support)|customer\s+(?:care|support)\s+(?:whatsapp|helpline)\b|to\s+resolve\s+your\s+refund\b)\b/i,
     respectProtectiveContext: true,
     respectEducationalContext: true,
   },

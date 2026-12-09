@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { sanitizePreviewForStorage } from '@/lib/supabase/history-schema';
 import type {
   CookiePreferences,
   MarketingConsentState,
@@ -88,7 +89,7 @@ export function buildSessionBackupPayload(params: {
       inputType: result.inputType,
       categories: result.categories,
       analyzedAt: result.analyzedAt,
-      analyzedContentPreview: result.analyzedContentPreview.slice(0, 200),
+      analyzedContentPreview: sanitizePreviewForStorage(result.analyzedContentPreview).slice(0, 200),
     })),
   };
 }

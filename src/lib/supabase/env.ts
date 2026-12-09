@@ -1,21 +1,9 @@
 import type { SupabaseEnv } from '@supabase/server';
+import { isConfiguredEnvValue, normalizeEnvValue } from '@/config/env-utils';
 
 export interface SupabasePublicConfig {
   url: string;
   publishableKey: string;
-}
-
-const PLACEHOLDER_MARKERS = ['REPLACE_WITH_', 'YOUR_', '•'];
-
-function normalizeEnvValue(value: string | undefined): string {
-  if (!value) return '';
-  return value.trim().replace(/^(['"])(.*)\1$/, '$2').trim();
-}
-
-function isConfiguredValue(value: string | undefined): value is string {
-  const trimmed = normalizeEnvValue(value);
-  if (!trimmed) return false;
-  return !PLACEHOLDER_MARKERS.some((marker) => trimmed.includes(marker));
 }
 
 export function getSupabasePublicConfig(
@@ -28,7 +16,7 @@ export function getSupabasePublicConfig(
     envSource.NEXT_PUBLIC_SUPABASE_ANON_KEY ??
     envSource.SUPABASE_ANON_KEY;
 
-  if (!isConfiguredValue(url) || !isConfiguredValue(publishableKey)) {
+  if (!isConfiguredEnvValue(url) || !isConfiguredEnvValue(publishableKey)) {
     return null;
   }
 
@@ -42,7 +30,7 @@ export function getSupabaseSecretKey(
   envSource: Record<string, string | undefined> = process.env,
 ): string | null {
   const secretKey = envSource.SUPABASE_SECRET_KEY ?? envSource.SUPABASE_SERVICE_ROLE_KEY;
-  return isConfiguredValue(secretKey) ? normalizeEnvValue(secretKey) : null;
+  return isConfiguredEnvValue(secretKey) ? normalizeEnvValue(secretKey) : null;
 }
 
 export function getSupabaseJwksUrl(
@@ -50,8 +38,8 @@ export function getSupabaseJwksUrl(
 ): URL | null {
   const publicConfig = getSupabasePublicConfig(envSource);
   const explicit = envSource.SUPABASE_JWKS_URL;
-  const raw = isConfiguredValue(explicit)
-    ? explicit.trim()
+  const raw = isConfiguredEnvValue(explicit)
+    ? normalizeEnvValue(explicit)
     : publicConfig
       ? `${publicConfig.url}/auth/v1/.well-known/jwks.json`
       : null;

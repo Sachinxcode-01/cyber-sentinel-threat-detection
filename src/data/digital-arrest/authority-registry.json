@@ -1,0 +1,92 @@
+[
+  {
+    "id": "cbi",
+    "name": "Central Bureau of Investigation (CBI)",
+    "aliases": ["CBI", "Central Bureau of Investigation", "सीबीआई"],
+    "category": "Law Enforcement",
+    "legitimateContactNote": "CBI never conducts interrogations, arrests, or bail verification over Skype, WhatsApp, or Zoom video calls.",
+    "neverDoes": "Never demands money transfers to 'RBI escrow', 'safe custody', or personal/corporate UPI or bank accounts.",
+    "officialVerifyUrl": "https://cbi.gov.in/"
+  },
+  {
+    "id": "ed",
+    "name": "Enforcement Directorate (ED)",
+    "aliases": ["Enforcement Directorate", "ED Officer", "ED"],
+    "category": "Financial Investigation",
+    "legitimateContactNote": "Official summons are issued through formal legal processes, never via threatening video calls demanding immediate online transfers.",
+    "neverDoes": "Never threatens immediate 'digital arrest' unless you transfer savings for 'asset verification'.",
+    "officialVerifyUrl": "https://enforcementdirectorate.gov.in/"
+  },
+  {
+    "id": "police-cyber-cell",
+    "name": "Police / Cyber Crime Cell",
+    "aliases": ["Police", "Cyber Cell", "Crime Branch", "Thana", "पुलिस", "साइबर सेल"],
+    "category": "Law Enforcement",
+    "legitimateContactNote": "Verify any police notice at your local police station or by calling official state emergency numbers or 1930.",
+    "neverDoes": "Never forces citizens to stay on a continuous video call or forbid contacting family or legal counsel.",
+    "officialVerifyUrl": "https://cybercrime.gov.in/"
+  },
+  {
+    "id": "trai",
+    "name": "Telecom Regulatory Authority of India (TRAI)",
+    "aliases": ["TRAI", "Telecom Regulatory", "ट्राई"],
+    "category": "Telecom Regulator",
+    "legitimateContactNote": "TRAI does not disconnect individual mobile numbers via automated IVR calls or transfer calls to police officers.",
+    "neverDoes": "Never initiates criminal FIRs or video-call interrogations over SIM card misuse.",
+    "officialVerifyUrl": "https://www.trai.gov.in/"
+  },
+  {
+    "id": "ncb",
+    "name": "Narcotics Control Bureau (NCB)",
+    "aliases": ["NCB", "Narcotics Control"],
+    "category": "Law Enforcement",
+    "legitimateContactNote": "NCB does not adjudicate seized courier parcels over video calls or collect fines via UPI/bank transfer.",
+    "neverDoes": "Never demands confidentiality pledges or immediate payment to clear an alleged parcel.",
+    "officialVerifyUrl": "https://narcoticsindia.nic.in/"
+  },
+  {
+    "id": "customs",
+    "name": "Customs Department",
+    "aliases": ["Customs", "Customs Department", "Customs Clearance"],
+    "category": "Customs & Border",
+    "legitimateContactNote": "Legitimate customs duties are paid through official ICEGATE/postal portals with verifiable tracking, never to personal accounts or via intimidation.",
+    "neverDoes": "Never conducts 'digital arrest' for parcels allegedly containing contraband or passports.",
+    "officialVerifyUrl": "https://www.cbic.gov.in/"
+  },
+  {
+    "id": "courier",
+    "name": "Courier Impersonation (FedEx / DHL / Blue Dart)",
+    "aliases": ["FedEx", "DHL", "Blue Dart", "India Post"],
+    "category": "Courier & Logistics",
+    "legitimateContactNote": "Check parcel status directly on the official courier website using an independently received tracking number.",
+    "neverDoes": "Never connects customers directly to 'Mumbai/Delhi Cyber Cell' officers on Skype or WhatsApp.",
+    "officialVerifyUrl": "https://cybercrime.gov.in/"
+  },
+  {
+    "id": "rbi-sebi",
+    "name": "RBI / SEBI",
+    "aliases": ["RBI", "Reserve Bank of India", "SEBI"],
+    "category": "Financial Regulator",
+    "legitimateContactNote": "RBI and SEBI do not hold citizen funds in 'safe custody' or 'verification accounts' during criminal investigations.",
+    "neverDoes": "Never instructs individuals to break fixed deposits (FDs) or transfer funds to prove innocence.",
+    "officialVerifyUrl": "https://www.rbi.org.in/"
+  },
+  {
+    "id": "courts",
+    "name": "Courts / Magistrate",
+    "aliases": ["Supreme Court", "High Court", "Magistrate", "Virtual Court"],
+    "category": "Judiciary",
+    "legitimateContactNote": "Authentic court hearings follow formal judicial scheduling and verifiable e-Courts cause lists, never ad-hoc WhatsApp/Skype threats.",
+    "neverDoes": "Never orders immediate online bail transfers to avoid arrest during an unscheduled video call.",
+    "officialVerifyUrl": "https://ecourts.gov.in/"
+  },
+  {
+    "id": "tax",
+    "name": "Income Tax / IRS",
+    "aliases": ["Income Tax Department", "Income Tax", "IRS", "MHA", "Interpol"],
+    "category": "Government & Tax",
+    "legitimateContactNote": "Verify tax notices only on the official e-Filing portal using your independent login, never via links or phone threats.",
+    "neverDoes": "Never demands gift cards, crypto, or immediate wire/UPI transfers under threat of immediate arrest.",
+    "officialVerifyUrl": "https://www.incometax.gov.in/"
+  }
+]

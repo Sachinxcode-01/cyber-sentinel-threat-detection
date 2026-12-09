@@ -7,6 +7,7 @@ import { WorkspacePlaceholder } from '@/components/layout/WorkspacePlaceholder';
 import { RiskBadge } from '@/components/risk/risk-badge';
 import type { ScanHistoryRecord } from '@/lib/supabase/history-schema';
 import { useSupabaseAuth } from '@/providers/SupabaseAuthProvider';
+import { useComplianceStore } from '@/stores/compliance-store';
 import { useSessionScanStore } from '@/stores/session-scan.store';
 
 export function HistoryView() {
@@ -14,6 +15,16 @@ export function HistoryView() {
   const selectScan = useSessionScanStore((s) => s.selectScan);
   const resetSession = useSessionScanStore((s) => s.resetSession);
   const { user, isLoading: authLoading } = useSupabaseAuth();
+  const {
+    hydrated: consentHydrated,
+    hydrate: hydrateConsent,
+    cloudHistorySyncConsent,
+    setCloudHistorySyncConsent,
+  } = useComplianceStore();
+
+  useEffect(() => {
+    hydrateConsent();
+  }, [hydrateConsent]);
 
   const [cloudRecords, setCloudRecords] = useState<ScanHistoryRecord[]>([]);
   const [cloudLoading, setCloudLoading] = useState(false);
@@ -121,12 +132,31 @@ export function HistoryView() {
             </h2>
             <p className="mt-1 text-[12px] text-[#9A9E9F]">
               {user
-                ? 'Signed-in sessions automatically sync redacted scan summaries to your private Supabase Postgres history protected by Row Level Security.'
+                ? cloudHistorySyncConsent
+                  ? 'Cloud history sync is enabled. Only redacted scan summaries and defanged URL previews are synced to your private Supabase Postgres history protected by Row Level Security.'
+                  : 'Cloud history sync is paused by default. Scans stay in volatile browser memory until you opt in below.'
                 : 'Completed scans are held strictly in volatile memory during this guest session. Sign in with Google or email to sync sanitized summaries across sessions.'}
             </p>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
+            {user && consentHydrated && (
+              <button
+                type="button"
+                aria-pressed={cloudHistorySyncConsent}
+                onClick={() => setCloudHistorySyncConsent(!cloudHistorySyncConsent)}
+                className={
+                  cloudHistorySyncConsent
+                    ? 'inline-flex items-center gap-1.5 rounded-lg border border-[#19C0BA] bg-[#132728] px-3 py-1.5 text-[11.5px] font-medium text-[#37E5DB]'
+                    : 'inline-flex items-center gap-1.5 rounded-lg border border-[#1C292B] bg-[#0B1113] px-3 py-1.5 text-[11.5px] font-medium text-[#DDE4E4] hover:border-[#19C0BA]'
+                }
+              >
+                <Cloud className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>
+                  {cloudHistorySyncConsent ? 'Cloud Sync: Enabled' : 'Enable Cloud Sync'}
+                </span>
+              </button>
+            )}
             {!user && !authLoading && (
               <Link
                 href="/login?next=/history"
@@ -226,15 +256,19 @@ export function HistoryView() {
 
                 <Link
                   href={
-                    result.channel === 'email'
-                      ? '/scan/email'
-                      : result.channel === 'sms'
-                        ? '/scan/sms'
-                        : result.channel === 'whatsapp'
-                          ? '/scan/whatsapp'
-                          : result.inputType === 'url'
-                            ? '/scan/url'
-                            : '/scan/phishing'
+                    result.categories.includes('digital-arrest')
+                      ? '/scan/digital-arrest'
+                      : result.inputType === 'apk'
+                        ? '/scan/application'
+                        : result.channel === 'email'
+                          ? '/scan/email'
+                          : result.channel === 'sms'
+                            ? '/scan/sms'
+                            : result.channel === 'whatsapp'
+                              ? '/scan/whatsapp'
+                              : result.inputType === 'url'
+                                ? '/scan/url'
+                                : '/scan/phishing'
                   }
                   onClick={() => selectScan(result.scanId)}
                   className="inline-flex items-center gap-1 rounded-[7px] border border-[#1E3B3E] bg-[#0D1E20] px-3 py-1.5 text-[11.5px] font-medium text-[#37E5DB] hover:bg-[#132728]"

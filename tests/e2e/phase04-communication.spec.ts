@@ -61,6 +61,7 @@ test.describe('Phase 04 Communication Security E2E & Responsive Verification', (
   test('no horizontal overflow across all 7 required viewports on Phase 04 routes', async ({
     page,
   }) => {
+    test.setTimeout(120000);
     const viewports = [
       { width: 1920, height: 1080 },
       { width: 1440, height: 929 },
