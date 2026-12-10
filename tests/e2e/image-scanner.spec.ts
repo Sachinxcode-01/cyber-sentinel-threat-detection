@@ -14,7 +14,9 @@ test.describe('Visual Threat Scanner', () => {
     ).toBeVisible();
     await expect(page.getByText('Browser-local OCR')).toBeVisible();
     await expect(page.getByRole('button', { name: /Select Image|drag and drop/i }).first()).toBeVisible();
-    await expect(page.getByText(/never uploaded/i)).toBeVisible();
+    // Badge text is unique ("Images never uploaded"); the dropzone helper also
+    // says "never uploaded", so scope the locator to avoid strict-mode matches.
+    await expect(page.getByText(/Images never uploaded/)).toBeVisible();
   });
 
   test('exposes OCR language and channel controls', async ({ page }) => {
