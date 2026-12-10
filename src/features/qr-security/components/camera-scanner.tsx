@@ -107,7 +107,7 @@ export function CameraScanner({ onFrame, onDecoded, paused }: CameraScannerProps
       <div ref={overlayRef} className="relative overflow-hidden rounded-lg border border-[#1E3335] bg-black">
         <video
           ref={videoRef}
-          className={cn('aspect-[4/3] w-full object-cover', cameraState !== 'active' && 'hidden')}
+          className={cn('aspect-4/3 w-full object-cover', cameraState !== 'active' && 'hidden')}
           playsInline
           muted
           aria-label="Camera preview"
@@ -122,7 +122,7 @@ export function CameraScanner({ onFrame, onDecoded, paused }: CameraScannerProps
             {/* Decorative sweep — indicates scanning is active, not progress */}
             <div
               ref={sweepRef}
-              className="absolute left-[20%] right-[20%] h-[2px] rounded bg-[#37E5DB]/70 shadow-[0_0_10px_rgba(55,229,219,0.65)]"
+              className="absolute left-[20%] right-[20%] h-0.5 rounded bg-[#37E5DB]/70 shadow-[0_0_10px_rgba(55,229,219,0.65)]"
               style={{ top: '12%' }}
             />
             <span className="absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-[5px] border border-[#1B3A3C] bg-[#0D2123]/90 px-2 py-0.5 text-[10px] font-medium text-[#37E5DB]">
@@ -133,7 +133,7 @@ export function CameraScanner({ onFrame, onDecoded, paused }: CameraScannerProps
         )}
 
         {cameraState !== 'active' && (
-          <div className="flex aspect-[4/3] flex-col items-center justify-center gap-2 px-6 text-center">
+          <div className="flex aspect-4/3 flex-col items-center justify-center gap-2 px-6 text-center">
             <VideoOff className="h-8 w-8 text-[#2B4A4D]" aria-hidden="true" />
             <p className="text-[12px] font-medium text-[#E6EBEB]">
               {cameraState === 'denied'

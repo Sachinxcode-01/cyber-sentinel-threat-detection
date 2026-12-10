@@ -254,7 +254,7 @@ export function ImageScanner() {
                 <div
                   ref={scanLineRef}
                   aria-hidden="true"
-                  className="pointer-events-none absolute left-2 right-2 z-10 h-[2px] rounded bg-[#37E5DB]/80 shadow-[0_0_12px_rgba(55,229,219,0.7)]"
+                  className="pointer-events-none absolute left-2 right-2 z-10 h-0.5 rounded bg-[#37E5DB]/80 shadow-[0_0_12px_rgba(55,229,219,0.7)]"
                   style={{ top: '2%' }}
                 />
               )}
