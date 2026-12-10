@@ -8,6 +8,8 @@ export const PUBLIC_ROUTES = [
   '/scan/url',
   '/scan/digital-arrest',
   '/scan/application',
+  '/scan/application/permissions',
+  '/scan/application/compare',
   '/scan/email',
   '/scan/sms',
   '/scan/whatsapp',

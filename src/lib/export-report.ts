@@ -1,3 +1,4 @@
+import type { ApplicationSecurityReport } from '@/core/application/types';
 import type { ScanResult } from '@/core/detection/types';
 
 function triggerBlobDownload(blob: Blob, filename: string): void {
@@ -203,4 +204,88 @@ export function downloadPdfReport(scan: ScanResult): void {
   copy.set(bytes);
   const blob = new Blob([copy.buffer], { type: 'application/pdf' });
   triggerBlobDownload(blob, `cybersentinel-report-${scan.scanId}.pdf`);
+}
+
+export const APPLICATION_REPORT_NOTICE =
+  'Static application security assessment. This report does not establish that an application is malware-free.';
+
+export function buildSanitizedApplicationReportPayload(
+  report: ApplicationSecurityReport,
+  options: { includeSha256?: boolean } = {},
+) {
+  return {
+    reportType: 'CyberSentinel Application Security Assessment',
+    notice: APPLICATION_REPORT_NOTICE,
+    exportedAt: new Date().toISOString(),
+    scanId: report.scanId,
+    analysisMode: report.mode,
+    installationSource: report.installationSource,
+    riskScore: report.riskScore,
+    riskLevel: report.riskLevel,
+    engineVersion: report.engineVersion,
+    rulesVersion: report.rulesVersion,
+    analyzedAt: report.analyzedAt,
+    metadataSummary: report.apkMetadata
+      ? {
+          packageName: report.apkMetadata.packageName,
+          appLabel: report.apkMetadata.appLabel,
+          versionName: report.apkMetadata.versionName,
+          versionCode: report.apkMetadata.versionCode,
+          minSdkVersion: report.apkMetadata.minSdkVersion,
+          targetSdkVersion: report.apkMetadata.targetSdkVersion,
+          fileSizeBytes: report.apkMetadata.fileSizeBytes,
+          sha256: options.includeSha256 ? report.apkMetadata.sha256 : '[EXCLUDED_BY_DEFAULT]',
+          certificateStatus: report.apkMetadata.certificates.statusLabel,
+          certificateCount: report.apkMetadata.certificates.certificateCount,
+          extractionStatus: report.apkMetadata.extractionStatus,
+        }
+      : null,
+    permissionFindings: report.permissionAnalysis
+      ? {
+          totalRequested: report.permissionAnalysis.requestedPermissions.length,
+          specialCapabilityCount: report.permissionAnalysis.specialCapabilityCount,
+          runtimeSensitiveCount: report.permissionAnalysis.runtimeSensitiveCount,
+          combinations: report.permissionAnalysis.combinations.map((c) => ({
+            id: c.id,
+            title: c.title,
+            severity: c.severity,
+            matchedPermissions: c.matchedPermissions,
+          })),
+        }
+      : null,
+    reputationStatus: report.reputation
+      ? {
+          providerId: report.reputation.providerId,
+          status: report.reputation.status,
+          maliciousCount: report.reputation.maliciousCount ?? null,
+          suspiciousCount: report.reputation.suspiciousCount ?? null,
+          harmlessCount: report.reputation.harmlessCount ?? null,
+          undetectedCount: report.reputation.undetectedCount ?? null,
+          analysisDate: report.reputation.analysisDate ?? null,
+        }
+      : { status: 'not-checked' },
+    findings: report.findings.map((f) => ({
+      ruleId: f.ruleId,
+      severity: f.severity,
+      title: f.title,
+      description: f.description,
+    })),
+    recommendations: report.recommendations.map((r) => ({
+      priority: r.priority,
+      title: r.title,
+      description: r.description,
+    })),
+    limitations: report.limitations,
+  };
+}
+
+export function downloadApplicationJsonReport(
+  report: ApplicationSecurityReport,
+  options: { includeSha256?: boolean } = {},
+): void {
+  const payload = buildSanitizedApplicationReportPayload(report, options);
+  const blob = new Blob([JSON.stringify(payload, null, 2)], {
+    type: 'application/json;charset=utf-8',
+  });
+  triggerBlobDownload(blob, `cybersentinel-app-report-${report.scanId}.json`);
 }

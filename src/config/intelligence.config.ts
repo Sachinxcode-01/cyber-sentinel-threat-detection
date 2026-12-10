@@ -5,6 +5,7 @@ export const PROVIDER_ENDPOINTS = {
   urlhausV1Url: 'https://urlhaus-api.abuse.ch/v1/url/',
   urlhausV1RecentUrls: 'https://urlhaus-api.abuse.ch/v1/urls/recent/',
   virustotalV3Urls: 'https://www.virustotal.com/api/v3/urls',
+  virustotalV3FilesBase: 'https://www.virustotal.com/api/v3/files',
   phishtankCheckUrl: 'https://checkurl.phishtank.com/checkurl/',
   malwarebazaarV1: 'https://mb-api.abuse.ch/api/v1/',
   otxPulsesSubscribed: 'https://otx.alienvault.com/api/v1/pulses/subscribed',

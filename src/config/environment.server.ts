@@ -41,7 +41,12 @@ const serverEnvSchema = z.object({
   URLHAUS_ENABLED: booleanFlagSchema,
   URLHAUS_AUTH_KEY: optionalSecretSchema,
   MALWAREBAZAAR_AUTH_KEY: optionalSecretSchema,
+  FILE_REPUTATION_ENABLED: booleanFlagSchema,
+  VIRUSTOTAL_ENABLED: booleanFlagSchema,
   VIRUSTOTAL_API_KEY: optionalSecretSchema,
+  APK_MAX_FILE_SIZE_MB: boundedIntSchema(50, 1, 100),
+  APK_PROCESSING_TIMEOUT_MS: boundedIntSchema(15000, 2000, 60000),
+  FILE_REPUTATION_TIMEOUT_MS: boundedIntSchema(8000, 1000, 20000),
   PHISHTANK_API_KEY: optionalSecretSchema,
   ALIENVAULT_OTX_API_KEY: optionalSecretSchema,
   CHAINABUSE_API_KEY: optionalSecretSchema,
@@ -60,7 +65,12 @@ export interface ServerIntelligenceEnv {
   urlhausEnabled: boolean;
   urlhausAuthKey: string;
   malwarebazaarAuthKey?: string;
+  fileReputationEnabled?: boolean;
+  virustotalEnabled?: boolean;
   virustotalApiKey?: string;
+  apkMaxFileSizeMb?: number;
+  apkProcessingTimeoutMs?: number;
+  fileReputationTimeoutMs?: number;
   phishtankApiKey?: string;
   alienvaultOtxApiKey?: string;
   chainabuseApiKey?: string;
@@ -89,7 +99,12 @@ export function loadServerEnvironment(
       urlhausEnabled: false,
       urlhausAuthKey: '',
       malwarebazaarAuthKey: '',
+      fileReputationEnabled: false,
+      virustotalEnabled: false,
       virustotalApiKey: '',
+      apkMaxFileSizeMb: 50,
+      apkProcessingTimeoutMs: 15000,
+      fileReputationTimeoutMs: 8000,
       phishtankApiKey: '',
       alienvaultOtxApiKey: '',
       chainabuseApiKey: '',
@@ -110,7 +125,12 @@ export function loadServerEnvironment(
     urlhausEnabled: parsed.data.URLHAUS_ENABLED,
     urlhausAuthKey: parsed.data.URLHAUS_AUTH_KEY,
     malwarebazaarAuthKey: parsed.data.MALWAREBAZAAR_AUTH_KEY || parsed.data.URLHAUS_AUTH_KEY,
+    fileReputationEnabled: parsed.data.FILE_REPUTATION_ENABLED,
+    virustotalEnabled: parsed.data.VIRUSTOTAL_ENABLED,
     virustotalApiKey: parsed.data.VIRUSTOTAL_API_KEY,
+    apkMaxFileSizeMb: parsed.data.APK_MAX_FILE_SIZE_MB,
+    apkProcessingTimeoutMs: parsed.data.APK_PROCESSING_TIMEOUT_MS,
+    fileReputationTimeoutMs: parsed.data.FILE_REPUTATION_TIMEOUT_MS,
     phishtankApiKey: parsed.data.PHISHTANK_API_KEY,
     alienvaultOtxApiKey: parsed.data.ALIENVAULT_OTX_API_KEY,
     chainabuseApiKey: parsed.data.CHAINABUSE_API_KEY,

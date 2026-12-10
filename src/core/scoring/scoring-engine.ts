@@ -263,6 +263,8 @@ export function computeThreatVectorScores(
       g === 'permission-combo' ||
       g === 'third-party-app-store' ||
       g === 'c2-webhook' ||
+      g === 'app-identity-concern' ||
+      g === 'apk-static-config' ||
       g === 'attachment-risk' ||
       (g === 'external-threat-intelligence' && contrib.category === 'malicious-application')
     ) {

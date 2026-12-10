@@ -1,3 +1,4 @@
+import type { ApplicationSecurityReport } from '@/core/application/types';
 import type {
   AttachmentIndicator,
   EmailAuthenticationAssessment,
@@ -343,6 +344,7 @@ export interface ScanResult {
   analyzedContentPreview: string;
   channel?: CommunicationChannel;
   communicationAssessment?: CommunicationAssessment;
+  applicationAssessment?: ApplicationSecurityReport;
 }
 
 export interface NormalizedTextResult {

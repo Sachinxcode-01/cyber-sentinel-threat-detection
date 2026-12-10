@@ -2,6 +2,7 @@ import { buildRadarDimensionsForScan } from '@/components/risk/risk-radar';
 import type { ScanResult, ThreatCategory } from '@/core/detection/types';
 import { getRiskLevelMeta } from '@/core/scoring/risk-levels';
 import type {
+  ApplicationSessionStats,
   CommunicationSessionStats,
   DashboardDataset,
   DataMode,
@@ -86,6 +87,20 @@ function emptyCommunicationStats(): CommunicationSessionStats {
   };
 }
 
+function emptyApplicationStats(): ApplicationSessionStats {
+  return {
+    applicationAssessments: 0,
+    apkMetadataInspections: 0,
+    permissionAssessments: 0,
+    fileReputationChecks: 0,
+    highRiskAppAssessments: 0,
+    criticalRiskAppAssessments: 0,
+    detectedPermissionIndicators: 0,
+    applicationIdentityConcerns: 0,
+    incompleteInspections: 0,
+  };
+}
+
 function buildEmptyDataset(mode: 'live' | 'empty', timeRange: TimeRangeFilter): DashboardDataset {
   return {
     mode,
@@ -93,6 +108,7 @@ function buildEmptyDataset(mode: 'live' | 'empty', timeRange: TimeRangeFilter): 
     sessionCount: 0,
     categoryCounts: emptyCategoryCounts(),
     communicationStats: emptyCommunicationStats(),
+    applicationStats: emptyApplicationStats(),
     recentIndicators: [],
     metrics: [
       {
@@ -274,10 +290,40 @@ function buildLiveSessionDataset(
 
   const categoryCounts = emptyCategoryCounts();
   const communicationStats = emptyCommunicationStats();
+  const applicationStats = emptyApplicationStats();
 
   for (const r of filtered) {
     for (const cat of r.categories) {
       categoryCounts[cat] = (categoryCounts[cat] ?? 0) + 1;
+    }
+
+    if (r.applicationAssessment || r.inputType === 'apk') {
+      applicationStats.applicationAssessments += 1;
+      const app = r.applicationAssessment;
+      if (app?.apkMetadata) {
+        applicationStats.apkMetadataInspections += 1;
+      }
+      if (app?.mode === 'permissions' || (app?.permissionAnalysis?.requestedPermissions.length ?? 0) > 0) {
+        applicationStats.permissionAssessments += 1;
+      }
+      if (app?.reputation && (app.reputation.status === 'report-found' || app.reputation.status === 'not-found')) {
+        applicationStats.fileReputationChecks += 1;
+      }
+      if (r.riskLevel === 'high') {
+        applicationStats.highRiskAppAssessments += 1;
+      }
+      if (r.riskLevel === 'critical') {
+        applicationStats.criticalRiskAppAssessments += 1;
+      }
+      if (app?.permissionAnalysis) {
+        applicationStats.detectedPermissionIndicators += app.permissionAnalysis.combinations.length;
+      }
+      if (app?.identityAssessment?.impersonationSignals.length) {
+        applicationStats.applicationIdentityConcerns += app.identityAssessment.impersonationSignals.length;
+      }
+      if (app && app.coverage.unavailableStages.length > 0) {
+        applicationStats.incompleteInspections += 1;
+      }
     }
 
     const ch = r.channel ?? r.communicationAssessment?.channel ?? 'unknown';
@@ -425,6 +471,7 @@ function buildLiveSessionDataset(
     sessionCount: totalScans,
     categoryCounts,
     communicationStats,
+    applicationStats,
     recentIndicators,
     metrics: [
       {
@@ -531,11 +578,14 @@ function buildLiveSessionDataset(
         },
         {
           id: 'app-cov',
-          label: 'Deceptive URL & Rep. Signals',
+          label: 'Application & URL Checks',
           percent: pct(
             filtered.filter(
               (r) =>
-                r.categories.includes('deceptive-url') || Boolean(r.reputation?.hasListedThreat),
+                r.inputType === 'apk' ||
+                r.categories.includes('malicious-application') ||
+                r.categories.includes('deceptive-url') ||
+                Boolean(r.reputation?.hasListedThreat),
             ).length,
           ),
           tone: 'primary',
@@ -579,6 +629,7 @@ export function getDashboardDataset({
       unknown: 0,
     },
     communicationStats: emptyCommunicationStats(),
+    applicationStats: emptyApplicationStats(),
     recentIndicators: [],
     metrics: [
       {

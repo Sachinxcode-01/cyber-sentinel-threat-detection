@@ -1,0 +1,58 @@
+{
+  "rules": [
+    {
+      "id": "app-rec-unknown-source",
+      "trigger": "untrusted-source",
+      "priority": "immediate",
+      "title": "Avoid installing APKs received through chat, SMS, or unverified links",
+      "description": "Use official marketplaces (Google Play Store) or independently typed official vendor websites. Never disable Google Play Protect or enable 'Install unknown apps' for unsolicited files.",
+      "actionType": "app-hygiene",
+      "officialLinks": [
+        { "label": "Google Play Protect Guidance", "url": "https://support.google.com/android/answer/2812853" }
+      ]
+    },
+    {
+      "id": "app-rec-permissions",
+      "trigger": "sensitive-permissions",
+      "priority": "high",
+      "title": "Review requested special access and runtime permissions before approval",
+      "description": "Deny Accessibility Service, Device Admin, Notification Listener, Display Over Other Apps, or SMS permissions unless strictly essential for the app's core function. Review existing approvals in Android Settings → Apps → Special app access.",
+      "actionType": "app-hygiene"
+    },
+    {
+      "id": "app-rec-impersonation",
+      "trigger": "identity-concern",
+      "priority": "immediate",
+      "title": "Verify claimed bank, payment, or government identity independently",
+      "description": "Matching an organization name or logo does not prove authenticity. Locate the official app directly inside Google Play or from the institution's verified website.",
+      "actionType": "verify-channel"
+    },
+    {
+      "id": "app-rec-remote-access",
+      "trigger": "remote-access",
+      "priority": "immediate",
+      "title": "Never share remote-access session codes with unsolicited callers",
+      "description": "Disconnect or uninstall AnyDesk, TeamViewer, QuickSupport, or screen-sharing tools if someone claiming to be bank support, KYC, or police asked you to install them.",
+      "actionType": "remote-access"
+    },
+    {
+      "id": "app-rec-reputation-hit",
+      "trigger": "reputation-flagged",
+      "priority": "immediate",
+      "title": "Do not install or open files flagged by security intelligence feeds",
+      "description": "If this APK is already installed on a device, disconnect Wi-Fi/mobile data, remove suspicious Accessibility/Device Admin grants, uninstall the package, and monitor financial accounts.",
+      "actionType": "emergency-support",
+      "officialLinks": [
+        { "label": "Report Cybercrime (cybercrime.gov.in)", "url": "https://cybercrime.gov.in/" }
+      ]
+    },
+    {
+      "id": "app-rec-incomplete",
+      "trigger": "incomplete-inspection",
+      "priority": "recommended",
+      "title": "Treat partial static metadata as an initial screening, not proof of safety",
+      "description": "CyberSentinel does not execute APKs or verify cryptographic signing chains in the browser. A low score or missing reputation record never guarantees an application is malware-free.",
+      "actionType": "verify-channel"
+    }
+  ]
+}

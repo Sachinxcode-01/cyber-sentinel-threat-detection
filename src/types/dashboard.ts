@@ -91,12 +91,25 @@ export interface CommunicationSessionStats {
   socialEngineeringIndicators: number;
 }
 
+export interface ApplicationSessionStats {
+  applicationAssessments: number;
+  apkMetadataInspections: number;
+  permissionAssessments: number;
+  fileReputationChecks: number;
+  highRiskAppAssessments: number;
+  criticalRiskAppAssessments: number;
+  detectedPermissionIndicators: number;
+  applicationIdentityConcerns: number;
+  incompleteInspections: number;
+}
+
 export interface DashboardDataset {
   mode: DataMode;
   isIllustrative: boolean;
   sessionCount: number;
   categoryCounts: Record<ThreatCategory, number>;
   communicationStats: CommunicationSessionStats;
+  applicationStats: ApplicationSessionStats;
   recentIndicators: RecentIndicatorSummary[];
   metrics: MetricSummary[];
   scamActivity: {

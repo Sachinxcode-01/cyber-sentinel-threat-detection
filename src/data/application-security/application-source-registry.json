@@ -1,0 +1,175 @@
+{
+  "sources": [
+    {
+      "id": "official-marketplace",
+      "label": "Official Application Marketplace (Google Play)",
+      "contextRiskWeight": 0,
+      "isUntrustedSideload": false,
+      "summary": "User reports the app comes from an official store listing. Positive context, though store availability alone does not guarantee an app is risk-free."
+    },
+    {
+      "id": "official-website",
+      "label": "Organization's Official Website",
+      "contextRiskWeight": 4,
+      "isUntrustedSideload": false,
+      "summary": "User reports downloading from an official vendor domain. Independently confirm the exact HTTPS domain and publisher before enabling unknown-app installs."
+    },
+    {
+      "id": "messaging-app",
+      "label": "Messaging Application (WhatsApp / Telegram)",
+      "contextRiskWeight": 18,
+      "isUntrustedSideload": true,
+      "summary": "APK files shared directly in chat apps bypass official marketplace screening and are a common vector for banking, KYC, and wedding-invite APK scams."
+    },
+    {
+      "id": "email-attachment",
+      "label": "Email Attachment",
+      "contextRiskWeight": 18,
+      "isUntrustedSideload": true,
+      "summary": "Executable APK installers delivered as email attachments are unusual for legitimate software and carry heightened social-engineering risk."
+    },
+    {
+      "id": "unknown-website",
+      "label": "Unknown or Third-Party Website",
+      "contextRiskWeight": 16,
+      "isUntrustedSideload": true,
+      "summary": "Third-party APK mirrors and unverified sites can host modified or trojanized builds; static inspection alone cannot prove authenticity."
+    },
+    {
+      "id": "unverified-link",
+      "label": "Unverified SMS / Social Download Link",
+      "contextRiskWeight": 18,
+      "isUntrustedSideload": true,
+      "summary": "Direct APK links distributed via SMS or social messages are frequently paired with fake KYC, traffic-challan, or courier lures."
+    },
+    {
+      "id": "unknown",
+      "label": "Other or Unknown Source",
+      "contextRiskWeight": 6,
+      "isUntrustedSideload": false,
+      "summary": "Installation origin is unspecified. Verify the publisher independently before installing any Android package."
+    }
+  ],
+  "trustedApps": [
+    {
+      "id": "ref-whatsapp",
+      "organization": "WhatsApp LLC (Meta)",
+      "appName": "WhatsApp Messenger",
+      "category": "messaging",
+      "verifiedPackageIds": ["com.whatsapp", "com.whatsapp.w4b"],
+      "aliases": ["whatsapp", "wa business"],
+      "officialSourceUrl": "https://play.google.com/store/apps/details?id=com.whatsapp",
+      "reviewedAt": "2026-12-09"
+    },
+    {
+      "id": "ref-telegram",
+      "organization": "Telegram FZ-LLC",
+      "appName": "Telegram",
+      "category": "messaging",
+      "verifiedPackageIds": ["org.telegram.messenger"],
+      "aliases": ["telegram"],
+      "officialSourceUrl": "https://play.google.com/store/apps/details?id=org.telegram.messenger",
+      "reviewedAt": "2026-12-09"
+    },
+    {
+      "id": "ref-bhim",
+      "organization": "NPCI (National Payments Corporation of India)",
+      "appName": "BHIM UPI",
+      "category": "payment",
+      "verifiedPackageIds": ["in.org.npci.upiapp"],
+      "aliases": ["bhim", "npci", "upi"],
+      "officialSourceUrl": "https://play.google.com/store/apps/details?id=in.org.npci.upiapp",
+      "reviewedAt": "2026-12-09"
+    },
+    {
+      "id": "ref-gpay",
+      "organization": "Google LLC",
+      "appName": "Google Pay",
+      "category": "payment",
+      "verifiedPackageIds": ["com.google.android.apps.nbu.paisa.user"],
+      "aliases": ["google pay", "gpay"],
+      "officialSourceUrl": "https://play.google.com/store/apps/details?id=com.google.android.apps.nbu.paisa.user",
+      "reviewedAt": "2026-12-09"
+    },
+    {
+      "id": "ref-phonepe",
+      "organization": "PhonePe Private Limited",
+      "appName": "PhonePe",
+      "category": "payment",
+      "verifiedPackageIds": ["com.phonepe.app"],
+      "aliases": ["phonepe"],
+      "officialSourceUrl": "https://play.google.com/store/apps/details?id=com.phonepe.app",
+      "reviewedAt": "2026-12-09"
+    },
+    {
+      "id": "ref-paytm",
+      "organization": "One97 Communications",
+      "appName": "Paytm",
+      "category": "payment",
+      "verifiedPackageIds": ["net.one97.paytm"],
+      "aliases": ["paytm"],
+      "officialSourceUrl": "https://play.google.com/store/apps/details?id=net.one97.paytm",
+      "reviewedAt": "2026-12-09"
+    },
+    {
+      "id": "ref-sbi-yono",
+      "organization": "State Bank of India",
+      "appName": "YONO SBI",
+      "category": "banking",
+      "verifiedPackageIds": ["com.sbi.lotusintouch"],
+      "aliases": ["yono", "sbi", "state bank of india"],
+      "officialSourceUrl": "https://play.google.com/store/apps/details?id=com.sbi.lotusintouch",
+      "reviewedAt": "2026-12-09"
+    },
+    {
+      "id": "ref-hdfc",
+      "organization": "HDFC Bank Ltd.",
+      "appName": "HDFC Bank MobileBanking",
+      "category": "banking",
+      "verifiedPackageIds": ["com.snapwork.hdfc", "com.hdfcbank.android.now"],
+      "aliases": ["hdfc", "hdfc bank"],
+      "officialSourceUrl": "https://play.google.com/store/apps/details?id=com.snapwork.hdfc",
+      "reviewedAt": "2026-12-09"
+    },
+    {
+      "id": "ref-digilocker",
+      "organization": "National e-Governance Division (MeitY)",
+      "appName": "DigiLocker",
+      "category": "government",
+      "verifiedPackageIds": ["com.digilocker.android"],
+      "aliases": ["digilocker", "neGD", "meity"],
+      "officialSourceUrl": "https://play.google.com/store/apps/details?id=com.digilocker.android",
+      "reviewedAt": "2026-12-09"
+    },
+    {
+      "id": "ref-maadhaar",
+      "organization": "UIDAI",
+      "appName": "mAadhaar",
+      "category": "government",
+      "verifiedPackageIds": ["in.gov.uidai.mAadhaarPlus"],
+      "aliases": ["maadhaar", "aadhaar", "uidai"],
+      "officialSourceUrl": "https://play.google.com/store/apps/details?id=in.gov.uidai.mAadhaarPlus",
+      "reviewedAt": "2026-12-09"
+    },
+    {
+      "id": "ref-myjio",
+      "organization": "Jio Platforms Limited",
+      "appName": "MyJio",
+      "category": "telecommunications",
+      "verifiedPackageIds": ["com.jio.myjio"],
+      "aliases": ["myjio", "jio", "reliance jio"],
+      "officialSourceUrl": "https://play.google.com/store/apps/details?id=com.jio.myjio",
+      "reviewedAt": "2026-12-09"
+    },
+    {
+      "id": "ref-airtel",
+      "organization": "Bharti Airtel Ltd.",
+      "appName": "Airtel Thanks",
+      "category": "telecommunications",
+      "verifiedPackageIds": ["com.myairtelapp"],
+      "aliases": ["airtel", "airtel thanks"],
+      "officialSourceUrl": "https://play.google.com/store/apps/details?id=com.myairtelapp",
+      "reviewedAt": "2026-12-09"
+    }
+  ]
+}

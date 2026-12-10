@@ -1,0 +1,75 @@
+[
+  {
+    "id": "APP-COMBO-SMS-EXFIL",
+    "title": "Sensitive communications access paired with internet connectivity",
+    "requiredGroups": [
+      ["READ_SMS", "RECEIVE_SMS", "BIND_NOTIFICATION_LISTENER_SERVICE"],
+      ["INTERNET"]
+    ],
+    "severity": "high",
+    "weight": 18,
+    "explanation": "Combines SMS or notification-reading capabilities with full network access, creating a potential path to transmit sensitive messages or OTP previews off-device if granted.",
+    "legitimatePossibilities": [
+      "Default SMS apps with cloud sync or RCS features",
+      "Authorized smartwatch companion apps syncing notifications"
+    ]
+  },
+  {
+    "id": "APP-COMBO-TAKEOVER",
+    "title": "Broad UI interaction / overlay capabilities paired with sensitive data or network access",
+    "requiredGroups": [
+      ["BIND_ACCESSIBILITY_SERVICE", "SYSTEM_ALERT_WINDOW"],
+      ["READ_SMS", "RECEIVE_SMS", "BIND_NOTIFICATION_LISTENER_SERVICE", "INTERNET", "QUERY_ALL_PACKAGES"]
+    ],
+    "severity": "critical",
+    "weight": 25,
+    "explanation": "Requests Accessibility Service or screen-overlay capabilities alongside network, package visibility, or SMS/notification access. If authorized by the user, this combination can observe sensitive screens or simulate UI actions.",
+    "legitimatePossibilities": [
+      "Legitimate password managers or assistive accessibility suites",
+      "Cross-device remote support tools initiated intentionally by IT support"
+    ]
+  },
+  {
+    "id": "APP-COMBO-PERSISTENT-DEVICE-CONTROL",
+    "title": "Elevated device management paired with package installation or boot persistence",
+    "requiredGroups": [
+      ["BIND_DEVICE_ADMIN", "REQUEST_INSTALL_PACKAGES"],
+      ["RECEIVE_BOOT_COMPLETED", "REQUEST_IGNORE_BATTERY_OPTIMIZATIONS", "BIND_ACCESSIBILITY_SERVICE"]
+    ],
+    "severity": "high",
+    "weight": 20,
+    "explanation": "Combines Device Admin or package-installation requests with background persistence or Accessibility capabilities, which can make removal harder or stage secondary APKs if approved.",
+    "legitimatePossibilities": [
+      "Enterprise Mobile Device Management (MDM) agents",
+      "Official enterprise app distribution portals"
+    ]
+  },
+  {
+    "id": "APP-COMBO-BACKGROUND-SURVEILLANCE",
+    "title": "Continuous background location paired with camera or microphone access",
+    "requiredGroups": [
+      ["ACCESS_BACKGROUND_LOCATION"],
+      ["CAMERA", "RECORD_AUDIO"]
+    ],
+    "severity": "suspicious",
+    "weight": 14,
+    "explanation": "Requests background location together with camera or microphone capture. Verify that background tracking and sensor access match the app's stated purpose.",
+    "legitimatePossibilities": [
+      "Navigation/dashcam or safety check-in apps configured by the user"
+    ]
+  },
+  {
+    "id": "APP-COMBO-SIDELOAD-INSTALLER",
+    "title": "Package installation capability paired with untrusted installation source",
+    "requiredGroups": [
+      ["REQUEST_INSTALL_PACKAGES"]
+    ],
+    "requiresSuspiciousContext": true,
+    "severity": "high",
+    "weight": 18,
+    "explanation": "An app obtained outside an official marketplace requests permission to install additional APK packages, a pattern associated with multi-stage droppers.",
+    "legitimatePossibilities": [
+      "Verified open-source app store clients downloaded directly from an official project site"
+    ]
+  }
+]

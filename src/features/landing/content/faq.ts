@@ -83,7 +83,7 @@ export const FAQ_ITEMS: readonly FaqItem[] = [
     category: 'Threat Detection',
     question: 'Can CyberSentinel detect malicious APK files?',
     answer:
-      'CyberSentinel inspects APK sideloading lures, suspicious download domains, risky Android permission combinations (such as READ_SMS with BIND_ACCESSIBILITY_SERVICE), C2 webhook indicators, and email attachment metadata. Server-side deep inspection can also check submitted SHA-256 hashes against MalwareBazaar when configured, but it does not perform full binary malware sandboxing.',
+      'CyberSentinel inspects locally selected APK files inside your browser (using a Web Worker) to examine AndroidManifest.xml metadata, requested Android permission combinations, declared components, static signing certificate metadata, and local SHA-256 fingerprints—plus optional consent-gated hash-only reputation lookups when configured. It performs static inspection only and never installs, executes, or sandboxes APK binaries.',
     relatedHref: '/scan/application',
     relatedLabel: 'Open Application Risk Checker',
   },

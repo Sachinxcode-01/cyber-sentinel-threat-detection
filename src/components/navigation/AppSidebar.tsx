@@ -65,6 +65,9 @@ function isRouteActive(pathname: string, href: string): boolean {
   if (href === '/legal') {
     return pathname === '/legal' || pathname.startsWith('/legal/');
   }
+  if (href === '/scan/application') {
+    return pathname === '/scan/application' || pathname.startsWith('/scan/application/');
+  }
   return pathname === href;
 }
 

@@ -70,7 +70,9 @@ Navigating to `/` automatically redirects to `/dashboard`.
 | `/scan/whatsapp` | **WhatsApp & Messaging** | Task/job scams, VIP investment groups, family impersonation, and remote-support lures |
 | `/scan/url` | **URL Scanner** | Deep structural domain, IP, Unicode homograph, and brand-impersonation analysis |
 | `/scan/digital-arrest` | **Digital Arrest Detection** | Detect authority impersonation, arrest threats, and video-call isolation scams |
-| `/scan/application` | **Application Risk Checker** | Inspect APK sideloading, risky Android permissions, and remote-access lures |
+| `/scan/application` | **Application Security Inspector** | Local APK static & AXML inspection, permission combos, certificate metadata, SHA-256 & optional hash reputation |
+| `/scan/application/permissions` | **Permission Explorer** | Searchable Android `Manifest.permission` reference with sensitivity tiers & assessment selection |
+| `/scan/application/compare` | **APK Comparison** | Side-by-side browser-local APK metadata, permission, component, and certificate diff |
 | `/intelligence` | **Threat Intelligence** | Provider configuration status, consented reputation lookups, and telemetry insights |
 | `/analytics` | **Analytics** | Trend, radar, and detection-sequence analytics |
 | `/history` | **Scan History (Protected)** | Authenticated synced scan summaries protected by RLS (redirects to `/login?next=/history` for guests) |
@@ -97,6 +99,7 @@ Local heuristic and URL structural analysis run client-side by default with zero
 | `GET /api/health` | Service health and active detection engine metadata | `Cache-Control: no-store`, `storage: "none"` |
 | `POST /api/scan` | Server-side execution of the Zod-validated local detection pipeline | `application/json`, bounded payload, sliding-window rate limiting, zero body logging |
 | `POST /api/reputation` | Optional external threat-intelligence lookup | Requires `consent: true`, `16 KB` body cap, SSRF & sensitive-URL policy, HMAC cache, rate-limited |
+| `POST /api/reputation/file` | Optional SHA-256 file hash reputation lookup | Requires `consent: true`, `4 KB` JSON cap, 64-hex SHA-256, CSRF & rate limiting, never accepts APK uploads |
 | `GET /api/telemetry` | Live attack telemetry feed (`?refresh=true` supported) | `Cache-Control: no-store` |
 | `POST /api/analytics` | Privacy-safe client interaction event intake | `2 KB` payload cap, strict Zod event enum, `Cache-Control: no-store` |
 | `POST /api/contact` | Validated support/security contact form submission | `application/json`, Zod schema, `10 req / 60s` per-IP rate limit |
@@ -255,6 +258,11 @@ cyber-sentinel/
 - [DETECTION_ENGINE.md](docs/DETECTION_ENGINE.md)
 - [PHISHING_DETECTION.md](docs/PHISHING_DETECTION.md)
 - [EMAIL_SECURITY.md](docs/EMAIL_SECURITY.md)
+- [APPLICATION_SECURITY.md](docs/APPLICATION_SECURITY.md)
+- [APK_INSPECTION.md](docs/APK_INSPECTION.md)
+- [PERMISSION_INTELLIGENCE.md](docs/PERMISSION_INTELLIGENCE.md)
+- [FILE_REPUTATION.md](docs/FILE_REPUTATION.md)
+- [APPLICATION_THREAT_MODEL.md](docs/APPLICATION_THREAT_MODEL.md)
 - [SOCIAL_ENGINEERING.md](docs/SOCIAL_ENGINEERING.md)
 - [DETECTION_RULES.md](docs/DETECTION_RULES.md)
 - [EVALUATION.md](docs/EVALUATION.md)

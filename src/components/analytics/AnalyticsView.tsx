@@ -76,6 +76,38 @@ export function AnalyticsView() {
         </section>
 
         <section className="cs-card p-5">
+          <h2 className="cs-card-title mb-3">Application Security Assessment Breakdown</h2>
+          {dataset.isIllustrative ? (
+            <p className="text-[12px] text-[#9A9E9F]">
+              Switch to Live Session mode and run assessments in the Application Security Inspector
+              (/scan/application) to populate genuine session application counts.
+            </p>
+          ) : (
+            <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-5">
+              {[
+                { label: 'App Assessments', value: dataset.applicationStats.applicationAssessments },
+                { label: 'APK Inspections', value: dataset.applicationStats.apkMetadataInspections },
+                { label: 'Permission Checks', value: dataset.applicationStats.permissionAssessments },
+                { label: 'Hash Rep. Checks', value: dataset.applicationStats.fileReputationChecks },
+                { label: 'High-Risk Apps', value: dataset.applicationStats.highRiskAppAssessments },
+                { label: 'Critical Apps', value: dataset.applicationStats.criticalRiskAppAssessments },
+                { label: 'Perm. Combo Cues', value: dataset.applicationStats.detectedPermissionIndicators },
+                { label: 'Identity Concerns', value: dataset.applicationStats.applicationIdentityConcerns },
+                { label: 'Incomplete Checks', value: dataset.applicationStats.incompleteInspections },
+              ].map((stat) => (
+                <div
+                  key={stat.label}
+                  className="rounded-lg border border-[#182628] bg-[#081012] p-3"
+                >
+                  <p className="text-[10.5px] text-[#8A9496]">{stat.label}</p>
+                  <p className="cs-metric-value mt-1 text-[18px]">{stat.value}</p>
+                </div>
+              ))}
+            </div>
+          )}
+        </section>
+
+        <section className="cs-card p-5">
           <h2 className="cs-card-title mb-3">Threat Category Distribution</h2>
           {categories.length === 0 ? (
             <p className="text-[12.5px] text-[#9A9E9F]">

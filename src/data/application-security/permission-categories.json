@@ -1,0 +1,98 @@
+[
+  {
+    "id": "network",
+    "label": "Network Access",
+    "plainSummary": "Allows the app to open network connections or inspect connectivity status.",
+    "defaultSensitivity": "low"
+  },
+  {
+    "id": "storage-media",
+    "label": "Storage & Media",
+    "plainSummary": "Allows reading or writing photos, videos, audio, or shared device files.",
+    "defaultSensitivity": "moderate"
+  },
+  {
+    "id": "camera",
+    "label": "Camera",
+    "plainSummary": "Allows capturing photos or video through device cameras.",
+    "defaultSensitivity": "high"
+  },
+  {
+    "id": "microphone",
+    "label": "Microphone",
+    "plainSummary": "Allows recording audio from the device microphone.",
+    "defaultSensitivity": "high"
+  },
+  {
+    "id": "contacts",
+    "label": "Contacts",
+    "plainSummary": "Allows reading or modifying stored address book contacts.",
+    "defaultSensitivity": "high"
+  },
+  {
+    "id": "sms",
+    "label": "SMS & Call Logs",
+    "plainSummary": "Allows reading, receiving, or sending text messages or inspecting call history where permitted by Android.",
+    "defaultSensitivity": "high"
+  },
+  {
+    "id": "location",
+    "label": "Location",
+    "plainSummary": "Allows accessing approximate, precise, or background device location.",
+    "defaultSensitivity": "high"
+  },
+  {
+    "id": "phone",
+    "label": "Phone Information",
+    "plainSummary": "Allows reading device phone state, numbers, or initiating/managing calls.",
+    "defaultSensitivity": "moderate"
+  },
+  {
+    "id": "notifications",
+    "label": "Notifications",
+    "plainSummary": "Allows posting notifications or, with special approval, reading notifications from other apps.",
+    "defaultSensitivity": "moderate"
+  },
+  {
+    "id": "background",
+    "label": "Background Operation",
+    "plainSummary": "Allows starting at boot, holding wake locks, or running foreground/background tasks.",
+    "defaultSensitivity": "moderate"
+  },
+  {
+    "id": "bluetooth",
+    "label": "Bluetooth",
+    "plainSummary": "Allows scanning for or connecting to nearby Bluetooth devices.",
+    "defaultSensitivity": "moderate"
+  },
+  {
+    "id": "app-install",
+    "label": "Application Installation",
+    "plainSummary": "Allows requesting installation of other APK packages or querying installed apps.",
+    "defaultSensitivity": "special"
+  },
+  {
+    "id": "accessibility",
+    "label": "Accessibility Services",
+    "plainSummary": "Manifest-declared service that, if explicitly enabled by the user, can observe screen UI and automate interactions.",
+    "defaultSensitivity": "special"
+  },
+  {
+    "id": "device-admin",
+    "label": "Device Administration",
+    "plainSummary": "Elevated device-management capability requiring separate user activation.",
+    "defaultSensitivity": "special"
+  },
+  {
+    "id": "overlay",
+    "label": "Display Over Other Apps",
+    "plainSummary": "Special access allowing windows or overlays to appear above other running applications.",
+    "defaultSensitivity": "special"
+  },
+  {
+    "id": "other",
+    "label": "Other Capabilities",
+    "plainSummary": "Custom or lesser-known declared Android permissions.",
+    "defaultSensitivity": "low"
+  }
+]

@@ -42,3 +42,25 @@ export const urlhausLookupResponseSchema = z.object({
 });
 
 export type UrlhausLookupResponse = z.infer<typeof urlhausLookupResponseSchema>;
+
+/**
+ * VirusTotal API v3 `/api/v3/files/{id}` bounded response schema.
+ * https://docs.virustotal.com/reference/file-info
+ */
+export const virusTotalFileReportResponseSchema = z.object({
+  data: z.object({
+    id: z.string().min(1),
+    type: z.literal('file').optional(),
+    attributes: z.object({
+      last_analysis_stats: z.object({
+        malicious: z.number().int().min(0),
+        suspicious: z.number().int().min(0),
+        harmless: z.number().int().min(0),
+        undetected: z.number().int().min(0),
+      }),
+      last_analysis_date: z.number().int().optional(),
+    }),
+  }),
+});
+
+export type VirusTotalFileReportResponse = z.infer<typeof virusTotalFileReportResponseSchema>;

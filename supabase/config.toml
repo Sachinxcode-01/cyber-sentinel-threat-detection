@@ -65,37 +65,37 @@ content_path = "./supabase/templates/change-email.html"
 [auth.email.notification.password_changed]
 enabled = true
 subject = "Security alert: Your CyberSentinel password was changed"
-content_path = "./supabase/templates/password-changed-notification.html"
+content_path = "./templates/password-changed-notification.html"
 
 [auth.email.notification.email_changed]
 enabled = true
 subject = "Security alert: Your CyberSentinel email address was changed"
-content_path = "./supabase/templates/email-changed-notification.html"
+content_path = "./templates/email-changed-notification.html"
 
 [auth.email.notification.phone_changed]
 enabled = true
 subject = "Security alert: Your CyberSentinel phone number was changed"
-content_path = "./supabase/templates/phone-changed-notification.html"
+content_path = "./templates/phone-changed-notification.html"
 
 [auth.email.notification.identity_linked]
 enabled = true
 subject = "Security notice: New sign-in method linked to CyberSentinel"
-content_path = "./supabase/templates/identity-linked-notification.html"
+content_path = "./templates/identity-linked-notification.html"
 
 [auth.email.notification.identity_unlinked]
 enabled = true
 subject = "Security alert: Sign-in method removed from CyberSentinel"
-content_path = "./supabase/templates/identity-unlinked-notification.html"
+content_path = "./templates/identity-unlinked-notification.html"
 
 [auth.email.notification.mfa_factor_enrolled]
 enabled = true
 subject = "Security notice: New MFA method added to CyberSentinel"
-content_path = "./supabase/templates/mfa-factor-enrolled-notification.html"
+content_path = "./templates/mfa-factor-enrolled-notification.html"
 
 [auth.email.notification.mfa_factor_unenrolled]
 enabled = true
 subject = "Security alert: MFA method removed from CyberSentinel"
-content_path = "./supabase/templates/mfa-factor-unenrolled-notification.html"
+content_path = "./templates/mfa-factor-unenrolled-notification.html"
 
 [auth.external.google]
 enabled = false

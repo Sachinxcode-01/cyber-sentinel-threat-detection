@@ -54,18 +54,18 @@ export const BENTO_FEATURES: readonly BentoFeatureItem[] = [
   },
   {
     id: 'application-risk',
-    title: 'Application Risk Assessment',
+    title: 'Application Security Inspector',
     subtitle:
-      'Evaluates unsolicited APK download links, sideloading prompts, high-risk Android permission combinations, and remote-access tool lures.',
+      'Inspects local APK static metadata (AndroidManifest.xml, permissions, components, certificate metadata, SHA-256), installation links, and optional hash reputation without executing binaries.',
     href: '/scan/application',
-    ctaLabel: 'Open App Risk Checker',
+    ctaLabel: 'Open App Security Inspector',
     status: 'operational',
     span: 'standard',
     highlights: [
-      'Suspicious APK installation requests',
-      'Permission combo & C2 webhook cues',
-      'Metadata & optional SHA-256 hash checks',
-      'Note: inspects text & metadata, not binary sandboxing',
+      'Browser-local APK static & AXML inspection',
+      'Android permission intelligence & combos',
+      'Certificate metadata & local SHA-256 digest',
+      'Optional consented hash-only VirusTotal lookup',
     ],
     visualType: 'application',
   },
@@ -219,9 +219,9 @@ export const THREAT_CATEGORY_TABS: readonly ThreatCategoryTab[] = [
       'Requests to install AnyDesk, TeamViewer, or QuickSupport for KYC, refunds, or courier delivery.',
     ],
     capabilities: [
-      'Flags sideloading URLs, third-party APK mirrors, security-bypass wording, and remote-access lures.',
-      'Identifies high-risk Android permission combinations (READ_SMS + BIND_ACCESSIBILITY_SERVICE) and C2 webhook patterns in pasted metadata.',
-      'Checks submitted SHA-256 hashes against MalwareBazaar in deep server inspection when configured (does not scan binary executables locally).',
+      'Inspects locally selected APK archives in a Web Worker for AndroidManifest.xml metadata, declared permissions, components, and static certificate metadata.',
+      'Computes deterministic SHA-256 file fingerprints locally and supports optional, consent-gated VirusTotal hash-only lookups without uploading APK binaries.',
+      'Flags sideloading URLs, third-party APK mirrors, permission combinations, and remote-access lures (static inspection only—never executes APKs).',
     ],
     protectiveActions: [
       'Install banking, government, and utility apps exclusively from official Google Play / Apple App Store listings.',
