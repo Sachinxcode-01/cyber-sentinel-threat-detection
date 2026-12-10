@@ -17,6 +17,9 @@ const eslintConfig = [
       'coverage/**',
       'playwright-report/**',
       'test-results/**',
+      // Vendored third-party Tesseract.js WASM/worker assets (minified).
+      // These are runtime binaries copied from node_modules, not source code.
+      'public/ocr/**',
     ],
   },
   {

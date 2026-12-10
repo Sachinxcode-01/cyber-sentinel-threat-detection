@@ -1,3 +1,4 @@
+import type * as TesseractNamespace from 'tesseract.js';
 import { IMAGE_LIMITS, type OCRResult } from '@/core/image/types';
 import { mapTesseractPageToResult, type TesseractPageLike } from '@/core/ocr/result-mapper';
 
@@ -19,7 +20,7 @@ export interface OcrProgressEvent {
   progress: number; // 0..1
 }
 
-type TesseractModule = typeof import('tesseract.js');
+type TesseractModule = typeof TesseractNamespace;
 type TesseractWorker = Awaited<ReturnType<TesseractModule['createWorker']>>;
 
 export interface OcrEngineConfig {

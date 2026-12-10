@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { normalizeOcrLanguages, getOcrLanguage, OCR_LANGUAGES } from '@/core/ocr/language-registry';
+import { normalizeOcrLanguages, getOcrLanguage } from '@/core/ocr/language-registry';
 import { normalizeOcrText, mapSpanToOriginal } from '@/core/ocr/text-normalizer';
 import {
   buildRegionsFromPage,

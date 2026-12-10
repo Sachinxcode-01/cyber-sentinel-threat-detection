@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useGSAP } from '@gsap/react';
 import gsap from 'gsap';
@@ -46,7 +46,6 @@ const CHANNEL_HINTS = [
  */
 export function ImageScanner() {
   const scan = useImageScan();
-  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [activeEvidenceId, setActiveEvidenceId] = useState<string | null>(null);
   const scanLineRef = useRef<HTMLDivElement>(null);
   const rootRef = useRef<HTMLDivElement>(null);
@@ -55,24 +54,16 @@ export function ImageScanner() {
   const isBusy =
     scan.stage === 'loading-assets' || scan.stage === 'recognizing' || scan.stage === 'analyzing';
 
-  // Object URL lifecycle for the active file preview.
+  // Object URL for the active file preview; revoked when it changes/unmounts.
+  const previewUrl = useMemo(
+    () => (scan.activeFile ? URL.createObjectURL(scan.activeFile) : null),
+    [scan.activeFile],
+  );
   useEffect(() => {
-    if (!scan.activeFile) {
-      setPreviewUrl((prev) => {
-        if (prev) URL.revokeObjectURL(prev);
-        return null;
-      });
-      return;
-    }
-    const url = URL.createObjectURL(scan.activeFile);
-    setPreviewUrl((prev) => {
-      if (prev) URL.revokeObjectURL(prev);
-      return url;
-    });
     return () => {
-      URL.revokeObjectURL(url);
+      if (previewUrl) URL.revokeObjectURL(previewUrl);
     };
-  }, [scan.activeFile]);
+  }, [previewUrl]);
 
   // Decorative scanning-line sweep during recognition (real progress is in
   // the progress bar / aria-live region — the line indicates activity only).

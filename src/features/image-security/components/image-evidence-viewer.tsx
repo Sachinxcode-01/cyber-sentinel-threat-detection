@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { useGSAP } from '@gsap/react';
 import gsap from 'gsap';
 import { Eye, EyeOff, ZoomIn, ZoomOut } from 'lucide-react';
@@ -37,13 +37,17 @@ export function ImageEvidenceViewer({
   const containerRef = useRef<HTMLDivElement>(null);
   const [zoom, setZoom] = useState(1);
   const [showOverlay, setShowOverlay] = useState(true);
-  const [naturalSize, setNaturalSize] = useState<{ width: number; height: number } | null>(null);
-
-  // Reset measured dimensions whenever a different image is previewed so
-  // evidence percentages never use a stale size.
-  useEffect(() => {
-    setNaturalSize(null);
-  }, [imageSrc]);
+  const [measured, setMeasured] = useState<{
+    src: string;
+    width: number;
+    height: number;
+  } | null>(null);
+  // Keyed by imageSrc so a stale measurement from a previous image is never
+  // used for evidence percentages (no effect-driven reset needed).
+  const naturalSize =
+    measured && imageSrc && measured.src === imageSrc
+      ? { width: measured.width, height: measured.height }
+      : null;
 
   // Evidence boxes arrive in ORIGINAL image space (the service maps OCR
   // regions back through the preprocessing transform). The preview displays
@@ -137,7 +141,11 @@ export function ImageEvidenceViewer({
             className="max-h-[520px] w-auto max-w-full"
             onLoad={(e) => {
               const img = e.currentTarget;
-              setNaturalSize({ width: img.naturalWidth, height: img.naturalHeight });
+              setMeasured({
+                src: imageSrc ?? '',
+                width: img.naturalWidth,
+                height: img.naturalHeight,
+              });
             }}
           />
           {showOverlay && displayW > 0 && displayH > 0 && (

@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, type RefObject } from 'react';
 
 export type CameraState =
   | 'idle'
@@ -26,7 +26,7 @@ export interface CameraDevice {
  * - All tracks are stopped on stop/unmount; frames are decoded locally and
  *   never recorded or transmitted.
  */
-export function useCamera() {
+export function useCamera(videoRef: RefObject<HTMLVideoElement | null>) {
   const [state, setState] = useState<CameraState>('idle');
   const [devices, setDevices] = useState<CameraDevice[]>([]);
   const [activeDeviceId, setActiveDeviceId] = useState<string | null>(null);
@@ -34,7 +34,6 @@ export function useCamera() {
   const [torchOn, setTorchOn] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
-  const videoRef = useRef<HTMLVideoElement | null>(null);
 
   const isSecure = useCallback(() => {
     if (typeof window === 'undefined') return false;
@@ -88,7 +87,7 @@ export function useCamera() {
     }
     setTorchOn(false);
     setState((prev) => (prev === 'active' ? 'stopped' : prev));
-  }, []);
+  }, [videoRef]);
 
   const start = useCallback(
     async (deviceId?: string) => {
@@ -144,7 +143,7 @@ export function useCamera() {
         return null;
       }
     },
-    [isSecure, isSupported, refreshDevices, stop],
+    [isSecure, isSupported, refreshDevices, stop, videoRef],
   );
 
   const toggleTorch = useCallback(async () => {
@@ -153,7 +152,6 @@ export function useCamera() {
     try {
       const next = !torchOn;
       await track.applyConstraints({
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
         advanced: [{ torch: next } as MediaTrackConstraints],
       });
       setTorchOn(next);
@@ -186,7 +184,6 @@ export function useCamera() {
     torchSupported,
     torchOn,
     errorMessage,
-    videoRef,
     isSupported: isSupported(),
     isSecure: isSecure(),
     start,
