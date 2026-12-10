@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
 import type { Transporter } from 'nodemailer';
@@ -256,25 +256,73 @@ describe('SMTP configuration & CyberSentinel branded emails', () => {
   });
 
   it('provides branded CyberSentinel HTML templates for all Supabase auth and security notification emails', () => {
-    const expectedTemplates: Array<{ file: string; marker: string }> = [
-      { file: 'confirm-signup.html', marker: '{{ .ConfirmationURL }}' },
-      { file: 'reset-password.html', marker: '{{ .ConfirmationURL }}' },
-      { file: 'change-email.html', marker: '{{ .NewEmail }}' },
-      { file: 'password-changed-notification.html', marker: '{{ .SiteURL }}/forgot-password' },
-      { file: 'email-changed-notification.html', marker: '{{ .OldEmail }}' },
-      { file: 'phone-changed-notification.html', marker: '{{ .Phone }}' },
-      { file: 'identity-linked-notification.html', marker: '{{ .Provider }}' },
-      { file: 'identity-unlinked-notification.html', marker: '{{ .Provider }}' },
-      { file: 'mfa-factor-enrolled-notification.html', marker: '{{ .FactorType }}' },
-      { file: 'mfa-factor-unenrolled-notification.html', marker: '{{ .FactorType }}' },
+    const expectedTemplates: Array<{ file: string; markers: string[] }> = [
+      {
+        file: 'confirm-signup.html',
+        markers: [
+          '{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=email&next=/dashboard',
+          '{{ .SiteURL }}/login',
+        ],
+      },
+      {
+        file: 'reset-password.html',
+        markers: [
+          '{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=recovery&next=/reset-password',
+          '{{ .SiteURL }}/login',
+          '{{ .SiteURL }}/forgot-password',
+        ],
+      },
+      {
+        file: 'change-email.html',
+        markers: [
+          '{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=email_change&next=/settings/account',
+          '{{ .NewEmail }}',
+          '{{ .SiteURL }}/settings/security',
+        ],
+      },
+      {
+        file: 'invite.html',
+        markers: [
+          '{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=invite&next=/dashboard',
+          '{{ .SiteURL }}/settings/security',
+        ],
+      },
+      {
+        file: 'magic-link.html',
+        markers: [
+          '{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=magiclink&next=/dashboard',
+          '{{ .Token }}',
+        ],
+      },
+      {
+        file: 'reauthentication.html',
+        markers: ['{{ .Token }}', '{{ .SiteURL }}/settings/security'],
+      },
+      { file: 'password-changed-notification.html', markers: ['{{ .SiteURL }}/forgot-password'] },
+      { file: 'email-changed-notification.html', markers: ['{{ .OldEmail }}'] },
+      { file: 'phone-changed-notification.html', markers: ['{{ .Phone }}'] },
+      { file: 'identity-linked-notification.html', markers: ['{{ .Provider }}'] },
+      { file: 'identity-unlinked-notification.html', markers: ['{{ .Provider }}'] },
+      { file: 'mfa-factor-enrolled-notification.html', markers: ['{{ .FactorType }}'] },
+      { file: 'mfa-factor-unenrolled-notification.html', markers: ['{{ .FactorType }}'] },
     ];
 
-    for (const { file, marker } of expectedTemplates) {
-      const html = readFileSync(join(process.cwd(), 'supabase', 'templates', file), 'utf8');
-      expect(html).toContain('{{ .SiteURL }}/icons/icon-192x192.png');
-      expect(html).toContain('{{ .SiteURL }}/dashboard');
-      expect(html).toContain('Security Notice:');
-      expect(html).toContain(marker);
-    }
-  });
+      for (const { file, markers } of expectedTemplates) {
+        const html = readFileSync(join(process.cwd(), 'supabase', 'templates', file), 'utf8');
+        expect(html).toContain('{{ .SiteURL }}/icons/icon-192x192.png');
+        expect(html).toContain('{{ .SiteURL }}/dashboard');
+        expect(html).toContain('Security Notice:');
+        for (const marker of markers) {
+          expect(html).toContain(marker);
+        }
+      }
+
+      const toml = readFileSync(join(process.cwd(), 'supabase', 'config.toml'), 'utf8');
+      const configuredPaths = [...toml.matchAll(/content_path\s*=\s*"([^"]+)"/g)].map((m) => m[1] ?? '');
+      expect(configuredPaths).toHaveLength(13);
+      for (const relPath of configuredPaths) {
+        expect(relPath.startsWith('./supabase/templates/')).toBe(true);
+        expect(existsSync(join(process.cwd(), relPath))).toBe(true);
+      }
+    });
 });

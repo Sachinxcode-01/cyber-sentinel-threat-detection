@@ -55,9 +55,9 @@ SUPABASE_SECRET_KEY=<YOUR_SERVER_ONLY_SECRET_KEY>
 ## 5. Email Templates & SMTP
 
 - Branded HTML templates are stored in `supabase/templates/`:
-  - Core auth templates (`confirm-signup.html`, `reset-password.html`, `change-email.html`) using `{{ .ConfirmationURL }}`
+  - Core auth templates (`confirm-signup.html`, `reset-password.html`, `change-email.html`, `invite.html`, `magic-link.html`, `reauthentication.html`) using cross-device `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}` links (and `{{ .Token }}` OTP for reauthentication)
   - Security notification templates (`password-changed-notification.html`, `email-changed-notification.html`, `phone-changed-notification.html`, `identity-linked-notification.html`, `identity-unlinked-notification.html`, `mfa-factor-enrolled-notification.html`, `mfa-factor-unenrolled-notification.html`)
-  - All templates include the CyberSentinel logo (`{{ .SiteURL }}/icons/icon-192x192.png`), app website links, tailored step-by-step instructions, and zero tracking pixels.
+  - All templates include the CyberSentinel logo (`{{ .SiteURL }}/icons/icon-192x192.png`), verified website links, tailored step-by-step instructions, and zero tracking pixels. See `docs/EMAIL_TEMPLATES_PRODUCTION.md` for Dashboard sync instructions.
 - Local Supabase CLI reads Gmail SMTP settings from `[auth.email.smtp]`, `[auth.email.template.*]`, and `[auth.email.notification.*]` in `supabase/config.toml` using `env(SMTP_USER)` and `env(SMTP_PASS)`.
 - For hosted Supabase Auth emails (cloud project `vvqrxjktuqwlhofayzqz`), configure Custom SMTP under **Authentication -> Emails / SMTP Settings** (`smtp.gmail.com`, port `465`, TLS/SSL enabled, sender email & app password stored only in secrets/Dashboard) and paste the core + Security HTML templates from `supabase/templates/` under **Authentication -> Emails -> Templates**.
 - Application-level contact & incident emails (`POST /api/contact`) send directly via Nodemailer using `SMTP_*` environment variables in `.env.local`.

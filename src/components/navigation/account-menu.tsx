@@ -22,6 +22,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { isAllowedAvatarUrl } from '@/config/auth.config';
+import { formatAuthProviderName } from '@/core/auth/session-policy';
 import { signOutAction } from '@/features/auth/actions/sign-out.action';
 import { useSessionScanStore } from '@/stores/session-scan.store';
 
@@ -124,7 +125,7 @@ export function AccountMenu({ user, onClientSignOut }: AccountMenuProps) {
           <div className="min-w-0">
             <p className="truncate text-[12px] font-medium text-[#FBFBFB]">{displayName}</p>
             <p className="truncate text-[10.5px] text-[#8A9496]">
-              Signed in via {provider === 'google' ? 'Google' : 'Email'}
+              Signed in via {formatAuthProviderName(provider)}
             </p>
           </div>
         </div>

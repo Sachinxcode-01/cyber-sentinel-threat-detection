@@ -20,7 +20,10 @@ import {
   userPreferencesSchema,
   type UserPreferencesInput,
 } from '@/features/account-settings/schemas/settings.schema';
-import { changePasswordSchema } from '@/features/auth/schemas/password.schema';
+import {
+  changePasswordSchema,
+  setPasswordSchema,
+} from '@/features/auth/schemas/password.schema';
 import type { AuthActionResult } from '@/features/auth/types/auth.types';
 import { createClient } from '@/lib/supabase/server';
 
@@ -164,7 +167,7 @@ export async function changePasswordAction(input: {
       ok: false,
       code: 'validation_error',
       message:
-        'This account authenticates via Google OAuth and does not have a local password. Use the verified password-setup link option instead.',
+        'This account authenticates via an external sign-in provider and does not have a local password yet. Set a password first without entering a current password.',
     };
   }
 
@@ -204,6 +207,109 @@ export async function changePasswordAction(input: {
       ok: true,
       data: {
         message: 'Your password has been updated.',
+      },
+    };
+  } catch {
+    return {
+      ok: false,
+      code: 'network_error',
+      message: getSafeAuthErrorMessage('network_error'),
+    };
+  }
+}
+
+export async function setAccountPasswordAction(input: {
+  password: string;
+  confirmPassword: string;
+}): Promise<AuthActionResult<{ message: string }>> {
+  const reqHeaders = await headers();
+  if (!validateServerActionOrigin(reqHeaders)) {
+    return {
+      ok: false,
+      code: 'csrf_rejected',
+      message: 'Cross-site request was rejected.',
+    };
+  }
+
+  const rate = accountMutationRateLimiter.check(getRateLimitClientKey(reqHeaders));
+  if (!rate.allowed) {
+    return {
+      ok: false,
+      code: 'rate_limited',
+      message: getSafeAuthErrorMessage('rate_limited'),
+    };
+  }
+
+  const parsed = setPasswordSchema.safeParse(input);
+  if (!parsed.success) {
+    const fieldErrors: Record<string, string> = {};
+    for (const issue of parsed.error.issues) {
+      const key = String(issue.path[0] ?? 'form');
+      if (!fieldErrors[key]) fieldErrors[key] = issue.message;
+    }
+    return {
+      ok: false,
+      code: 'validation_error',
+      message: parsed.error.issues[0]?.message ?? 'Please check your password fields.',
+      fieldErrors,
+    };
+  }
+
+  const user = await getCurrentUser();
+  const supabase = await createClient();
+  if (!user || !supabase) {
+    return {
+      ok: false,
+      code: 'unknown_auth_error',
+      message: 'Your session has expired. Please sign in again.',
+    };
+  }
+
+  if (hasEmailPasswordIdentity(user)) {
+    return {
+      ok: false,
+      code: 'validation_error',
+      message:
+        'This account already has a password configured. Use Security Settings to change your password.',
+    };
+  }
+
+  try {
+    const { error: updateErr } = await supabase.auth.updateUser({
+      password: parsed.data.password,
+    });
+
+    if (updateErr) {
+      const rawCode = (updateErr.code ?? '').toLowerCase();
+      const rawMsg = (updateErr.message ?? '').toLowerCase();
+      if (rawCode === 'reauthentication_needed' || rawMsg.includes('reauthentication')) {
+        return {
+          ok: false,
+          code: 'reauth_required',
+          message:
+            'Please reauthenticate or use the verified password-setup email link in Security Settings.',
+        };
+      }
+      const mapped = mapSupabaseAuthError(updateErr);
+      return {
+        ok: false,
+        code: mapped.code,
+        message: mapped.message,
+      };
+    }
+
+    // Revoke other active sessions while keeping the current authenticated session active.
+    await supabase.auth.signOut({ scope: 'others' }).catch(() => {});
+
+    revalidatePath('/profile');
+    revalidatePath('/settings/security');
+    revalidatePath('/settings/account');
+
+    return {
+      ok: true,
+      data: {
+        message:
+          'Your account password has been set. You can now sign in with your email and password as well.',
       },
     };
   } catch {

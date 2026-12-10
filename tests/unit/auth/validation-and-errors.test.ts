@@ -5,6 +5,7 @@ import {
   changePasswordSchema,
   forgotPasswordSchema,
   resetPasswordSchema,
+  setPasswordSchema,
 } from '@/features/auth/schemas/password.schema';
 import { registerSchema } from '@/features/auth/schemas/register.schema';
 import {
@@ -75,6 +76,25 @@ describe('Authentication validation & safe error mapping', () => {
         confirmPassword: 'long passphrase 2027',
       }).success,
     ).toBe(true);
+
+    expect(
+      setPasswordSchema.safeParse({
+        password: 'long passphrase 2027',
+        confirmPassword: 'long passphrase 2027',
+      }).success,
+    ).toBe(true);
+    expect(
+      setPasswordSchema.safeParse({
+        password: 'short',
+        confirmPassword: 'short',
+      }).success,
+    ).toBe(false);
+    expect(
+      setPasswordSchema.safeParse({
+        password: 'long passphrase 2027',
+        confirmPassword: 'different passphrase 2027',
+      }).success,
+    ).toBe(false);
 
     expect(
       changePasswordSchema.safeParse({

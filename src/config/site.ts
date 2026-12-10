@@ -3,7 +3,14 @@ export const SITE_CONFIG = {
   tagline: 'Detect. Defend. Empower.',
   description:
     'Intelligent threat assessment for phishing, digital arrest scams, deceptive links and malicious applications.',
-  url: process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/+$/, '') || 'https://cybersentinel.in',
+  url: (
+    process.env.NEXT_PUBLIC_APP_URL ||
+    process.env.NEXT_PUBLIC_SITE_URL ||
+    (process.env.VERCEL_PROJECT_PRODUCTION_URL
+      ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+      : '') ||
+    'https://cyber-sentinel-threat-detection.vercel.app'
+  ).replace(/\/+$/, ''),
   phase: 'Phase 03 — Intelligent Threat Detection & URL Security Platform',
   version: '0.3.0',
   repository: 'cyber-sentinel-threat-detection',

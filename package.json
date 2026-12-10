@@ -13,7 +13,7 @@
     "format:check": "prettier --check \"src/**/*.{ts,tsx,css,md}\" \"tests/**/*.{ts,tsx}\"",
     "test": "vitest run",
     "test:watch": "vitest",
-    "test:e2e": "playwright test"
+    "verify:emails": "node scripts/verify-and-sync-email-templates.mjs"
   },
   "dependencies": {
     "@gsap/react": "^2.1.2",

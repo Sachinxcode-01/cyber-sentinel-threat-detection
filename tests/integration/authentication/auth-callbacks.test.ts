@@ -89,6 +89,56 @@ describe('OAuth callback and email confirmation routes', () => {
     );
     expect(invalidRes.status).toBe(307);
     expect(invalidRes.headers.get('location')).toBe('http://localhost:3000/auth-error?code=expired_link');
+
+    const signupEmailRes = await confirmGet(
+      new Request('http://localhost:3000/auth/confirm?token_hash=hash123&type=email&next=/dashboard'),
+    );
+    expect(signupEmailRes.status).toBe(307);
+    expect(signupEmailRes.headers.get('location')).toBe('http://localhost:3000/dashboard');
+
+    const magicLinkRes = await confirmGet(
+      new Request('http://localhost:3000/auth/confirm?token_hash=hash123&type=magiclink&next=/scan'),
+    );
+    expect(magicLinkRes.status).toBe(307);
+    expect(magicLinkRes.headers.get('location')).toBe('http://localhost:3000/scan');
+
+    const emailChangeUpdatedRes = await confirmGet(
+      new Request('http://localhost:3000/auth/confirm?token_hash=hash123&type=email_change'),
+    );
+    expect(emailChangeUpdatedRes.status).toBe(307);
+    expect(emailChangeUpdatedRes.headers.get('location')).toBe(
+      'http://localhost:3000/settings/account?status=email_updated',
+    );
+  });
+
+  it('routes partial secure email change confirmation to ?status=email_pending', async () => {
+    const upsertMock = vi.fn().mockResolvedValue({ error: null });
+    const mockSupabase = {
+      auth: {
+        verifyOtp: vi.fn().mockResolvedValue({ error: null }),
+        getUser: vi.fn().mockResolvedValue({
+          data: {
+            user: {
+              id: 'user-otp-2',
+              email: 'old@example.com',
+              new_email: 'new@example.com',
+              user_metadata: {},
+            },
+          },
+          error: null,
+        }),
+      },
+      from: vi.fn().mockReturnValue({ upsert: upsertMock }),
+    };
+    vi.spyOn(supabaseServer, 'createClient').mockResolvedValue(mockSupabase as never);
+
+    const pendingRes = await confirmGet(
+      new Request('http://localhost:3000/auth/confirm?token_hash=hash456&type=email_change'),
+    );
+    expect(pendingRes.status).toBe(307);
+    expect(pendingRes.headers.get('location')).toBe(
+      'http://localhost:3000/settings/account?status=email_pending',
+    );
   });
 
   it('forwards OAuth callback query params hitting root / to /auth/callback instead of dropping code', async () => {

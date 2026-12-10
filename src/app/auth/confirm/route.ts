@@ -15,6 +15,8 @@ import {
 
 const ALLOWED_OTP_TYPES = new Set<EmailOtpType>([
   'signup',
+  'invite',
+  'magiclink',
   'recovery',
   'email_change',
   'email',
@@ -68,13 +70,18 @@ export async function GET(request: Request) {
     data: { user },
   } = await supabase.auth.getUser();
 
+  let isEmailChangePending = false;
+
   if (user) {
     await ensureUserProfileAndPreferences(supabase, user);
-    if (rawType === 'signup') {
+    if (rawType === 'signup' || rawType === 'email' || rawType === 'invite') {
       await sendWelcomeEmailIfEligible(supabase, user, {
         isExplicitSignup: true,
         appUrl: redirectOrigin,
       });
+    }
+    if (rawType === 'email_change' && Boolean(user.new_email)) {
+      isEmailChangePending = true;
     }
   }
 
@@ -83,7 +90,8 @@ export async function GET(request: Request) {
   }
 
   if (rawType === 'email_change') {
-    return redirectWithNoStore(`${redirectOrigin}/settings/account?status=email_updated`, cookieJar);
+    const status = isEmailChangePending ? 'email_pending' : 'email_updated';
+    return redirectWithNoStore(`${redirectOrigin}/settings/account?status=${status}`, cookieJar);
   }
 
   const nextPath = sanitizeRedirectPath(nextRaw);

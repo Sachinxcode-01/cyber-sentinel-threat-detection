@@ -11,12 +11,15 @@ import {
   CheckCircle2,
   KeyRound,
   Loader2,
+  Lock,
   Mail,
   Settings,
   ShieldCheck,
   UserRound,
 } from 'lucide-react';
 import { useForm } from 'react-hook-form';
+import { formatAuthProviderName } from '@/core/auth/session-policy';
+import { SetPasswordForm } from '@/features/account-settings/components/set-password-form';
 import { updateProfileAction } from '@/features/profile/actions/update-profile.action';
 import {
   updateProfileSchema,
@@ -28,12 +31,6 @@ import { cn } from '@/lib/utils';
 
 interface ProfileViewProps {
   profile: UserProfileViewData;
-}
-
-function formatProviderName(provider: string): string {
-  if (provider === 'google') return 'Google OAuth';
-  if (provider === 'email') return 'Email & Password';
-  return provider.charAt(0).toUpperCase() + provider.slice(1);
 }
 
 function getInitials(name: string): string {
@@ -50,6 +47,7 @@ export function ProfileView({ profile }: ProfileViewProps) {
   const [avatarFailed, setAvatarFailed] = useState(false);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [passwordSuccessMessage, setPasswordSuccessMessage] = useState<string | null>(null);
 
   const {
     register,
@@ -182,12 +180,29 @@ export function ProfileView({ profile }: ProfileViewProps) {
                       key={provider}
                       className="rounded border border-[#1E3B3E] bg-[#0D1E20] px-2 py-0.5 text-[10.5px] text-[#37E5DB]"
                     >
-                      {formatProviderName(provider)}
+                      {formatAuthProviderName(provider)}
                     </span>
                   ))
                 ) : (
                   <span className="text-[#9A9E9F]">Supabase Auth</span>
                 )}
+              </dd>
+            </div>
+
+            <div className="flex items-center justify-between gap-2">
+              <dt className="flex items-center gap-1.5 text-[#8A9496]">
+                <Lock className="h-3.5 w-3.5 text-[#19C0BA]" aria-hidden="true" />
+                <span>Account password</span>
+              </dt>
+              <dd
+                className={cn(
+                  'rounded px-2 py-0.5 text-[10.5px] font-medium',
+                  profile.hasPasswordIdentity
+                    ? 'border border-[#1B3A3C] bg-[#102627] text-[#37E5DB]'
+                    : 'border border-[#3F3412] bg-[#26200D] text-[#FDE68A]',
+                )}
+              >
+                {profile.hasPasswordIdentity ? 'Configured' : 'Not set'}
               </dd>
             </div>
           </dl>
@@ -304,6 +319,62 @@ export function ProfileView({ profile }: ProfileViewProps) {
               </button>
             </div>
           </form>
+        </section>
+
+        {/* Set Account Password (for OAuth users without a local password) */}
+        <section
+          id="set-password"
+          className="cs-card p-5 lg:col-span-12"
+          aria-labelledby="profile-password-heading"
+        >
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <Lock className="h-4 w-4 text-[#19C0BA]" aria-hidden="true" />
+              <h2 id="profile-password-heading" className="cs-card-title text-[14px]">
+                {profile.hasPasswordIdentity ? 'Account Password' : 'Set Account Password'}
+              </h2>
+            </div>
+
+            {!profile.hasPasswordIdentity && (
+              <span className="rounded border border-[#3F3412] bg-[#26200D] px-2 py-0.5 text-[10.5px] font-medium text-[#FDE68A]">
+                Password not set
+              </span>
+            )}
+          </div>
+
+          {passwordSuccessMessage && (
+            <div
+              role="status"
+              className="mb-4 flex items-start gap-2 rounded-lg border border-[#1B3A3C] bg-[#102627] px-3 py-2.5 text-[11.5px] text-[#37E5DB]"
+            >
+              <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              <span>{passwordSuccessMessage}</span>
+            </div>
+          )}
+
+          {profile.hasPasswordIdentity ? (
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <p className="text-[12px] leading-relaxed text-[#9A9E9F]">
+                Your account has a local password configured. You can sign in using your email and
+                password or any linked sign-in provider.
+              </p>
+              <Link
+                href="/settings/security"
+                className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[#1C292B] bg-[#0B1113] px-3.5 text-[12px] font-medium text-[#DDE4E4] transition-colors hover:border-[#19C0BA] hover:text-[#37E5DB]"
+              >
+                <KeyRound className="h-3.5 w-3.5 text-[#19C0BA]" aria-hidden="true" />
+                <span>Update Password in Security Settings</span>
+              </Link>
+            </div>
+          ) : (
+            <div className="max-w-xl">
+              <SetPasswordForm
+                providers={profile.providers}
+                idPrefix="profile"
+                onSuccess={(msg) => setPasswordSuccessMessage(msg)}
+              />
+            </div>
+          )}
         </section>
       </div>
     </div>

@@ -21,6 +21,8 @@ export const resetPasswordSchema = z
     message: 'Passwords do not match.',
   });
 
+export const setPasswordSchema = resetPasswordSchema;
+
 export const changePasswordSchema = z
   .object({
     currentPassword: z
@@ -50,4 +52,5 @@ export const resendVerificationSchema = z.object({
 
 export type ForgotPasswordInput = z.infer<typeof forgotPasswordSchema>;
 export type ResetPasswordInput = z.infer<typeof resetPasswordSchema>;
+export type SetPasswordInput = z.infer<typeof setPasswordSchema>;
 export type ChangePasswordInput = z.infer<typeof changePasswordSchema>;

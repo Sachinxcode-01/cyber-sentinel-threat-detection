@@ -56,3 +56,24 @@ export function hasEmailPasswordIdentity(user: {
 }): boolean {
   return getAuthProviderLabels(user).includes('email');
 }
+
+export function formatAuthProviderName(provider: string): string {
+  const normalized = provider.trim().toLowerCase();
+  if (normalized === 'google') return 'Google OAuth';
+  if (normalized === 'github') return 'GitHub OAuth';
+  if (normalized === 'email') return 'Email & Password';
+  if (!normalized) return 'Sign-in provider';
+  return normalized.charAt(0).toUpperCase() + normalized.slice(1);
+}
+
+export function formatExternalProviderList(providers: readonly string[]): string {
+  const external = providers
+    .map((p) => p.trim().toLowerCase())
+    .filter((p) => p.length > 0 && p !== 'email')
+    .map(formatAuthProviderName);
+
+  if (external.length === 0) return 'your sign-in provider';
+  if (external.length === 1) return external[0]!;
+  if (external.length === 2) return `${external[0]} and ${external[1]}`;
+  return `${external.slice(0, -1).join(', ')}, and ${external[external.length - 1]}`;
+}

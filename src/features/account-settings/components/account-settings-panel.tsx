@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { useForm } from 'react-hook-form';
 import { AUTH_CONFIG } from '@/config/auth.config';
+import { formatAuthProviderName } from '@/core/auth/session-policy';
 import {
   emailChangeSchema,
   type EmailChangeInput,
@@ -33,11 +34,13 @@ import { cn } from '@/lib/utils';
 interface AccountSettingsPanelProps {
   profile: UserProfileViewData;
   emailUpdatedNotice?: boolean;
+  emailPendingNotice?: boolean;
 }
 
 export function AccountSettingsPanel({
   profile,
   emailUpdatedNotice = false,
+  emailPendingNotice = false,
 }: AccountSettingsPanelProps) {
   const router = useRouter();
   const { refreshUser, signOut } = useSupabaseAuth();
@@ -49,7 +52,12 @@ export function AccountSettingsPanel({
   const [emailNotice, setEmailNotice] = useState<{ tone: 'success' | 'error'; text: string } | null>(
     emailUpdatedNotice
       ? { tone: 'success', text: 'Your authentication email address has been updated.' }
-      : null,
+      : emailPendingNotice
+        ? {
+            tone: 'success',
+            text: 'First confirmation recorded. Please also confirm the verification link sent to the other email address to finish updating your email.',
+          }
+        : null,
   );
 
   const [deleteOpen, setDeleteOpen] = useState(false);
@@ -293,7 +301,7 @@ export function AccountSettingsPanel({
               key={provider}
               className="inline-flex items-center gap-1.5 rounded-md border border-[#1E3B3E] bg-[#0D1E20] px-3 py-1 text-[11.5px] font-medium text-[#37E5DB]"
             >
-              <span>{provider === 'google' ? 'Google OAuth' : provider === 'email' ? 'Email & Password' : provider}</span>
+              <span>{formatAuthProviderName(provider)}</span>
             </span>
           ))}
         </div>

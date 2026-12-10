@@ -1,6 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { getServerEnvironmentSummary, getTrustedAppUrl } from '@/config/env.server';
 import {
+  formatAuthProviderName,
+  formatExternalProviderList,
   getAuthProviderLabels,
   hasEmailPasswordIdentity,
   isRecentAuthentication,
@@ -53,5 +55,26 @@ describe('Environment configuration and session policy helpers', () => {
     };
     expect(getAuthProviderLabels(emailUser)).toEqual(['email']);
     expect(hasEmailPasswordIdentity(emailUser)).toBe(true);
+
+    const githubUser = {
+      app_metadata: { provider: 'github', providers: ['github'] },
+      identities: [{ provider: 'github' }],
+    };
+    expect(getAuthProviderLabels(githubUser)).toEqual(['github']);
+    expect(hasEmailPasswordIdentity(githubUser)).toBe(false);
+
+    const linkedUser = {
+      app_metadata: { provider: 'github', providers: ['github', 'email'] },
+      identities: [{ provider: 'github' }, { provider: 'email' }],
+    };
+    expect(hasEmailPasswordIdentity(linkedUser)).toBe(true);
+
+    expect(formatAuthProviderName('google')).toBe('Google OAuth');
+    expect(formatAuthProviderName('github')).toBe('GitHub OAuth');
+    expect(formatAuthProviderName('email')).toBe('Email & Password');
+    expect(formatExternalProviderList(['github'])).toBe('GitHub OAuth');
+    expect(formatExternalProviderList(['google', 'github'])).toBe('Google OAuth and GitHub OAuth');
+    expect(formatExternalProviderList(['email', 'google'])).toBe('Google OAuth');
+    expect(formatExternalProviderList([])).toBe('your sign-in provider');
   });
 });

@@ -17,9 +17,11 @@ import {
   completePasswordResetAction,
   requestPasswordResetAction,
 } from '@/features/auth/actions/password-recovery.action';
+import { setAccountPasswordAction } from '@/features/account-settings/actions/settings.actions';
 import { signInAction } from '@/features/auth/actions/sign-in.action';
 import { signOutAction } from '@/features/auth/actions/sign-out.action';
 import { signUpAction } from '@/features/auth/actions/sign-up.action';
+import * as getCurrentUserModule from '@/core/auth/get-current-user';
 import * as supabaseServer from '@/lib/supabase/server';
 
 function makeMockHeaders(ip = '198.51.100.1') {
@@ -295,5 +297,55 @@ describe('Authentication Server Actions integration', () => {
     const ok = await signOutAction('global');
     expect(ok).toEqual({ ok: true });
     expect(mockSupabase.auth.signOut).toHaveBeenCalledWith({ scope: 'global' });
+  });
+
+  it('allows OAuth-only user without email password to set an account password and blocks users who already have one', async () => {
+    headersMock.mockResolvedValue(makeMockHeaders('198.51.100.7'));
+
+    vi.spyOn(getCurrentUserModule, 'getCurrentUser').mockResolvedValueOnce({
+      id: 'oauth-github-1',
+      email: 'dev@example.com',
+      app_metadata: { provider: 'github', providers: ['github'] },
+      identities: [{ provider: 'github' }],
+    } as never);
+
+    const updateUserMock = vi.fn().mockResolvedValue({ error: null });
+    const signOutMock = vi.fn().mockResolvedValue({ error: null });
+    vi.spyOn(supabaseServer, 'createClient').mockResolvedValueOnce({
+      auth: {
+        updateUser: updateUserMock,
+        signOut: signOutMock,
+      },
+    } as never);
+
+    const okRes = await setAccountPasswordAction({
+      password: 'strong github passphrase 2027',
+      confirmPassword: 'strong github passphrase 2027',
+    });
+
+    expect(okRes.ok).toBe(true);
+    expect(updateUserMock).toHaveBeenCalledWith({ password: 'strong github passphrase 2027' });
+    expect(signOutMock).toHaveBeenCalledWith({ scope: 'others' });
+    expect(revalidatePathMock).toHaveBeenCalledWith('/profile');
+
+    vi.spyOn(getCurrentUserModule, 'getCurrentUser').mockResolvedValueOnce({
+      id: 'email-user-1',
+      email: 'analyst@example.com',
+      app_metadata: { provider: 'email', providers: ['email'] },
+      identities: [{ provider: 'email' }],
+    } as never);
+    vi.spyOn(supabaseServer, 'createClient').mockResolvedValueOnce({
+      auth: { updateUser: vi.fn() },
+    } as never);
+
+    const alreadyHasPw = await setAccountPasswordAction({
+      password: 'strong github passphrase 2027',
+      confirmPassword: 'strong github passphrase 2027',
+    });
+
+    expect(alreadyHasPw.ok).toBe(false);
+    if (!alreadyHasPw.ok) {
+      expect(alreadyHasPw.code).toBe('validation_error');
+    }
   });
 });

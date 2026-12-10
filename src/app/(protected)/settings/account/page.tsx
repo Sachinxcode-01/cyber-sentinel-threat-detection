@@ -24,6 +24,7 @@ export default async function AccountSettingsPage({
     <AccountSettingsPanel
       profile={profile}
       emailUpdatedNotice={params.status === 'email_updated'}
+      emailPendingNotice={params.status === 'email_pending'}
     />
   );
 }

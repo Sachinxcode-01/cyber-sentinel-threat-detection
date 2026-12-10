@@ -10,6 +10,7 @@ import {
   changePasswordAction,
   sendPasswordSetupForOAuthAction,
 } from '@/features/account-settings/actions/settings.actions';
+import { SetPasswordForm } from '@/features/account-settings/components/set-password-form';
 import { signOutAction } from '@/features/auth/actions/sign-out.action';
 import { PasswordInput } from '@/features/auth/components/password-input';
 import { PasswordStrength } from '@/features/auth/components/password-strength';
@@ -114,6 +115,22 @@ export function SecuritySettingsPanel({ profile }: SecuritySettingsPanelProps) {
           </h2>
         </div>
 
+        {passwordNotice && (
+          <p
+            role={passwordNotice.tone === 'error' ? 'alert' : 'status'}
+            className={`mb-3.5 flex items-start gap-1.5 text-[11.5px] ${
+              passwordNotice.tone === 'error' ? 'text-[#FCA5A5]' : 'text-[#37E5DB]'
+            }`}
+          >
+            {passwordNotice.tone === 'success' ? (
+              <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            ) : (
+              <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            )}
+            <span>{passwordNotice.text}</span>
+          </p>
+        )}
+
         {profile.hasPasswordIdentity ? (
           <form onSubmit={form.handleSubmit(onChangePassword)} className="space-y-3.5" noValidate>
             <div>
@@ -180,22 +197,6 @@ export function SecuritySettingsPanel({ profile }: SecuritySettingsPanelProps) {
               )}
             </div>
 
-            {passwordNotice && (
-              <p
-                role={passwordNotice.tone === 'error' ? 'alert' : 'status'}
-                className={`flex items-start gap-1.5 text-[11.5px] ${
-                  passwordNotice.tone === 'error' ? 'text-[#FCA5A5]' : 'text-[#37E5DB]'
-                }`}
-              >
-                {passwordNotice.tone === 'success' ? (
-                  <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                ) : (
-                  <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                )}
-                <span>{passwordNotice.text}</span>
-              </p>
-            )}
-
             <button
               type="submit"
               disabled={form.formState.isSubmitting}
@@ -208,40 +209,31 @@ export function SecuritySettingsPanel({ profile }: SecuritySettingsPanelProps) {
             </button>
           </form>
         ) : (
-          <div className="space-y-3">
-            <p className="text-[12px] leading-relaxed text-[#9A9E9F]">
-              Your account is signed in through Google OAuth and currently has no local password.
-              If you want to add email/password login without entering a current password, request a
-              verified password-setup link to your account email.
-            </p>
+          <div className="space-y-4">
+            <SetPasswordForm
+              providers={profile.providers}
+              idPrefix="security"
+              onSuccess={(msg) => setPasswordNotice({ tone: 'success', text: msg })}
+            />
 
-            {passwordNotice && (
-              <p
-                role={passwordNotice.tone === 'error' ? 'alert' : 'status'}
-                className={`flex items-start gap-1.5 text-[11.5px] ${
-                  passwordNotice.tone === 'error' ? 'text-[#FCA5A5]' : 'text-[#37E5DB]'
-                }`}
-              >
-                {passwordNotice.tone === 'success' ? (
-                  <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                ) : (
-                  <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                )}
-                <span>{passwordNotice.text}</span>
+            <div className="border-t border-[#162325] pt-3.5">
+              <p className="mb-2 text-[11.5px] text-[#8A9496]">
+                Prefer email confirmation instead? Request a verified password-setup link sent to
+                your account email.
               </p>
-            )}
 
-            <button
-              type="button"
-              disabled={oauthSetupPending}
-              onClick={() => void handleOAuthPasswordSetup()}
-              className="inline-flex h-9 items-center gap-2 rounded-lg border border-[#1E3B3E] bg-[#0F1E20] px-4 text-[12px] font-medium text-[#DDE4E4] hover:border-[#19C0BA] hover:text-[#37E5DB] disabled:opacity-50"
-            >
-              {oauthSetupPending && (
-                <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
-              )}
-              <span>Send Verified Password Setup Link</span>
-            </button>
+              <button
+                type="button"
+                disabled={oauthSetupPending}
+                onClick={() => void handleOAuthPasswordSetup()}
+                className="inline-flex h-9 items-center gap-2 rounded-lg border border-[#1E3B3E] bg-[#0F1E20] px-4 text-[12px] font-medium text-[#DDE4E4] hover:border-[#19C0BA] hover:text-[#37E5DB] disabled:opacity-50"
+              >
+                {oauthSetupPending && (
+                  <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+                )}
+                <span>Send Verified Password Setup Link</span>
+              </button>
+            </div>
           </div>
         )}
       </section>

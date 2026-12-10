@@ -7,6 +7,7 @@ import { StickyMobileCta } from '@/components/layout/StickyMobileCta';
 import { WorkspaceFooter } from '@/components/layout/WorkspaceFooter';
 import { AccountDeletedBanner } from '@/components/navigation/account-deleted-banner';
 import { AppSidebar } from '@/components/navigation/AppSidebar';
+import { PasswordSetupBanner } from '@/components/navigation/password-setup-banner';
 import { CloudHistorySync } from '@/components/history/CloudHistorySync';
 import { CookieConsentBanner } from '@/features/legal/components/CookieConsentBanner';
 import { DashboardDataProvider } from '@/providers/DashboardDataProvider';
@@ -32,6 +33,7 @@ export function WorkspaceShell({
             <Suspense fallback={null}>
               <AccountDeletedBanner />
             </Suspense>
+            <PasswordSetupBanner />
             <main className="relative flex-1">{children}</main>
             <WorkspaceFooter />
           </div>
