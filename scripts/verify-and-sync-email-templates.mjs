@@ -147,7 +147,9 @@ function validateAllTemplates() {
       errors.push(`Missing content_path in [${sectionName}]`);
       continue;
     }
-    const absTemplate = resolve(ROOT, entry.content_path);
+    // Supabase CLI resolves auth.email.notification.* relative to supabase/, and auth.email.template.* relative to repo root.
+    const baseDir = sectionName.startsWith('auth.email.notification.') ? join(ROOT, 'supabase') : ROOT;
+    const absTemplate = resolve(baseDir, entry.content_path);
     if (!existsSync(absTemplate)) {
       errors.push(`Template file not found for [${sectionName}]: ${entry.content_path}`);
       continue;

@@ -13,7 +13,7 @@ test.describe('Phase 07 Application Security E2E Workflows', () => {
       }
     });
 
-    await page.goto('/scan/application');
+    await page.goto('/scan/application', { waitUntil: 'networkidle' });
     await expect(
       page.getByRole('heading', { name: 'Application Security Inspector' }),
     ).toBeVisible();
@@ -36,6 +36,7 @@ test.describe('Phase 07 Application Security E2E Workflows', () => {
       mimeType: 'application/vnd.android.package-archive',
       buffer: Buffer.from(apkBytes),
     });
+    await expect(page.getByText('doc-reader.apk')).toBeVisible();
 
     await page.getByRole('button', { name: 'Start Local Inspection' }).click();
     await expect(page.getByText('Application Overview')).toBeVisible();
@@ -77,7 +78,11 @@ test.describe('Phase 07 Application Security E2E Workflows', () => {
     await page.getByRole('button', { name: /Run Application Assessment/i }).click();
     await expect(page.getByText(/Optional External Hash Reputation Check/i)).toBeVisible();
 
-    await page.getByRole('checkbox').check();
+    const consentCheckbox = page.getByRole('checkbox', {
+      name: /I consent to sending this SHA-256 fingerprint/i,
+    });
+    await expect(consentCheckbox).toBeVisible();
+    await consentCheckbox.check();
     await page.getByRole('button', { name: /Check SHA-256 Reputation/i }).click();
     await expect(page.getByText(/No existing file report found/i)).toBeVisible();
   });
@@ -86,7 +91,7 @@ test.describe('Phase 07 Application Security E2E Workflows', () => {
     page,
   }) => {
     await page.setViewportSize({ width: 390, height: 844 });
-    await page.goto('/scan/application/permissions');
+    await page.goto('/scan/application/permissions', { waitUntil: 'networkidle' });
     await expect(
       page.getByRole('heading', { name: 'Android Permission Intelligence Explorer' }),
     ).toBeVisible();
@@ -96,7 +101,7 @@ test.describe('Phase 07 Application Security E2E Workflows', () => {
     );
     expect(overflowPermissions).toBe(false);
 
-    await page.goto('/scan/application/compare');
+    await page.goto('/scan/application/compare', { waitUntil: 'networkidle' });
     await expect(
       page.getByRole('heading', { name: 'APK Static Metadata Comparison' }),
     ).toBeVisible();
@@ -119,11 +124,13 @@ test.describe('Phase 07 Application Security E2E Workflows', () => {
       mimeType: 'application/vnd.android.package-archive',
       buffer: Buffer.from(apk1),
     });
+    await expect(page.getByText('v1.apk')).toBeVisible();
     await page.locator('#compare-apk-b').setInputFiles({
       name: 'v2.apk',
       mimeType: 'application/vnd.android.package-archive',
       buffer: Buffer.from(apk2),
     });
+    await expect(page.getByText('v2.apk')).toBeVisible();
 
     const inspectBtns = page.getByRole('button', { name: 'Start Local Inspection' });
     await inspectBtns.nth(0).click();

@@ -307,22 +307,25 @@ describe('SMTP configuration & CyberSentinel branded emails', () => {
       { file: 'mfa-factor-unenrolled-notification.html', markers: ['{{ .FactorType }}'] },
     ];
 
-      for (const { file, markers } of expectedTemplates) {
-        const html = readFileSync(join(process.cwd(), 'supabase', 'templates', file), 'utf8');
-        expect(html).toContain('{{ .SiteURL }}/icons/icon-192x192.png');
-        expect(html).toContain('{{ .SiteURL }}/dashboard');
-        expect(html).toContain('Security Notice:');
-        for (const marker of markers) {
-          expect(html).toContain(marker);
-        }
+    for (const { file, markers } of expectedTemplates) {
+      const html = readFileSync(join(process.cwd(), 'supabase', 'templates', file), 'utf8');
+      expect(html).toContain('{{ .SiteURL }}/icons/icon-192x192.png');
+      expect(html).toContain('{{ .SiteURL }}/dashboard');
+      expect(html).toContain('Security Notice:');
+      for (const marker of markers) {
+        expect(html).toContain(marker);
       }
+    }
 
-      const toml = readFileSync(join(process.cwd(), 'supabase', 'config.toml'), 'utf8');
-      const configuredPaths = [...toml.matchAll(/content_path\s*=\s*"([^"]+)"/g)].map((m) => m[1] ?? '');
-      expect(configuredPaths).toHaveLength(13);
-      for (const relPath of configuredPaths) {
-        expect(relPath.startsWith('./supabase/templates/')).toBe(true);
-        expect(existsSync(join(process.cwd(), relPath))).toBe(true);
-      }
-    });
+    const toml = readFileSync(join(process.cwd(), 'supabase', 'config.toml'), 'utf8');
+    const sectionPaths = [...toml.matchAll(/^\[(auth\.email\.(?:template|notification)\.[a-z_]+)\][\s\S]*?^content_path\s*=\s*"([^"]+)"/gm)]
+      .map((m) => ({ section: m[1] ?? '', relPath: m[2] ?? '' }));
+    expect(sectionPaths).toHaveLength(13);
+    for (const { section, relPath } of sectionPaths) {
+      const isNotification = section.startsWith('auth.email.notification.');
+      expect(relPath.startsWith(isNotification ? './templates/' : './supabase/templates/')).toBe(true);
+      const baseDir = isNotification ? join(process.cwd(), 'supabase') : process.cwd();
+      expect(existsSync(join(baseDir, relPath))).toBe(true);
+    }
+  });
 });
