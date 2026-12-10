@@ -14,9 +14,9 @@ test.describe('Visual Threat Scanner', () => {
     ).toBeVisible();
     await expect(page.getByText('Browser-local OCR')).toBeVisible();
     await expect(page.getByRole('button', { name: /Select Image|drag and drop/i }).first()).toBeVisible();
-    // Badge text is unique ("Images never uploaded"); the dropzone helper also
-    // says "never uploaded", so scope the locator to avoid strict-mode matches.
-    await expect(page.getByText(/Images never uploaded/)).toBeVisible();
+    // Anchor to the badge test-id: the dropzone helper text also contains
+    // "never uploaded", so a text locator would be ambiguous (strict mode).
+    await expect(page.getByTestId('visual-local-badge')).toBeVisible();
   });
 
   test('exposes OCR language and channel controls', async ({ page }) => {

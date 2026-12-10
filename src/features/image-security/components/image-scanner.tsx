@@ -121,7 +121,7 @@ export function ImageScanner() {
         </div>
         <span className="cs-mono-meta inline-flex items-center gap-1.5 rounded-[7px] border border-[#193335] bg-[#0B1618] px-2.5 py-1 text-[10.5px] text-[#37E5DB]">
           <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
-          <span>Browser-local OCR · Images never uploaded</span>
+          <span data-testid="visual-local-badge">Browser-local OCR · Images never uploaded</span>
         </span>
       </div>
 
