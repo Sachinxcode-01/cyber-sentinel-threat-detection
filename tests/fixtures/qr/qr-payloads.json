@@ -1,0 +1,9 @@
+[
+  { "id": "url-benign", "payload": "https://www.example.com/account/help", "expectedType": "url", "note": "Reserved example domain; never fetched." },
+  { "id": "url-deceptive", "payload": "https://sbi-kyc-verify.example/login?otp=000000", "expectedType": "url", "note": "Lookalike subdomain + sensitive param; structural analysis only." },
+  { "id": "upi-fixed-amount", "payload": "upi://pay?pa=merchant@okaxis&pn=Example%20Store&am=499.00&cu=INR&tr=TXN0001&tn=Order%20payment", "expectedType": "upi-payment", "note": "Fictional payee; amount/fields reported unverified." },
+  { "id": "upi-malformed", "payload": "upi://pay?am=not-a-number", "expectedType": "upi-payment", "note": "Missing payee + invalid amount must flag malformed." },
+  { "id": "wifi-masked", "payload": "WIFI:S:ExampleNet;T:WPA;P:example-password;;", "expectedType": "wifi", "note": "Password must never render by default." },
+  { "id": "dangerous-js", "payload": "javascript:alert(1)", "expectedType": "application-deep-link", "note": "Executable scheme must be flagged inert." },
+  { "id": "plain-note", "payload": "Meeting room 204, bring ID card.", "expectedType": "plain-text", "note": "Benign text; expected score 0." }
+]

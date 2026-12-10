@@ -52,11 +52,32 @@ const nextConfig: NextConfig = {
         headers: securityHeaders,
       },
       {
+        // Live camera QR scanning requires camera access on this route only.
+        // Microphone access remains disabled everywhere.
+        source: '/scan/qr',
+        headers: [
+          {
+            key: 'Permissions-Policy',
+            value: 'camera=(self), microphone=(), geolocation=(), interest-cohort=()',
+          },
+        ],
+      },
+      {
         source: '/(icons|branding|geo|manifest)/:path*',
         headers: [
           {
             key: 'Cache-Control',
             value: 'public, max-age=86400, stale-while-revalidate=604800',
+          },
+        ],
+      },
+      {
+        // Tesseract.js traineddata is immutable per version — cache aggressively.
+        source: '/ocr/langdata/:path*',
+        headers: [
+          {
+            key: 'Cache-Control',
+            value: 'public, max-age=31536000, immutable',
           },
         ],
       },

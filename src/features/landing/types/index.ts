@@ -69,7 +69,9 @@ export interface BentoFeatureItem {
     | 'email'
     | 'messaging'
     | 'intelligence'
-    | 'explainable';
+    | 'explainable'
+    | 'screenshot'
+    | 'qr-security';
 }
 
 export interface EngineLayerNode {

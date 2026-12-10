@@ -45,3 +45,11 @@
 - **Synthetic Evaluation Scope:** Measured metrics on a 24-sample synthetic benchmark do **not** represent real-world detection accuracy across unseen adversarial campaigns, regional languages, or obfuscated payloads.
 - **False Negative Analysis (`1 / 12` threats):** Single-indicator WhatsApp investment text (`eval4-06`, lacking an embedded URL, UPI/crypto handle, or explicit deadline) triggered `WA-002` (`24` points, classified as `Caution`) below the `>= 40` threat threshold.
 - **Language Coverage:** Primary rules target English, Hindi, and Hinglish patterns; other regional languages are not yet covered.
+
+## Phase 08 — Visual (OCR / QR) Evaluation Methodology
+
+Phase 08 separates three independent measurements; OCR confidence is never reported as detection accuracy.
+
+- **OCR extraction quality** (measured against synthetic screenshot fixtures in `tests/fixtures/ocr/`): character/word error rate vs ground-truth text, recognition success rate by language (eng/hin/kan) and image condition (blur, contrast, rotation), and per-image latency. Browser-worker OCR cannot run under jsdom, so live OCR metrics require a manual browser pass and are marked **unverified** until recorded.
+- **QR decoding quality** (fixtures in `tests/fixtures/qr/`): decode success rate, payload classification correctness across the 10 supported types, handling of malformed/dangerous payloads, and rotation tolerance. Unit-verified for classification/parsing; pixel-level decoding verified via ZXing in-browser (manual smoke pending).
+- **Security detection quality**: OCR-extracted and QR-derived findings reuse the Phase 02–07 centralized scoring, so precision/recall are measured by the existing labelled datasets (`evaluation-dataset.json`, `phase04-evaluation-dataset.json`) rather than a parallel visual benchmark. No real-world accuracy is claimed from synthetic screenshots alone.

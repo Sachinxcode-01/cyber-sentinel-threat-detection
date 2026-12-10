@@ -160,6 +160,55 @@ function FeaturePreview({ type }: { type: BentoFeatureItem['visualType'] }) {
     );
   }
 
+  if (type === 'screenshot') {
+    return (
+      <div className="rounded-lg border border-[#18292C] bg-[#060D0F] p-3 text-[11px]">
+        <div className="flex items-center justify-between text-[10px] text-[#8A9496]">
+          <span className="cs-mono-meta">SCREENSHOT OCR · LOCAL</span>
+          <span className="rounded border border-[#482610] bg-[#2A180B] px-1.5 py-0.5 text-[#F97316]">
+            Evidence Mapped
+          </span>
+        </div>
+        <div className="relative mt-2 rounded-md border border-[#1E3335] bg-[#081114] p-2.5 leading-relaxed text-[#C8D2D3]">
+          <p>
+            &ldquo;Sir your account will be{' '}
+            <span className="rounded-sm border border-[#EF4444]/70 bg-[#EF4444]/10 px-0.5 text-[#FCA5A5]">
+              blocked today
+            </span>
+            . Share OTP to verify at{' '}
+            <span className="cs-mono-meta text-[#37E5DB]">hxxps://kyc-verify.example</span>
+            &rdquo;
+          </p>
+        </div>
+        <p className="mt-1.5 text-[10px] text-[#9A9E9F]">
+          Browser-local OCR extracts text; matched phrases highlight on the image.
+        </p>
+      </div>
+    );
+  }
+
+  if (type === 'qr-security') {
+    return (
+      <div className="rounded-lg border border-[#18292C] bg-[#060D0F] p-3 text-[11px]">
+        <div className="flex items-center justify-between text-[10px] text-[#8A9496]">
+          <span className="cs-mono-meta">QR PAYLOAD INSPECTOR</span>
+          <span className="rounded border border-[#1B3A3C] bg-[#0D2123] px-1.5 py-0.5 text-[#37E5DB]">
+            Inert · Never Auto-Opens
+          </span>
+        </div>
+        <div className="mt-2 space-y-1 font-mono text-[10.5px]">
+          <p className="text-[#9A9E9F]">
+            type <span className="text-[#FDE047]">upi-payment</span>
+          </p>
+          <p className="text-[#C5D0D1]">
+            pa=•••@okaxis · amount=INR 499 (unverified)
+          </p>
+          <p className="text-[#8A9496]">Nothing launched — review before any action.</p>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="rounded-lg border border-[#18292C] bg-[#060D0F] p-3 text-[11px]">
       <div className="flex items-center justify-between text-[10.5px]">

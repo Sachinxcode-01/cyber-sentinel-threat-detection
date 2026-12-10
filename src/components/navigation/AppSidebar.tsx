@@ -8,12 +8,14 @@ import {
   BookOpenCheck,
   Globe,
   History,
+  ImagePlay,
   LayoutGrid,
   Link2,
   MailCheck,
   MailWarning,
   MessageSquareWarning,
   PhoneCall,
+  QrCode,
   Scale,
   ScanSearch,
   Settings,
@@ -51,6 +53,8 @@ const ICON_MAP: Record<NavItem['iconName'], typeof LayoutGrid> = {
   PhoneCall,
   Scale,
   Settings,
+  ImageScan: ImagePlay,
+  QrCode,
 };
 
 interface AppSidebarProps {

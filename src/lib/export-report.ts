@@ -289,3 +289,70 @@ export function downloadApplicationJsonReport(
   });
   triggerBlobDownload(blob, `cybersentinel-app-report-${report.scanId}.json`);
 }
+
+/**
+ * Phase 08 sanitized visual-security export (§31).
+ *
+ * Default contents exclude raw screenshots, unredacted OCR text, and complete
+ * private QR payloads. URLs are defanged (non-executable) and evidence strings
+ * are truncated. Image inclusion is never implied by this helper.
+ */
+export function buildSanitizedVisualReportPayload(
+  scan: ScanResult,
+  options: {
+    mode: 'Screenshot OCR' | 'QR Image' | 'Live Camera QR' | 'Multi-Image' | 'Payment QR';
+    imageCount?: number;
+    qrPayloadType?: string;
+    qrPayeeSummary?: string;
+    limitations?: string[];
+    exportedAt?: string;
+  },
+) {
+  const defang = (u: string) =>
+    u.replace(/^https:\/\//i, 'hxxps://').replace(/^http:\/\//i, 'hxxp://');
+  return {
+    reportType: 'CyberSentinel Visual Security Assessment',
+    notice:
+      'Sanitized export: raw images, unredacted OCR text, and complete QR payloads are excluded by default.',
+    exportedAt: options.exportedAt ?? new Date().toISOString(),
+    scanId: scan.scanId,
+    analysisMode: options.mode,
+    imageCount: options.imageCount ?? 1,
+    qrPayloadType: options.qrPayloadType ?? null,
+    qrPayeeSummary: options.qrPayeeSummary ?? null,
+    riskScore: scan.riskScore,
+    riskLevel: scan.riskLevel,
+    categories: scan.categories,
+    vectorScores: scan.vectorScores ?? null,
+    explanations: scan.explanations ?? [],
+    extractedUrlsDefanged: (scan.extractedUrls ?? []).slice(0, 10).map(defang),
+    findings: scan.findings.slice(0, 20).map((f) => ({
+      ruleId: f.ruleId,
+      category: f.category,
+      severity: f.severity,
+      title: f.title,
+      signalGroup: f.signalGroup,
+    })),
+    recommendations: scan.recommendations.map((r) => ({
+      priority: r.priority,
+      title: r.title,
+      description: r.description,
+    })),
+    analyzedAt: scan.analyzedAt,
+    engineVersion: scan.engineVersion,
+    rulesVersion: scan.rulesVersion,
+    durationMs: scan.durationMs,
+    limitations: options.limitations ?? scan.limitations,
+  };
+}
+
+export function downloadVisualJsonReport(
+  scan: ScanResult,
+  options: Parameters<typeof buildSanitizedVisualReportPayload>[1],
+): void {
+  const payload = buildSanitizedVisualReportPayload(scan, options);
+  const blob = new Blob([JSON.stringify(payload, null, 2)], {
+    type: 'application/json;charset=utf-8',
+  });
+  triggerBlobDownload(blob, `cybersentinel-visual-report-${scan.scanId}.json`);
+}

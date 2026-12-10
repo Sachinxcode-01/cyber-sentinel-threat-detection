@@ -1,0 +1,14 @@
+[
+  {
+    "id": "kyc-screenshot",
+    "language": "eng",
+    "expectedTextHints": ["KYC", "OTP", "blocked"],
+    "note": "Synthetic phishing screenshot text for OCR evaluation; reserved example domain only."
+  },
+  {
+    "id": "protective-advisory",
+    "language": "eng",
+    "expectedTextHints": ["Never share"],
+    "note": "Protective advisory must NOT score as phishing (false-positive guard)."
+  }
+]

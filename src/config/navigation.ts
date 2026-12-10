@@ -21,7 +21,9 @@ export interface NavItem {
     | 'Sparkles'
     | 'PhoneCall'
     | 'Scale'
-    | 'Settings';
+    | 'Settings'
+    | 'ImageScan'
+    | 'QrCode';
   group: NavGroup;
   shortcut?: string;
 }
@@ -90,6 +92,20 @@ export const WORKSPACE_NAV_ITEMS: readonly NavItem[] = [
     label: 'Application Risk Checker',
     href: '/scan/application',
     iconName: 'AppWindow',
+    group: 'detection',
+  },
+  {
+    id: 'screenshot-scanner',
+    label: 'Screenshot Scanner',
+    href: '/scan/image',
+    iconName: 'ImageScan',
+    group: 'detection',
+  },
+  {
+    id: 'qr-inspector',
+    label: 'QR Security Inspector',
+    href: '/scan/qr',
+    iconName: 'QrCode',
     group: 'detection',
   },
   {

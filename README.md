@@ -54,6 +54,13 @@ Online scams—including credential phishing, lookalike domains, fraudulent law-
   - Secure `POST /api/reputation` endpoint with explicit per-lookup consent enforcement, SSRF & sensitive-URL filtering, bounded HMAC-SHA256 TTL caching, rate limiting, and zero direct fetching of user-submitted URLs.
   - Live telemetry feed integration (`GET /api/telemetry`), emergency helpline guidance (`1930` / `cybercrime.gov.in`), and dedicated `/legal`, `/privacy`, `/terms`, and `/contact` pages.
 
+## Phase 08 Capabilities — Visual Security (OCR, QR & Camera)
+
+- **Visual Threat Scanner (`/scan/image`):** Select screenshots (drag-and-drop, browse, or clipboard paste) and extract text with browser-local **Tesseract.js OCR** (English, Hindi, Kannada — self-hosted under `/ocr`). Extracted text is reviewable/correctable, then analyzed by the same centralized detection and scoring engine; matched evidence highlights on the image where OCR regions map reliably. Manual brightness/contrast/rotation/threshold enhancement with exact coordinate transforms; failed recognition is reported as **inconclusive**, never as a low-risk score.
+- **Multi-Image Incident Analysis:** Several related screenshots are processed sequentially with per-image provenance; duplicate findings are deduplicated before scoring so repeats cannot inflate risk.
+- **QR Security Inspector (`/scan/qr`):** Decode QR codes from images, pasted images, live camera frames (explicit Start Camera only; microphone disabled; route-scoped `Permissions-Policy`), or manual content using ZXing (+ native BarcodeDetector where supported). Payloads are classified (URL, UPI payment, Wi-Fi, contact, email, telephone, SMS, deep link) and **remain inert** — nothing auto-opens, launches, dials, messages, joins, or pays. Website payloads run through the Phase 03 structural analyzer; UPI payloads get inert, unverified-payee inspection with refund-scam warnings; dangerous schemes (`javascript:`, `data:`, `intent:`…) are flagged.
+- **Privacy:** Images, OCR text, and camera frames never leave the browser. Sanitized JSON exports exclude raw images and unredacted payloads; URLs are defanged. See `docs/VISUAL_SECURITY.md`, `docs/OCR_ENGINE.md`, `docs/QR_SECURITY.md`, `docs/IMAGE_PRIVACY.md`, `docs/CAMERA_SECURITY.md`.
+
 ---
 
 ## Workspace Routes
@@ -73,6 +80,8 @@ Navigating to `/` automatically redirects to `/dashboard`.
 | `/scan/application` | **Application Security Inspector** | Local APK static & AXML inspection, permission combos, certificate metadata, SHA-256 & optional hash reputation |
 | `/scan/application/permissions` | **Permission Explorer** | Searchable Android `Manifest.permission` reference with sensitivity tiers & assessment selection |
 | `/scan/application/compare` | **APK Comparison** | Side-by-side browser-local APK metadata, permission, component, and certificate diff |
+| `/scan/image` | **Visual Threat Scanner** | Browser-local screenshot OCR (EN/HI/KA), text correction, evidence highlighting, multi-image analysis |
+| `/scan/qr` | **QR Security Inspector** | Inert QR decoding from image/paste/camera/manual, UPI inspection, dangerous-scheme flagging |
 | `/intelligence` | **Threat Intelligence** | Provider configuration status, consented reputation lookups, and telemetry insights |
 | `/analytics` | **Analytics** | Trend, radar, and detection-sequence analytics |
 | `/history` | **Scan History (Protected)** | Authenticated synced scan summaries protected by RLS (redirects to `/login?next=/history` for guests) |

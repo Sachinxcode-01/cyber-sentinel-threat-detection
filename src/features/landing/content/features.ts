@@ -19,6 +19,40 @@ export const BENTO_FEATURES: readonly BentoFeatureItem[] = [
     visualType: 'phishing',
   },
   {
+    id: 'screenshot-scanner',
+    title: 'Screenshot Security Scanner',
+    subtitle:
+      'Select a suspicious-message screenshot and let browser-local OCR extract its text for the same explainable detection used across CyberSentinel — with evidence highlighted on the image.',
+    href: '/scan/image',
+    ctaLabel: 'Open Visual Threat Scanner',
+    status: 'operational',
+    span: 'standard',
+    highlights: [
+      'Browser-local OCR (English, Hindi, Kannada)',
+      'Text correction before analysis',
+      'Evidence bounding boxes on the image',
+      'Multi-screenshot incident analysis',
+    ],
+    visualType: 'screenshot',
+  },
+  {
+    id: 'qr-security',
+    title: 'QR Security Inspector',
+    subtitle:
+      'Decode QR codes from images or your camera and inspect what they encode — websites, UPI payment instructions, Wi-Fi, contacts — before opening or paying anything.',
+    href: '/scan/qr',
+    ctaLabel: 'Open QR Security Inspector',
+    status: 'operational',
+    span: 'standard',
+    highlights: [
+      'Image and live-camera QR decoding',
+      'UPI payee/amount inspection (unverified framing)',
+      'Dangerous-scheme and deep-link flagging',
+      'Payloads stay inert — never auto-opened',
+    ],
+    visualType: 'qr-security',
+  },
+  {
     id: 'url-security',
     title: 'URL Security',
     subtitle:
