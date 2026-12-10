@@ -54,7 +54,7 @@ export function ExtractedTextEditor({
           <ScanText className="h-4 w-4 text-[#19C0BA]" aria-hidden="true" />
           <span>Extracted Text</span>
           {isEdited && (
-            <span className="rounded-[4px] border border-[#3F3412] bg-[#26200D] px-1.5 py-0.5 text-[9.5px] font-medium uppercase tracking-wide text-[#EAB308]">
+            <span className="rounded-sm border border-[#3F3412] bg-[#26200D] px-1.5 py-0.5 text-[9.5px] font-medium uppercase tracking-wide text-[#EAB308]">
               User-corrected
             </span>
           )}
@@ -95,7 +95,7 @@ export function ExtractedTextEditor({
               .map((r) => (
                 <span
                   key={r.id}
-                  className="rounded-[4px] border border-[#4A2F10] bg-[#291B0B] px-1.5 py-0.5 text-[10.5px] text-[#F59E0B]"
+                  className="rounded-sm border border-[#4A2F10] bg-[#291B0B] px-1.5 py-0.5 text-[10.5px] text-[#F59E0B]"
                   title={`Engine confidence ${r.confidence}`}
                 >
                   {r.text}

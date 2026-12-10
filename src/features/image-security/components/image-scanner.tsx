@@ -431,7 +431,7 @@ export function ImageScanner() {
                     >
                       <span className="flex flex-wrap items-center gap-2 text-[12px] font-medium text-[#E6EBEB]">
                         <span>{ev.title}</span>
-                        <span className="rounded-[4px] border border-[#1B3A3C] bg-[#0D2123] px-1.5 py-0.5 text-[9.5px] uppercase tracking-wide text-[#37E5DB]">
+                        <span className="rounded-sm border border-[#1B3A3C] bg-[#0D2123] px-1.5 py-0.5 text-[9.5px] uppercase tracking-wide text-[#37E5DB]">
                           {ev.category}
                         </span>
                         <span className="text-[10px] font-normal text-[#7D8587]">
