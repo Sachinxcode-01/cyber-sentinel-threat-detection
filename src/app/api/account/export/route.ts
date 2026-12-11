@@ -7,9 +7,21 @@ import { createSupabaseRequestContext } from '@/lib/supabase/context';
 function errorResponse(code: string, message: string, status: number) {
   return NextResponse.json(
     { success: false, error: { code, message } },
-    { status, headers: { 'Cache-Control': 'no-store' } },
+    // 500s are retryable: advertise it so clients can retry the export.
+    {
+      status,
+      headers: {
+        'Cache-Control': 'no-store',
+        ...(status >= 500 ? { 'Retry-After': '5' } : {}),
+      },
+    },
   );
 }
+
+// Supabase/PostgREST caps each response at max_rows (1000 in supabase/config.toml),
+// and no account quota bounds history/collections, so page with .range()
+// in chunks at or below that cap until a short page signals the end.
+const EXPORT_PAGE_SIZE = 500;
 
 export async function POST(request: Request) {
   const csrf = validateApiCsrf(request);
@@ -29,34 +41,84 @@ export async function POST(request: Request) {
 
   const userId = ctx.userClaims.id;
 
-  // Fetch profile
-  const { data: profile } = await ctx.supabase
+  // Fetch profile (maybeSingle: a missing row is a valid empty result,
+  // distinct from a query failure).
+  const { data: profile, error: profileError } = await ctx.supabase
     .from('profiles')
     .select('full_name, avatar_url, created_at')
     .eq('id', userId)
-    .single();
+    .maybeSingle();
 
   // Fetch preferences
-  const { data: prefs } = await ctx.supabase
+  const { data: prefs, error: prefsError } = await ctx.supabase
     .from('user_preferences')
     .select('preferred_language, reduced_motion, notifications_enabled, external_reputation_consent, cloud_history_enabled, retention_days, created_at, updated_at')
     .eq('user_id', userId)
-    .single();
+    .maybeSingle();
 
-  // Fetch scan history (capped at 1000)
-  const { data: history } = await ctx.supabase
-    .from('scan_history')
-    .select('id, scan_id, scanner_type, input_type, title, risk_score, risk_level, assessment_status, categories, findings_count, analyzed_content_preview, is_bookmarked, analyzed_at, created_at, expires_at')
-    .eq('user_id', userId)
-    .order('analyzed_at', { ascending: false })
-    .limit(1000);
+  // Fetch all scan history, paginating past the per-query row cap.
+  const history: Array<{
+    id: string;
+    scan_id: string;
+    scanner_type: string | null;
+    input_type: string;
+    title: string | null;
+    risk_score: number | null;
+    risk_level: string;
+    assessment_status: string;
+    categories: string[] | null;
+    findings_count: number;
+    analyzed_content_preview: string;
+    is_bookmarked: boolean;
+    analyzed_at: string;
+    created_at: string;
+    expires_at: string | null;
+  }> = [];
+  let historyError: unknown = null;
+  for (let offset = 0; ; offset += EXPORT_PAGE_SIZE) {
+    const { data: page, error: pageError } = await ctx.supabase
+      .from('scan_history')
+      .select('id, scan_id, scanner_type, input_type, title, risk_score, risk_level, assessment_status, categories, findings_count, analyzed_content_preview, is_bookmarked, analyzed_at, created_at, expires_at')
+      .eq('user_id', userId)
+      .order('analyzed_at', { ascending: false })
+      .order('id', { ascending: false })
+      .range(offset, offset + EXPORT_PAGE_SIZE - 1);
+    if (pageError) {
+      historyError = pageError;
+      break;
+    }
+    history.push(...(page ?? []));
+    if (!page || page.length < EXPORT_PAGE_SIZE) break;
+  }
 
-  // Fetch collections
-  const { data: collections } = await ctx.supabase
-    .from('threat_collections')
-    .select('id, name, description, created_at')
-    .eq('user_id', userId)
-    .limit(200);
+  // Fetch all collections, paginating past the per-query row cap.
+  const collections: Array<{
+    id: string;
+    name: string;
+    description: string | null;
+    created_at: string;
+  }> = [];
+  let collectionsError: unknown = null;
+  for (let offset = 0; ; offset += EXPORT_PAGE_SIZE) {
+    const { data: page, error: pageError } = await ctx.supabase
+      .from('threat_collections')
+      .select('id, name, description, created_at')
+      .eq('user_id', userId)
+      .order('created_at', { ascending: false })
+      .order('id', { ascending: false })
+      .range(offset, offset + EXPORT_PAGE_SIZE - 1);
+    if (pageError) {
+      collectionsError = pageError;
+      break;
+    }
+    collections.push(...(page ?? []));
+    if (!page || page.length < EXPORT_PAGE_SIZE) break;
+  }
+
+  // A failed read must not be exported as if the dataset were empty.
+  if (profileError || prefsError || historyError || collectionsError) {
+    return errorResponse('EXPORT_FETCH_FAILED', 'Unable to prepare your data export. Please retry.', 500);
+  }
 
   const exportPayload = {
     exportSchema: '1.0.0',

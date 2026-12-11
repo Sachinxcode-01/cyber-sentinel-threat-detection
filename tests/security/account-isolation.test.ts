@@ -58,11 +58,15 @@ describe('Cross-account isolation enforcement', () => {
   });
 
   it('prevents User A from reading User B scan history even if query parameters are tampered', async () => {
+    const rangeMock = vi.fn().mockResolvedValue({
+      data: [{ id: '1', scan_id: 's1', input_type: 'url', risk_score: 20, risk_level: 'low', categories: [], findings_count: 0, analyzed_content_preview: 'ok', summary_payload: {}, analyzed_at: '2026-12-08T00:00:00Z' }],
+      error: null,
+      count: 1,
+    });
     const eqMock = vi.fn().mockReturnValue({
-      order: vi.fn().mockReturnValue({
-        limit: vi.fn().mockResolvedValue({
-          data: [{ id: '1', scan_id: 's1', input_type: 'url', risk_score: 20, risk_level: 'low', categories: [], findings_count: 0, analyzed_content_preview: 'ok', summary_payload: {}, analyzed_at: '2026-12-08T00:00:00Z' }],
-          error: null,
+      or: vi.fn().mockReturnValue({
+        order: vi.fn().mockReturnValue({
+          order: vi.fn().mockReturnValue({ range: rangeMock }),
         }),
       }),
     });
