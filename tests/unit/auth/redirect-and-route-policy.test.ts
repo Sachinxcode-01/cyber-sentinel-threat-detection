@@ -43,6 +43,9 @@ describe('Redirect policy, route policy, and origin validation', () => {
     expect(classifyRoute('/reset-password')).toBe('auth_processing');
     expect(classifyRoute('/profile')).toBe('protected');
     expect(classifyRoute('/history')).toBe('protected');
+    expect(classifyRoute('/personal-analytics')).toBe('protected');
+    expect(classifyRoute('/collections')).toBe('protected');
+    expect(classifyRoute('/reports')).toBe('protected');
     expect(classifyRoute('/settings')).toBe('protected');
     expect(classifyRoute('/settings/account')).toBe('protected');
     expect(classifyRoute('/settings/security')).toBe('protected');
@@ -50,6 +53,7 @@ describe('Redirect policy, route policy, and origin validation', () => {
     expect(classifyRoute('/settings/preferences')).toBe('protected');
 
     expect(isProtectedRoute('/settings/account')).toBe(true);
+    expect(isProtectedRoute('/collections/example')).toBe(true);
     expect(isProtectedRoute('/scan/phishing')).toBe(false);
     expect(shouldRedirectAuthenticatedFromAuthRoute('/login')).toBe(true);
     expect(shouldRedirectAuthenticatedFromAuthRoute('/forgot-password')).toBe(false);
