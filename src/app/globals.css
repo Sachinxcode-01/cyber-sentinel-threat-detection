@@ -55,6 +55,22 @@ body {
   box-shadow: var(--shadow-card);
 }
 
+/* Shared filter-panel input/select styling (was repeated Tailwind utilities) */
+.cs-filter-input {
+  width: 100%;
+  border-radius: 0.5rem;
+  border: 1px solid #1c292b;
+  background-color: #0b1113;
+  padding: 0.375rem 0.625rem;
+  font-size: 12px;
+  color: #fbfbfb;
+  outline: none;
+}
+
+.cs-filter-input:focus {
+  border-color: #19c0ba;
+}
+
 .cs-card-metric {
   background: linear-gradient(165deg, rgba(16, 29, 30, 0.94) 0%, rgba(10, 17, 19, 0.96) 100%);
   border: 1px solid #1a2a2c;

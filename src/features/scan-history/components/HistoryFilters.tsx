@@ -41,7 +41,7 @@ export function HistoryFiltersPanel({ filters, onChange, onClose }: Props) {
           <select
             value={filters.scannerType ?? ''}
             onChange={(e) => onChange({ scannerType: e.target.value || undefined })}
-            className="w-full rounded-lg border border-[#1C292B] bg-[#0B1113] px-2.5 py-1.5 text-[12px] text-[#FBFBFB] outline-none focus:border-[#19C0BA]"
+            className="cs-filter-input"
           >
             <option value="">All scanners</option>
             {SCANNER_TYPES.map((t) => (
@@ -56,7 +56,7 @@ export function HistoryFiltersPanel({ filters, onChange, onClose }: Props) {
           <select
             value={filters.riskLevel ?? ''}
             onChange={(e) => onChange({ riskLevel: e.target.value || undefined })}
-            className="w-full rounded-lg border border-[#1C292B] bg-[#0B1113] px-2.5 py-1.5 text-[12px] text-[#FBFBFB] outline-none focus:border-[#19C0BA]"
+            className="cs-filter-input"
           >
             <option value="">All levels</option>
             {RISK_LEVELS.map((l) => (
@@ -72,7 +72,7 @@ export function HistoryFiltersPanel({ filters, onChange, onClose }: Props) {
             type="date"
             value={filters.dateFrom ?? ''}
             onChange={(e) => onChange({ dateFrom: e.target.value || undefined })}
-            className="w-full rounded-lg border border-[#1C292B] bg-[#0B1113] px-2.5 py-1.5 text-[12px] text-[#FBFBFB] outline-none focus:border-[#19C0BA]"
+            className="cs-filter-input"
           />
         </div>
 
@@ -83,7 +83,7 @@ export function HistoryFiltersPanel({ filters, onChange, onClose }: Props) {
             type="date"
             value={filters.dateTo ?? ''}
             onChange={(e) => onChange({ dateTo: e.target.value || undefined })}
-            className="w-full rounded-lg border border-[#1C292B] bg-[#0B1113] px-2.5 py-1.5 text-[12px] text-[#FBFBFB] outline-none focus:border-[#19C0BA]"
+            className="cs-filter-input"
           />
         </div>
 
@@ -93,7 +93,7 @@ export function HistoryFiltersPanel({ filters, onChange, onClose }: Props) {
           <select
             value={filters.sortBy ?? 'newest'}
             onChange={(e) => onChange({ sortBy: e.target.value as HistoryFilters['sortBy'] })}
-            className="w-full rounded-lg border border-[#1C292B] bg-[#0B1113] px-2.5 py-1.5 text-[12px] text-[#FBFBFB] outline-none focus:border-[#19C0BA]"
+            className="cs-filter-input"
           >
             {SORT_OPTIONS.map((o) => (
               <option key={o.value} value={o.value}>{o.label}</option>
