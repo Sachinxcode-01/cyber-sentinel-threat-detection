@@ -6,10 +6,11 @@ const eslintConfig = [
   ...nextTypescript,
   {
     ignores: [
+      'node_modules/**',
       '.agents/**',
       '.next/**',
+      '.next-ci/**',
       '.next-e2e/**',
-      '.next-phase03/**',
       '.next-phase03/**',
       'out/**',
       'build/**',
