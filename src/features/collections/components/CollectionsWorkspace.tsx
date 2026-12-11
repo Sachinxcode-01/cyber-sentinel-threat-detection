@@ -115,7 +115,7 @@ export function CollectionsWorkspace() {
                 onChange={(e) => setNewName(e.target.value)}
                 maxLength={100}
                 placeholder="e.g. Suspicious banking messages"
-                className="w-full rounded-lg border border-[#1C292B] bg-[#070E10] px-3 py-1.5 text-[12.5px] text-[#FBFBFB] placeholder-[#4A5558] outline-none focus:border-[#19C0BA]"
+                className="w-full rounded-lg border border-[#1C292B] bg-[#070E10] px-3 py-1.5 text-[12.5px] text-[#FBFBFB] placeholder:text-[#4A5558] outline-none focus:border-[#19C0BA]"
               />
             </div>
             <div>
@@ -126,7 +126,7 @@ export function CollectionsWorkspace() {
                 maxLength={500}
                 rows={2}
                 placeholder="A brief description…"
-                className="w-full rounded-lg border border-[#1C292B] bg-[#070E10] px-3 py-1.5 text-[12.5px] text-[#FBFBFB] placeholder-[#4A5558] outline-none focus:border-[#19C0BA] resize-none"
+                className="w-full rounded-lg border border-[#1C292B] bg-[#070E10] px-3 py-1.5 text-[12.5px] text-[#FBFBFB] placeholder:text-[#4A5558] outline-none focus:border-[#19C0BA] resize-none"
               />
             </div>
             <div className="flex gap-2">

@@ -1,3 +1,4 @@
+<!-- markdownlint-disable MD033 MD041 -->
 <p align="center">
   <img src="public/branding/banner.png" alt="CyberSentinel — Cyber Security Operations Center Banner" width="100%" />
 </p>
@@ -25,6 +26,7 @@
     <a href="#documentation">Documentation</a>
   </p>
 </div>
+<!-- markdownlint-enable MD033 MD041 -->
 
 ---
 

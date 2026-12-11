@@ -168,7 +168,7 @@ export function HistoryWorkspace() {
             onChange={(e) => setSearchInput(e.target.value)}
             placeholder="Search assessments…"
             aria-label="Search assessments"
-            className="w-full rounded-lg border border-[#1C292B] bg-[#070E10] py-1.5 pl-8 pr-3 text-[12.5px] text-[#FBFBFB] placeholder-[#4A5558] outline-none focus:border-[#19C0BA] focus:ring-1 focus:ring-[#19C0BA]"
+            className="w-full rounded-lg border border-[#1C292B] bg-[#070E10] py-1.5 pl-8 pr-3 text-[12.5px] text-[#FBFBFB] placeholder:text-[#4A5558] outline-none focus:border-[#19C0BA] focus:ring-1 focus:ring-[#19C0BA]"
           />
           {searchInput && (
             <button
