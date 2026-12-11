@@ -154,11 +154,11 @@ CREATE POLICY "Insert own collection items"
     -- Prevent referencing another user's scan or collection
     AND EXISTS (
       SELECT 1 FROM public.scan_history sh
-      WHERE sh.id = scan_id AND sh.user_id = (SELECT auth.uid())
+      WHERE sh.id = collection_items.scan_id AND sh.user_id = (SELECT auth.uid())
     )
     AND EXISTS (
       SELECT 1 FROM public.threat_collections tc
-      WHERE tc.id = collection_id AND tc.user_id = (SELECT auth.uid())
+      WHERE tc.id = collection_items.collection_id AND tc.user_id = (SELECT auth.uid())
     )
   );
 
