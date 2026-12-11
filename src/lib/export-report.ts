@@ -1,5 +1,6 @@
 import type { ApplicationSecurityReport } from '@/core/application/types';
 import type { ScanResult } from '@/core/detection/types';
+import type { HistoryScanRecord } from '@/core/history/types';
 
 function triggerBlobDownload(blob: Blob, filename: string): void {
   if (typeof window === 'undefined' || typeof document === 'undefined') return;
@@ -355,4 +356,72 @@ export function downloadVisualJsonReport(
     type: 'application/json;charset=utf-8',
   });
   triggerBlobDownload(blob, `cybersentinel-visual-report-${scan.scanId}.json`);
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Phase 09: History CSV export
+// ─────────────────────────────────────────────────────────────────────────────
+
+/**
+ * Escapes a cell value to prevent CSV formula injection.
+ * Prefixes dangerous lead characters with a tab so spreadsheet apps cannot
+ * execute them as formulas.
+ */
+function csvEscapeCell(value: string | number | null | undefined): string {
+  if (value === null || value === undefined) return '';
+  const str = String(value);
+  // Dangerous lead characters in spreadsheet formula injection
+  if (/^[=+\-@\t\r|]/.test(str)) {
+    return `"\t${str.replace(/"/g, '""')}"`;
+  }
+  if (str.includes(',') || str.includes('"') || str.includes('\n')) {
+    return `"${str.replace(/"/g, '""')}"`;
+  }
+  return str;
+}
+
+function buildCsvRow(values: Array<string | number | null | undefined>): string {
+  return values.map(csvEscapeCell).join(',');
+}
+
+/**
+ * Exports a sanitized CSV of saved assessment records.
+ * Excludes raw content, URLs, and sensitive personal identifiers.
+ * Prevents spreadsheet formula injection.
+ */
+export function downloadHistoryCsv(records: HistoryScanRecord[]): void {
+  const headers = [
+    'ID',
+    'Scan ID',
+    'Title',
+    'Scanner Type',
+    'Risk Score',
+    'Risk Level',
+    'Assessment Status',
+    'Findings Count',
+    'Threat Categories',
+    'Is Bookmarked',
+    'Analyzed At',
+  ];
+
+  const rows = records.map((r) =>
+    buildCsvRow([
+      r.id,
+      r.scanId,
+      r.title ?? '',
+      r.scannerType ?? r.inputType,
+      r.riskScore,
+      r.riskLevel,
+      r.assessmentStatus,
+      r.findingsCount,
+      (r.categories ?? []).join('; '),
+      r.isBookmarked ? 'Yes' : 'No',
+      r.analyzedAt,
+    ]),
+  );
+
+  const csv = [headers.join(','), ...rows].join('\r\n');
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+  const exportedAt = new Date().toISOString().slice(0, 10);
+  triggerBlobDownload(blob, `cybersentinel-history-${exportedAt}.csv`);
 }

@@ -23,7 +23,10 @@ export interface NavItem {
     | 'Scale'
     | 'Settings'
     | 'ImageScan'
-    | 'QrCode';
+    | 'QrCode'
+    | 'FolderOpen'
+    | 'TrendingUp'
+    | 'ShieldCheck';
   group: NavGroup;
   shortcut?: string;
 }
@@ -127,6 +130,20 @@ export const WORKSPACE_NAV_ITEMS: readonly NavItem[] = [
     label: 'Scan History',
     href: '/history',
     iconName: 'History',
+    group: 'insights',
+  },
+  {
+    id: 'personal-analytics',
+    label: 'Personal Analytics',
+    href: '/personal-analytics',
+    iconName: 'TrendingUp',
+    group: 'insights',
+  },
+  {
+    id: 'collections',
+    label: 'Threat Collections',
+    href: '/collections',
+    iconName: 'FolderOpen',
     group: 'insights',
   },
   {

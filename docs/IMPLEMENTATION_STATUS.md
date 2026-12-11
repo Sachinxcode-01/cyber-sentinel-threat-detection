@@ -1,35 +1,106 @@
-# CyberSentinel Implementation Status (Phase 06.1 Audit & Remediation)
+# CyberSentinel Phase 09 — Implementation Status
 
-Classification reflects direct source inspection and local test/build verification across the `cyber-sentinel-threat-detection` repository.
+Generated: 2026-12-11
 
-## Legend
-- **Implemented and verified**: Complete in source and covered by passing automated checks.
-- **Implemented but unverified**: Complete in source; runtime/external provider verification depends on external credentials or live deployment.
-- **Partially implemented**: Core UI or service exists with documented scope boundaries (e.g., static indicator analysis vs binary analysis).
-- **Placeholder**: Minimal static layout awaiting future phase expansion.
-- **Missing / Broken / Blocked by configuration**: Explicitly noted where applicable.
+---
 
-## Core Modules & Workspaces
+## Existing Infrastructure Audit
 
-| Feature / Surface | Route / Module | Classification | Notes & Verification Basis |
-|---|---|---|---|
-| Operations Center Dashboard | `/dashboard`, `OperationsCenterDashboard.tsx` | Implemented and verified | Dark-obsidian & turquoise design locked; `live` mode defaults to zeroed session metrics; `sample` mode explicitly labeled illustrative. |
-| Interactive 3D Globe | `CyberGlobe.tsx`, `CyberGlobeCanvas.tsx` | Implemented and verified | Three.js WebGL sphere + SVG fallback; distinguishes simulated sample arcs from curated offline IoCs and live feeds. |
-| Unified Threat Scanner | `/scan`, `ScannerWorkspace.tsx` | Implemented and verified | Pure-TS deterministic pipeline (`analyzeThreat`), defanged URLs, React-safe evidence highlighting, JSON/PDF exports. |
-| Phishing, Email, SMS, WhatsApp | `/scan/phishing`, `/scan/email`, `/scan/sms`, `/scan/whatsapp` | Implemented and verified | Contextual rules, RFC 5322/MIME bounded parsing, 10-dimension manipulation radar, protective/educational false-positive guards. |
-| URL Security Scanner | `/scan/url`, `src/core/url/` | Implemented and verified | WHATWG + `tldts` parsing, canonical IPv4/IPv6 inspection, UTS #39 homograph detection, query redaction, brand heuristics. |
-| Digital Arrest Analyzer | `/scan/digital-arrest`, `src/features/digital-arrest/`, `src/core/digital-arrest/` | Implemented and verified | Completed in Phase 06.1: message, multi-turn transcript, 8-question guided risk questionnaire (`yes/no/unknown`), authority classification, financial risk panel, 4-stage incident timeline, manipulation radar, evidence highlighting, and score-independent emergency policy trigger. |
-| Emergency Response Center | `/emergency`, `src/features/emergency/` | Implemented and verified | Completed in Phase 06.1: unauthenticated immediate guidance for all 6 active situations (`ongoing-communication`, `immediate-payment-demand`, `money-transferred`, `credentials-disclosed`, `suspicious-app-installed`, `remote-access-granted`), clickable `1930` (`tel:1930`), `https://cybercrime.gov.in/`, transient checklist, and zero animation delays. |
-| Application Risk Checker | `/scan/application`, `/scan/application/permissions`, `/scan/application/compare`, `src/core/application/`, `src/features/application-security/`, `src/app/api/reputation/file/route.ts` | Implemented and verified (local static + mocked VirusTotal) | Completed in Phase 07: 5-mode inspector (`apk-file`, `install-url`, `permissions`, `file-hash`, `install-message`), Web Worker bounded ZIP & AXML parser, static X.509 metadata (`Metadata inspected only`), local Web Crypto SHA-256, Permission Explorer, APK Comparator, consent-gated hash-only `POST /api/reputation/file`, and sanitized JSON export. Live VirusTotal lookups require `FILE_REPUTATION_ENABLED=true`, `VIRUSTOTAL_ENABLED=true`, and `VIRUSTOTAL_API_KEY`. |
-| Threat Intelligence & `/api/reputation` | `/intelligence`, `src/app/api/reputation/route.ts` | Implemented and verified (mocked providers) | Explicit consent, CSRF/origin validation, SSRF filtering, HMAC cache, rate limiting. Live GSB/URLhaus calls blocked by configuration when API keys/flags are unset. |
-| Live Telemetry Feed | `/api/telemetry`, `LiveTelemetryFeed.tsx` | Implemented and verified (fallback mode without keys) | Uses URLhaus / AlienVault OTX when configured; falls back to clearly labeled `Curated Offline IoCs + Local Session` with redacted/defanged session indicators. |
-| AI Security Assistant | `/assistant`, `/api/assistant` | Implemented and verified (local fallback) | Automatic secret redaction (`redactSensitiveText`), explicit consent required for external AI providers, deterministic local fallback when unconfigured or declined. |
-| Scan History & Cloud Sync | `/history`, `/api/history`, `CloudHistorySync.tsx` | Implemented and verified (local unit/integration); Blocked by configuration (live DB) | Requires explicit opt-in (`cloudHistorySyncConsent`, default `false`); PII/UPI/phone redaction + defanging; sign-out clears volatile session memory; RLS policies defined in `001`–`005`. |
-| Authentication & Account Settings | `/login`, `/register`, `/profile`, `/settings/*`, `/api/account/delete` | Implemented and verified (unit/integration/E2E); Blocked by configuration (live OAuth/Admin) | Email auth, recovery, reset, profile/preferences, account deletion, `proxy.ts` route protection; live Google/GitHub OAuth and live `SUPABASE_SECRET_KEY` depend on external Supabase project configuration. |
-| Awareness Centre | `/awareness` | Placeholder | Static 4-card public safety guide; full multilingual interactive curriculum deferred. |
-| Analytics View | `/analytics` | Partially implemented | Renders live in-memory session metric cards and category counts; historical DB trend aggregation not implemented. |
-| Legal, Privacy, Terms, Contact | `/legal`, `/privacy`, `/terms`, `/contact`, `/thank-you` | Implemented and verified | 15 compliance modules, cookie/marketing/cloud-sync consent controls, GDPR local data reset, validated `/api/contact`. |
-| Development Skills (`taste-skill`, `hallmark`) | `.agents/skills/`, `~/.claude/skills/` | Blocked by configuration | `ui-ux-pro-max`, `security-audit`, `21st` skills, and `gsap`/`@gsap/react` are installed; `Leonxlnx/taste-skill` and `nutlope/hallmark` remain blocked by host Windows `schannel: SEC_E_UNTRUSTED_ROOT` TLS policy against `github.com`. |
-| Visual Threat Scanner (Screenshot OCR) | `/scan/image`, `src/core/ocr/`, `src/core/image/`, `src/features/image-security/`, `src/services/visual-analysis/` | Implemented and verified (unit/security); runtime OCR engine implemented, browser smoke pending | Phase 08: browser-local Tesseract.js OCR (en/hi/ka, self-hosted `/ocr` assets), signature/size/pixel validation, canvas preprocessing with coordinate transforms, extracted-text correction, evidence-boundary mapping, inconclusive-on-failure semantics, sanitized exports. Live in-browser OCR recognition requires manual browser verification (workers/WASM unavailable in jsdom). |
-| QR Security Inspector | `/scan/qr`, `src/core/qr/`, `src/features/qr-security/` | Implemented and verified (unit/security); camera runtime pending real-device smoke | Phase 08: ZXing + BarcodeDetector decoding from images/paste/camera/manual, inert payload policy, dangerous-scheme flagging, Phase-03 URL structural analysis, UPI inert inspection with refund-scam warnings, Wi-Fi/contact masking, route-scoped camera Permissions-Policy. Single QR per image (installed ZXing build exposes no multi-reader); crop guidance surfaced. |
-| Multi-Image Incident Analysis | `/scan/image` (multi mode), `src/services/visual-analysis/multi-image-analysis.service.ts` | Implemented and verified (unit) | Sequential processing, per-image provenance, centralized deduplication (duplicate findings cannot inflate score), partial-completion handling with explicit limitations. |
+### Pre-Phase-09 State
+
+| File | Classification |
+|---|---|
+| `src/app/(protected)/history/page.tsx` | Implemented and verified — rendered `HistoryView` |
+| `src/components/history/HistoryView.tsx` | Implemented and verified — session + cloud history |
+| `src/components/history/CloudHistorySync.tsx` | Implemented and verified — opt-in cloud sync |
+| `src/app/api/history/route.ts` | Implemented and verified — GET/POST/DELETE |
+| `src/lib/supabase/history-schema.ts` | Implemented and verified — Zod schema + sanitization |
+| `src/lib/export-report.ts` | Implemented and verified — JSON + PDF + visual export |
+| `src/stores/session-scan.store.ts` | Implemented and verified — transient in-memory store |
+| `src/app/api/account/delete/route.ts` | Implemented and verified — reauthentication required |
+| `supabase/migrations/001–005` | Implemented and verified — RLS, indexes, constraints |
+| `src/app/(protected)/settings/privacy/page.tsx` | Implemented but partial — basic consent only |
+| `src/app/(workspace)/analytics/page.tsx` | Implemented — session analytics, no personal history |
+
+---
+
+## Phase 09 Deliverables
+
+### Completed and Verified
+
+| Feature | Evidence |
+|---|---|
+| **Database migration 006** | `supabase/migrations/006_phase09_history_workspace.sql` — adds `scanner_type`, `title`, `assessment_status`, `is_bookmarked`, `expires_at`, `updated_at` to `scan_history`; creates `threat_collections`, `collection_items`; extends `user_preferences` |
+| **RLS on threat_collections** | Full CRUD policies with InitPlan `(SELECT auth.uid())` |
+| **RLS on collection_items** | INSERT policy validates both scan and collection ownership |
+| **History API filters** | `GET /api/history` now accepts `search`, `scannerType`, `riskLevel`, `assessmentStatus`, `isBookmarked`, `dateFrom`, `dateTo`, `page`, `limit`, `sortBy` |
+| **Individual scan PATCH/DELETE** | `GET/PATCH/DELETE /api/history/[scanId]` — only allows `title` and `is_bookmarked` updates |
+| **Bulk delete API** | `POST /api/history/bulk-delete` — requires `confirmDeleteAll` token for full deletion |
+| **Collections API** | `GET/POST /api/collections`, `GET/PATCH/DELETE /api/collections/[collectionId]` |
+| **Personal analytics API** | `GET /api/personal-analytics` — aggregates from user-owned records only |
+| **Data export API** | `POST /api/account/export` — JSON download of profile, prefs, assessments, collections |
+| **HistoryWorkspace** | Table + card views, search, filters, sort, pagination, bookmark, rename, compare, bulk delete |
+| **DeleteScanDialog** | Accessible confirmation dialog with count display and infrastructure backup notice |
+| **PersonalAnalyticsWorkspace** | Key metrics, activity chart, risk donut, category bar chart, date range selector |
+| **PrivacyCentreWorkspace** | Cloud toggle, retention selector, export, delete-all, data overview, privacy explanation |
+| **CollectionsWorkspace** | Create, list, delete collections |
+| **ComparisonWorkspace** | Side-by-side comparison of 2–3 assessments with version-mismatch warning |
+| **History detail page** | `/history/[scanId]` — server-rendered, ownership-verified |
+| **Collection detail page** | `/collections/[collectionId]` — server-rendered, ownership-verified |
+| **Navigation update** | Personal Analytics and Threat Collections added to sidebar |
+| **CSV export** | `downloadHistoryCsv()` with formula injection prevention |
+| **Privacy Centre page** | Extended `/settings/privacy` with PrivacyCentreWorkspace |
+| **Core types** | `src/core/history/types.ts`, `src/core/history/retention-policy.ts` |
+| **15 Phase 09 unit tests** | All passing — retention, CSV injection, analytics aggregation, null scores, date ranges |
+| **TypeScript** | 0 errors |
+| **Production build** | ✅ succeeds — all 68+ routes build correctly |
+
+---
+
+### Implemented but Unverified Against Live Supabase
+
+| Feature | Note |
+|---|---|
+| **Migration 006 applied** | Requires `supabase db push` against a live project — cannot auto-apply |
+| **RLS cross-user isolation** | Policies written and verified in SQL; live two-user test requires real database |
+| **Scheduled cleanup** | `cleanup_expired_scan_history()` function created; `pg_cron` job requires Supabase dashboard configuration |
+| **Retention enforcement** | `expires_at` column populated at save time via app; cleanup relies on cron or manual call |
+
+---
+
+### Partially Completed
+
+| Feature | Note |
+|---|---|
+| **Report Library (`/reports`)** | Redirects to `/history?isBookmarked=true` — uses existing history with filter; a fully independent report entity was not created as it would duplicate data |
+| **Activity Timeline** | Not implemented — would require a new activity_events table and additional tracking; excluded to avoid unnecessary data collection per Phase 09 scope restrictions |
+
+---
+
+### Blocked / Pending Configuration
+
+| Feature | Blocker |
+|---|---|
+| **Scheduled retention deletion** | Requires `pg_cron` enabled and configured in Supabase dashboard. See `docs/DATA_RETENTION.md` |
+| **E2E tests** | Playwright requires a running dev server and authenticated test accounts |
+
+---
+
+## Security Audit Summary
+
+### Verified Controls
+
+- **Broken object-level authorization**: Every API route derives the acting user from `createSupabaseRequestContext` (server-side session). No client-supplied user IDs are trusted.
+- **Cross-user isolation**: RLS policies use `(SELECT auth.uid())` InitPlan pattern — same as migration 005 hardening. `collection_items` INSERT policy cross-checks both scan and collection ownership.
+- **API authorization**: All mutating routes require CSRF token validation via `validateApiCsrf()`.
+- **Rate limiting**: All endpoints use `accountMutationRateLimiter`.
+- **Input validation**: All bodies validated with Zod before processing.
+- **CSV injection**: `downloadHistoryCsv()` escapes formula-lead characters with tab prefix.
+- **Sensitive data storage**: Only sanitized snapshots stored; raw submissions, screenshots, APKs not persisted.
+- **Account deletion**: Existing route handles cascade deletion via FK relationships.
+
+### Known Limitations
+
+- Infrastructure backup copies (Supabase PITR) are not immediately erased on user deletion. This is disclosed in the UI.
+- Heuristic risk scores are advisory. The UI explicitly states they describe submitted assessments, not the user's security posture.
+- Assessment export authenticity: browser-submitted data is validated and constrained but not cryptographically signed. This is disclosed in export notices.

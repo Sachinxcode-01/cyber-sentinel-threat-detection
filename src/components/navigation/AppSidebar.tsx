@@ -6,6 +6,7 @@ import {
   AppWindow,
   BarChart3,
   BookOpenCheck,
+  FolderOpen,
   Globe,
   History,
   ImagePlay,
@@ -20,8 +21,10 @@ import {
   ScanSearch,
   Settings,
   ShieldAlert,
+  ShieldCheck,
   Smartphone,
   Sparkles,
+  TrendingUp,
   X,
 } from 'lucide-react';
 import { CyberSentinelLogo } from '@/components/branding/CyberSentinelLogo';
@@ -55,6 +58,9 @@ const ICON_MAP: Record<NavItem['iconName'], typeof LayoutGrid> = {
   Settings,
   ImageScan: ImagePlay,
   QrCode,
+  FolderOpen,
+  TrendingUp,
+  ShieldCheck,
 };
 
 interface AppSidebarProps {
@@ -71,6 +77,15 @@ function isRouteActive(pathname: string, href: string): boolean {
   }
   if (href === '/scan/application') {
     return pathname === '/scan/application' || pathname.startsWith('/scan/application/');
+  }
+  if (href === '/history') {
+    return pathname === '/history' || pathname.startsWith('/history/');
+  }
+  if (href === '/collections') {
+    return pathname === '/collections' || pathname.startsWith('/collections/');
+  }
+  if (href === '/settings') {
+    return pathname === '/settings' || pathname.startsWith('/settings/');
   }
   return pathname === href;
 }
