@@ -166,7 +166,7 @@ export function UsageGuideSection() {
     <section
       id="usage-guide"
       aria-labelledby="usage-guide-heading"
-      className="border-y border-[#111E20] bg-[#04090B]/74 py-16 md:py-22"
+      className="border-y border-[#111E20] bg-[#04090B]/45 py-16 md:py-22"
     >
       <div className="mx-auto max-w-340 px-4 md:px-8">
         <div id="usage-guide-heading">

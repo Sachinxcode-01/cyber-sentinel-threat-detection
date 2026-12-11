@@ -75,6 +75,20 @@ export function HeroSection() {
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_75%_55%_at_70%_35%,rgba(18,57,70,0.34)_0%,rgba(2,6,7,0)_72%)]"
       />
+      {/* Hero-local aurora glows layered over the global cyber backdrop */}
+      <div
+        aria-hidden="true"
+        className="cs-cyber-aurora cs-cyber-aurora-a -top-24 right-[6%] h-96 w-136"
+      />
+      <div
+        aria-hidden="true"
+        className="cs-cyber-aurora cs-cyber-aurora-b -bottom-16 left-[2%] h-80 w-112 opacity-70"
+      />
+      {/* Blend the hero into the animated backdrop of the sections below */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-b from-transparent to-[#020607]/80"
+      />
 
       <div className="relative z-10 mx-auto grid max-w-340 grid-cols-1 items-center gap-10 px-4 md:px-8 lg:grid-cols-12 lg:gap-8">
         {/* Left: Editorial Copy & CTAs */}

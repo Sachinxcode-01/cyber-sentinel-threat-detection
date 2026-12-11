@@ -47,12 +47,113 @@
   }
 }
 
+@keyframes cyber-grid-drift {
+  from {
+    background-position: 0 0, 0 0, 0 0;
+  }
+  to {
+    background-position: 96px 48px, 96px 48px, 96px 48px;
+  }
+}
+
+@keyframes cyber-grid-fine-drift {
+  from {
+    background-position: 0 0, 0 0;
+  }
+  to {
+    background-position: -48px 24px, -48px 24px;
+  }
+}
+
+@keyframes cyber-aurora-a {
+  0%,
+  100% {
+    transform: translate3d(-6%, -4%, 0) scale(1);
+    opacity: 0.85;
+  }
+  50% {
+    transform: translate3d(9%, 7%, 0) scale(1.18);
+    opacity: 1;
+  }
+}
+
+@keyframes cyber-aurora-b {
+  0%,
+  100% {
+    transform: translate3d(8%, 6%, 0) scale(1.12);
+    opacity: 0.7;
+  }
+  50% {
+    transform: translate3d(-7%, -6%, 0) scale(0.94);
+    opacity: 0.95;
+  }
+}
+
+@keyframes cyber-horizon-pulse {
+  0%,
+  100% {
+    opacity: 0.5;
+  }
+  50% {
+    opacity: 0.95;
+  }
+}
+
 .cs-cyber-grid-layer {
   background-image:
-    linear-gradient(to right, rgba(25, 192, 186, 0.065) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(25, 192, 186, 0.065) 1px, transparent 1px),
-    radial-gradient(circle at 0 0, rgba(55, 229, 219, 0.14) 1px, transparent 1.2px);
+    linear-gradient(to right, rgba(25, 192, 186, 0.09) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(25, 192, 186, 0.09) 1px, transparent 1px),
+    radial-gradient(circle at 0 0, rgba(55, 229, 219, 0.2) 1px, transparent 1.2px);
   background-size: 48px 48px, 48px 48px, 48px 48px;
+  animation: cyber-grid-drift 26s linear infinite;
+  will-change: background-position;
+}
+
+.cs-cyber-grid-fine {
+  background-image:
+    linear-gradient(to right, rgba(55, 229, 219, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(55, 229, 219, 0.045) 1px, transparent 1px);
+  background-size: 24px 24px, 24px 24px;
+  animation: cyber-grid-fine-drift 38s linear infinite;
+  will-change: background-position;
+}
+
+.cs-cyber-aurora {
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(72px);
+  will-change: transform, opacity;
+}
+
+.cs-cyber-aurora-a {
+  background: radial-gradient(circle, rgba(25, 192, 186, 0.34) 0%, rgba(18, 57, 70, 0.16) 45%, transparent 72%);
+  animation: cyber-aurora-a 19s ease-in-out infinite;
+}
+
+.cs-cyber-aurora-b {
+  background: radial-gradient(circle, rgba(55, 229, 219, 0.2) 0%, rgba(14, 42, 84, 0.14) 48%, transparent 74%);
+  animation: cyber-aurora-b 26s ease-in-out infinite;
+}
+
+.cs-cyber-horizon {
+  background: linear-gradient(
+    to right,
+    transparent 0%,
+    rgba(25, 192, 186, 0.34) 38%,
+    rgba(55, 229, 219, 0.55) 50%,
+    rgba(25, 192, 186, 0.34) 62%,
+    transparent 100%
+  );
+  animation: cyber-horizon-pulse 5.5s ease-in-out infinite;
+}
+
+.cs-cyber-vignette {
+  background: radial-gradient(ellipse 82% 72% at 50% 42%, transparent 55%, rgba(0, 0, 0, 0.5) 100%);
+}
+
+.cs-cyber-noise {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.55'/%3E%3C/svg%3E");
+  opacity: 0.05;
 }
 
 .cs-cyber-scanbeam {
@@ -92,6 +193,11 @@
   .cs-radar-sweep,
   .cs-pulse-node,
   .cs-cyber-scanbeam,
+  .cs-cyber-grid-layer,
+  .cs-cyber-grid-fine,
+  .cs-cyber-aurora-a,
+  .cs-cyber-aurora-b,
+  .cs-cyber-horizon,
   .cs-globe-orbit-cw,
   .cs-globe-orbit-ccw {
     animation: none !important;
@@ -114,6 +220,11 @@
 html[data-reduced-motion='true'] .cs-radar-sweep,
 html[data-reduced-motion='true'] .cs-pulse-node,
 html[data-reduced-motion='true'] .cs-cyber-scanbeam,
+html[data-reduced-motion='true'] .cs-cyber-grid-layer,
+html[data-reduced-motion='true'] .cs-cyber-grid-fine,
+html[data-reduced-motion='true'] .cs-cyber-aurora-a,
+html[data-reduced-motion='true'] .cs-cyber-aurora-b,
+html[data-reduced-motion='true'] .cs-cyber-horizon,
 html[data-reduced-motion='true'] .cs-globe-orbit-cw,
 html[data-reduced-motion='true'] .cs-globe-orbit-ccw {
   animation: none !important;
