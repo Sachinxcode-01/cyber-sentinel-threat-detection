@@ -21,18 +21,21 @@ Full CRUD policies, all scoped to `user_id`.
 
 ### collection_items
 
-INSERT policy cross-validates both scan and collection ownership:
+INSERT policy cross-validates both scan and collection ownership. Note that
+`collection_items.scan_id` (UUID) is a foreign key to `scan_history.id` (UUID),
+not to the distinct client-supplied `scan_history.scan_id` (TEXT). The deployed
+policy in migration 006 therefore qualifies the outer column explicitly:
 
 ```sql
 WITH CHECK (
   (SELECT auth.uid()) = user_id
   AND EXISTS (
     SELECT 1 FROM public.scan_history sh
-    WHERE sh.id = scan_id AND sh.user_id = (SELECT auth.uid())
+    WHERE sh.id = collection_items.scan_id AND sh.user_id = (SELECT auth.uid())
   )
   AND EXISTS (
     SELECT 1 FROM public.threat_collections tc
-    WHERE tc.id = collection_id AND tc.user_id = (SELECT auth.uid())
+    WHERE tc.id = collection_items.collection_id AND tc.user_id = (SELECT auth.uid())
   )
 )
 ```

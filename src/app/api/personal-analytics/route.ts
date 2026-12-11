@@ -29,29 +29,49 @@ export async function GET(request: Request) {
   const dateFrom = url.searchParams.get('dateFrom');
   const dateTo = url.searchParams.get('dateTo');
 
-  let query = ctx.supabase
-    .from('scan_history')
-    .select(
-      'id, risk_score, risk_level, categories, scanner_type, input_type, assessment_status, is_bookmarked, analyzed_at',
-    )
-    .eq('user_id', userId)
-    .order('analyzed_at', { ascending: false })
-    .limit(500);
+  // Paginate through every matching row (page size stays at/below the
+  // Supabase per-query row cap) instead of truncating at a fixed limit,
+  // so aggregates cover the full selected period.
+  const PAGE_SIZE = 500;
+  const records: Array<{
+    id: string;
+    risk_score: number | null;
+    risk_level: string;
+    categories: string[] | null;
+    scanner_type: string | null;
+    input_type: string;
+    assessment_status: string;
+    is_bookmarked: boolean;
+    analyzed_at: string;
+  }> = [];
 
-  if (dateFrom) {
-    query = query.gte('analyzed_at', dateFrom);
+  for (let offset = 0; ; offset += PAGE_SIZE) {
+    let query = ctx.supabase
+      .from('scan_history')
+      .select(
+        'id, risk_score, risk_level, categories, scanner_type, input_type, assessment_status, is_bookmarked, analyzed_at',
+      )
+      .eq('user_id', userId)
+      .order('analyzed_at', { ascending: false })
+      .order('id', { ascending: false })
+      .range(offset, offset + PAGE_SIZE - 1);
+
+    if (dateFrom) {
+      query = query.gte('analyzed_at', dateFrom);
+    }
+    if (dateTo) {
+      query = query.lte('analyzed_at', dateTo);
+    }
+
+    const { data: pageRows, error: dbError } = await query;
+
+    if (dbError) {
+      return errorResponse('FETCH_FAILED', 'Unable to load analytics data.', 500);
+    }
+
+    records.push(...(pageRows ?? []));
+    if (!pageRows || pageRows.length < PAGE_SIZE) break;
   }
-  if (dateTo) {
-    query = query.lte('analyzed_at', dateTo);
-  }
-
-  const { data: rows, error: dbError } = await query;
-
-  if (dbError) {
-    return errorResponse('FETCH_FAILED', 'Unable to load analytics data.', 500);
-  }
-
-  const records = rows ?? [];
 
   // Aggregate in-process
   const totalScans = records.length;

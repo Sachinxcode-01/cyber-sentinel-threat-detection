@@ -8,6 +8,11 @@ import {
   sanitizePreviewForStorage,
   type ScanHistoryRecord,
 } from '@/lib/supabase/history-schema';
+import {
+  computeExpiresAt,
+  isValidRetentionDays,
+} from '@/core/history/retention-policy';
+import type { RetentionDays } from '@/core/history/types';
 
 const MAX_BODY_BYTES = 16 * 1024;
 
@@ -98,7 +103,8 @@ export async function GET(request: Request) {
       { count: 'exact' },
     )
     .eq('user_id', ctx.userClaims.id)
-    .is('expires_at', null)  // Exclude expired; also filter: expires_at > now
+    // Include records with no expiry or a future expiry; exclude expired records.
+    .or(`expires_at.is.null,expires_at.gt.${new Date().toISOString()}`)
     .order(sortConfig.column, { ascending: sortConfig.ascending })
     .order('id', { ascending: false }) // stable tie-breaker
     .range(offset, offset + limitParam - 1);
@@ -219,6 +225,19 @@ export async function POST(request: Request) {
   const payload = validated.data;
   const sanitizedPreview = sanitizePreviewForStorage(payload.analyzedContentPreview);
 
+  // Apply the user's persisted retention preference (user_preferences.retention_days,
+  // default 90 per migration 006) via the shared computeExpiresAt contract.
+  let retentionDays: RetentionDays = 90;
+  const { data: prefRow } = await ctx.supabase
+    .from('user_preferences')
+    .select('retention_days')
+    .eq('user_id', ctx.userClaims.id)
+    .maybeSingle();
+  if (prefRow && isValidRetentionDays(prefRow.retention_days)) {
+    retentionDays = prefRow.retention_days;
+  }
+  const expiresAt = computeExpiresAt(retentionDays);
+
   const { data, error: dbError } = await ctx.supabase
     .from('scan_history')
     .upsert(
@@ -238,6 +257,7 @@ export async function POST(request: Request) {
           explanations: payload.explanations.map((e) => sanitizePreviewForStorage(e)),
         },
         analyzed_at: payload.analyzedAt ?? new Date().toISOString(),
+        expires_at: expiresAt,
       },
       { onConflict: 'user_id,scan_id' },
     )

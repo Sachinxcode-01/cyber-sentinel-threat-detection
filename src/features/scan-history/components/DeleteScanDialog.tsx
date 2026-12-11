@@ -7,11 +7,12 @@ import gsap from 'gsap';
 interface DeleteScanDialogProps {
   count: number;
   deleteAll?: boolean;
+  error?: string | null;
   onConfirm: () => void;
   onCancel: () => void;
 }
 
-export function DeleteScanDialog({ count, deleteAll, onConfirm, onCancel }: DeleteScanDialogProps) {
+export function DeleteScanDialog({ count, deleteAll, error, onConfirm, onCancel }: DeleteScanDialogProps) {
   const dialogRef = useRef<HTMLDivElement>(null);
   const prefersReducedMotion =
     typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -25,13 +26,44 @@ export function DeleteScanDialog({ count, deleteAll, onConfirm, onCancel }: Dele
     );
   }, [prefersReducedMotion]);
 
-  // Focus trap and keyboard dismiss
+  // Focus lifecycle: move focus into the dialog on open, trap Tab inside
+  // it, restore focus to the previously focused element on close.
   useEffect(() => {
+    const previouslyFocused = document.activeElement as HTMLElement | null;
+    const focusable = () =>
+      Array.from(
+        dialogRef.current?.querySelectorAll<HTMLElement>(
+          'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])',
+        ) ?? [],
+      ).filter((el) => !el.hasAttribute('disabled'));
+
+    // Focus the Cancel button — the safe default for a destructive dialog.
+    (dialogRef.current?.querySelector<HTMLElement>('[data-dialog-action="cancel"]') ??
+      focusable()[0])?.focus();
+
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onCancel();
+      if (e.key === 'Escape') {
+        onCancel();
+        return;
+      }
+      if (e.key !== 'Tab') return;
+      const items = focusable();
+      if (items.length === 0) return;
+      const first = items[0]!;
+      const last = items[items.length - 1]!;
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
     };
     document.addEventListener('keydown', onKey);
-    return () => document.removeEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      previouslyFocused?.focus?.();
+    };
   }, [onCancel]);
 
   return (
@@ -68,9 +100,16 @@ export function DeleteScanDialog({ count, deleteAll, onConfirm, onCancel }: Dele
           Infrastructure backups may retain a copy for a limited period after deletion per the Privacy Policy.
         </p>
 
+        {error && (
+          <p role="alert" className="mb-4 rounded-lg border border-[#4A1C20] bg-[#2B1215]/70 p-3 text-[12px] text-[#FCA5A5]">
+            {error} You can retry the deletion.
+          </p>
+        )}
+
         <div className="flex justify-end gap-2.5">
           <button
             type="button"
+            data-dialog-action="cancel"
             onClick={onCancel}
             className="rounded-lg border border-[#1C292B] bg-[#070E10] px-4 py-2 text-[12.5px] font-medium text-[#9A9E9F] hover:text-[#FBFBFB]"
           >

@@ -15,7 +15,7 @@ import {
 import gsap from 'gsap';
 import { useComplianceStore } from '@/stores/compliance-store';
 import { useSupabaseAuth } from '@/providers/SupabaseAuthProvider';
-import { RETENTION_OPTIONS } from '@/core/history/retention-policy';
+import { RETENTION_OPTIONS, isValidRetentionDays } from '@/core/history/retention-policy';
 import type { RetentionDays } from '@/core/history/types';
 import { DeleteScanDialog } from '@/features/scan-history/components/DeleteScanDialog';
 
@@ -36,9 +36,12 @@ export function PrivacyCentreWorkspace() {
 
   const [overview, setOverview] = useState<DataOverview | null>(null);
   const [retention, setRetention] = useState<RetentionDays>(90);
+  const [retentionSaving, setRetentionSaving] = useState(false);
+  const [retentionError, setRetentionError] = useState<string | null>(null);
   const [exporting, setExporting] = useState(false);
   const [exportDone, setExportDone] = useState(false);
   const [showDeleteAll, setShowDeleteAll] = useState(false);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   const prefersReducedMotion =
     typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -48,21 +51,51 @@ export function PrivacyCentreWorkspace() {
   useEffect(() => {
     if (!user) return;
     void (async () => {
-      const [historyRes, collectionsRes] = await Promise.all([
+      const [historyRes, collectionsRes, prefsRes] = await Promise.all([
         fetch('/api/personal-analytics?limit=1', { cache: 'no-store' }),
         fetch('/api/collections', { cache: 'no-store' }),
+        fetch('/api/account/preferences', { cache: 'no-store' }),
       ]);
-      const [analytics, collections] = await Promise.all([
+      const [analytics, collections, prefs] = await Promise.all([
         historyRes.json(),
         collectionsRes.json(),
+        prefsRes.json().catch(() => null),
       ]);
       setOverview({
         totalScans: analytics?.data?.totalScans ?? 0,
         bookmarkedCount: analytics?.data?.bookmarkedCount ?? 0,
         collections: collections?.data?.length ?? 0,
       });
+      // Load the persisted retention preference so the selector reflects
+      // the policy actually applied to new assessments.
+      if (prefsRes.ok && isValidRetentionDays(prefs?.data?.retentionDays)) {
+        setRetention(prefs.data.retentionDays);
+      }
     })();
   }, [user]);
+
+  const handleRetentionChange = async (value: RetentionDays) => {
+    const previous = retention;
+    setRetention(value);
+    setRetentionSaving(true);
+    setRetentionError(null);
+    try {
+      const res = await fetch('/api/account/preferences', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ retentionDays: value }),
+      });
+      if (!res.ok) {
+        setRetention(previous);
+        setRetentionError('Could not save the retention preference. Please try again.');
+      }
+    } catch {
+      setRetention(previous);
+      setRetentionError('Could not save the retention preference. Please try again.');
+    } finally {
+      setRetentionSaving(false);
+    }
+  };
 
   useEffect(() => {
     if (prefersReducedMotion || !panelRef.current) return;
@@ -100,15 +133,23 @@ export function PrivacyCentreWorkspace() {
   };
 
   const handleDeleteAll = async () => {
+    setDeleteError(null);
     try {
-      await fetch('/api/history/bulk-delete', {
+      const res = await fetch('/api/history/bulk-delete', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ confirmDeleteAll: 'DELETE_ALL_HISTORY' }),
       });
+      if (!res.ok) {
+        // Keep the displayed counts and the confirmation dialog open so
+        // the user can retry; only a successful deletion clears them.
+        setDeleteError('Deletion failed. Your history has not been removed.');
+        return;
+      }
       setOverview((prev) => prev ? { ...prev, totalScans: 0, bookmarkedCount: 0 } : prev);
-    } finally {
       setShowDeleteAll(false);
+    } catch {
+      setDeleteError('Deletion failed. Your history has not been removed.');
     }
   };
 
@@ -206,7 +247,8 @@ export function PrivacyCentreWorkspace() {
               key={opt.value}
               type="button"
               aria-pressed={retention === opt.value}
-              onClick={() => setRetention(opt.value)}
+              disabled={retentionSaving}
+              onClick={() => void handleRetentionChange(opt.value)}
               className={`rounded-lg border px-3 py-1.5 text-[12px] font-medium transition-colors ${
                 retention === opt.value
                   ? 'border-[#1E3B3E] bg-[#132728] text-[#2FE3DA]'
@@ -220,6 +262,14 @@ export function PrivacyCentreWorkspace() {
         <p className="mt-2 text-[11px] text-[#5A6468]">
           {RETENTION_OPTIONS.find((o) => o.value === retention)?.description}
         </p>
+        {retentionSaving && (
+          <p className="mt-1.5 text-[11px] text-[#9A9E9F]" role="status">Saving…</p>
+        )}
+        {retentionError && (
+          <p className="mt-1.5 text-[11px] text-[#FCA5A5]" role="alert">
+            {retentionError}
+          </p>
+        )}
       </section>
 
       {/* Data controls */}
@@ -281,7 +331,10 @@ export function PrivacyCentreWorkspace() {
             </div>
             <button
               type="button"
-              onClick={() => setShowDeleteAll(true)}
+              onClick={() => {
+                setDeleteError(null);
+                setShowDeleteAll(true);
+              }}
               disabled={!overview || overview.totalScans === 0}
               className="inline-flex items-center gap-1.5 rounded-lg border border-[#4A1C20] bg-[#2B1215] px-3 py-1.5 text-[12px] font-medium text-[#FCA5A5] hover:bg-[#3B191D] disabled:opacity-40"
             >
@@ -318,8 +371,12 @@ export function PrivacyCentreWorkspace() {
         <DeleteScanDialog
           count={overview?.totalScans ?? 0}
           deleteAll
+          error={deleteError}
           onConfirm={() => void handleDeleteAll()}
-          onCancel={() => setShowDeleteAll(false)}
+          onCancel={() => {
+            setDeleteError(null);
+            setShowDeleteAll(false);
+          }}
         />
       )}
     </div>

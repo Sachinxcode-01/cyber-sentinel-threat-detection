@@ -27,6 +27,7 @@ export function ComparisonWorkspace() {
 
   useEffect(() => {
     if (ids.length < 2) return;
+    let obsolete = false;
     void Promise.all(
       ids.map((id) =>
         fetch(`/api/history/${id}`, { cache: 'no-store' })
@@ -35,9 +36,13 @@ export function ComparisonWorkspace() {
           .catch(() => null),
       ),
     ).then((results) => {
+      if (obsolete) return;
       setRecords(results);
       setLoading(false);
     });
+    return () => {
+      obsolete = true;
+    };
   }, [idsParam]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {

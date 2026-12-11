@@ -8,6 +8,7 @@ import {
   Bookmark,
   BookmarkCheck,
   Filter,
+  FolderPlus,
   GitCompareArrows,
   LayoutGrid,
   List,
@@ -51,6 +52,11 @@ export function HistoryWorkspace() {
   const [renamingId, setRenamingId] = useState<string | null>(null);
   const [renameValue, setRenameValue] = useState('');
   const [compareIds, setCompareIds] = useState<string[]>([]);
+  const [collections, setCollections] = useState<Array<{ id: string; name: string }>>([]);
+  const [collectionsLoaded, setCollectionsLoaded] = useState(false);
+  const [collectionMenuForId, setCollectionMenuForId] = useState<string | null>(null);
+  const [addingToCollectionId, setAddingToCollectionId] = useState<string | null>(null);
+  const [collectionNotice, setCollectionNotice] = useState<string | null>(null);
   const [searchInput, setSearchInput] = useState(filters.search ?? '');
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const tableRef = useRef<HTMLDivElement>(null);
@@ -128,6 +134,57 @@ export function HistoryWorkspace() {
     setRenamingId(null);
   };
 
+  const openCollectionMenu = async (scanId: string) => {
+    setCollectionNotice(null);
+    if (collectionMenuForId === scanId) {
+      setCollectionMenuForId(null);
+      return;
+    }
+    setCollectionMenuForId(scanId);
+    if (!collectionsLoaded) {
+      try {
+        const res = await fetch('/api/collections', { cache: 'no-store' });
+        const json = await res.json().catch(() => null);
+        if (res.ok && json?.success) {
+          setCollections(json.data ?? []);
+          setCollectionsLoaded(true);
+        } else {
+          setCollectionNotice(json?.error?.message ?? 'Unable to load collections.');
+        }
+      } catch {
+        setCollectionNotice('Unable to load collections.');
+      }
+    }
+  };
+
+  const addToCollection = async (collection: { id: string; name: string }) => {
+    const scanId = collectionMenuForId;
+    if (!scanId) return;
+    setAddingToCollectionId(collection.id);
+    setCollectionNotice(null);
+    try {
+      const res = await fetch(`/api/collections/${collection.id}/items`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        // record.id is scan_history.id (UUID), the FK target of collection_items.scan_id.
+        body: JSON.stringify({ scanId }),
+      });
+      const json = await res.json().catch(() => null);
+      if (res.ok && json?.success) {
+        setCollectionNotice(`Added to “${collection.name}”.`);
+        setCollectionMenuForId(null);
+      } else if (res.status === 409) {
+        setCollectionNotice(`Already in “${collection.name}”.`);
+      } else {
+        setCollectionNotice(json?.error?.message ?? 'Unable to add assessment to collection.');
+      }
+    } catch {
+      setCollectionNotice('Unable to add assessment to collection.');
+    } finally {
+      setAddingToCollectionId(null);
+    }
+  };
+
   const toggleCompare = (id: string) => {
     setCompareIds((prev) => {
       if (prev.includes(id)) return prev.filter((x) => x !== id);
@@ -160,7 +217,7 @@ export function HistoryWorkspace() {
       {/* Toolbar */}
       <div className="mb-4 flex flex-wrap items-center gap-2">
         {/* Search */}
-        <div className="relative min-w-[200px] flex-1 max-w-xs">
+        <div className="relative min-w-50 flex-1 max-w-xs">
           <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#8A9496]" aria-hidden="true" />
           <input
             type="search"
@@ -285,6 +342,53 @@ export function HistoryWorkspace() {
         />
       )}
 
+      {/* Add-to-collection menu */}
+      {collectionMenuForId && (
+        <div className="mb-4 rounded-lg border border-[#1E3B3E] bg-[#0D1E20] p-3" role="region" aria-label="Add assessment to collection">
+          <div className="mb-2 flex items-center justify-between">
+            <p className="text-[12px] font-medium text-[#E6EBEB]">Add assessment to collection</p>
+            <button
+              type="button"
+              onClick={() => setCollectionMenuForId(null)}
+              aria-label="Close collection menu"
+              className="text-[#5A6468] hover:text-[#FBFBFB]"
+            >
+              <X className="h-3.5 w-3.5" aria-hidden="true" />
+            </button>
+          </div>
+          {collections.length === 0 ? (
+            <p className="text-[12px] text-[#9A9E9F]">
+              No collections yet.{' '}
+              <Link href="/collections" className="text-[#37E5DB] hover:underline">
+                Create a collection
+              </Link>{' '}
+              first, then add this assessment.
+            </p>
+          ) : (
+            <div className="flex flex-wrap gap-1.5">
+              {collections.map((collection) => (
+                <button
+                  key={collection.id}
+                  type="button"
+                  disabled={addingToCollectionId === collection.id}
+                  onClick={() => void addToCollection(collection)}
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-[#1E3B3E] bg-[#132728] px-3 py-1.5 text-[12px] font-medium text-[#37E5DB] hover:bg-[#193537] disabled:opacity-50"
+                >
+                  <FolderPlus className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>{addingToCollectionId === collection.id ? 'Adding…' : collection.name}</span>
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+
+      {collectionNotice && (
+        <p className="mb-4 text-[12px] text-[#37E5DB]" role="status">
+          {collectionNotice}
+        </p>
+      )}
+
       {/* Error */}
       {error && (
         <div className="mb-4 rounded-lg border border-[#4A1C20] bg-[#2B1215]/70 p-3 text-[12px] text-[#FCA5A5]">
@@ -353,7 +457,7 @@ export function HistoryWorkspace() {
                       className="accent-[#19C0BA]"
                     />
                   </td>
-                  <td className="p-3 max-w-[200px]">
+                  <td className="p-3 max-w-50">
                     <div className="flex flex-col gap-0.5">
                       {renamingId === record.id ? (
                         <div className="flex items-center gap-1">
@@ -440,6 +544,19 @@ export function HistoryWorkspace() {
                         )}
                       </button>
 
+                      {/* Add to collection */}
+                      <button
+                        type="button"
+                        onClick={() => void openCollectionMenu(record.id)}
+                        aria-pressed={collectionMenuForId === record.id}
+                        aria-label="Add assessment to collection"
+                        className={`flex h-6 w-6 items-center justify-center rounded transition-colors ${
+                          collectionMenuForId === record.id ? 'text-[#37E5DB]' : 'text-[#5A6468] hover:text-[#37E5DB]'
+                        }`}
+                      >
+                        <FolderPlus className="h-3 w-3" />
+                      </button>
+
                       {/* Compare toggle */}
                       <button
                         type="button"
@@ -509,6 +626,15 @@ export function HistoryWorkspace() {
                     className={`${record.isBookmarked ? 'text-[#FDE68A]' : 'text-[#5A6468] hover:text-[#FDE68A]'}`}
                   >
                     {record.isBookmarked ? <BookmarkCheck className="h-3.5 w-3.5" /> : <Bookmark className="h-3.5 w-3.5" />}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => void openCollectionMenu(record.id)}
+                    aria-label="Add assessment to collection"
+                    aria-pressed={collectionMenuForId === record.id}
+                    className={`${collectionMenuForId === record.id ? 'text-[#37E5DB]' : 'text-[#5A6468] hover:text-[#37E5DB]'}`}
+                  >
+                    <FolderPlus className="h-3 w-3" />
                   </button>
                   <button
                     type="button"
