@@ -6,7 +6,6 @@
 
 import { describe, it, expect } from 'vitest';
 import { computeExpiresAt, isValidRetentionDays } from '@/core/history/retention-policy';
-import { downloadHistoryCsv } from '@/lib/export-report';
 import type { HistoryScanRecord } from '@/core/history/types';
 
 // ─── Retention policy ────────────────────────────────────────────────────────

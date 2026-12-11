@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from 'react';
 import Link from 'next/link';
-import { ArrowRight, BarChart3, RefreshCw, ShieldAlert, TrendingUp } from 'lucide-react';
+import { ArrowRight, BarChart3, RefreshCw } from 'lucide-react';
 import {
   Area,
   AreaChart,

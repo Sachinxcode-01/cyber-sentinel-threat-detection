@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
-import { ArrowLeft, Bookmark, BookmarkCheck, GitCompareArrows, Trash2 } from 'lucide-react';
+import { ArrowLeft, GitCompareArrows } from 'lucide-react';
 import { requireAuth } from '@/core/auth/require-auth';
 import { createClient } from '@/lib/supabase/server';
 import { RiskBadge } from '@/components/risk/risk-badge';

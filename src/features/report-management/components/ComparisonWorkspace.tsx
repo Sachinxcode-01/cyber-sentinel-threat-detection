@@ -14,15 +14,19 @@ export function ComparisonWorkspace() {
   const ids = idsParam.split(',').filter(Boolean).slice(0, 3);
 
   const [records, setRecords] = useState<(HistoryScanRecord | null)[]>([]);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [prevIdsParam, setPrevIdsParam] = useState(idsParam);
+
+  if (idsParam !== prevIdsParam) {
+    setPrevIdsParam(idsParam);
+    setLoading(true);
+  }
   const compRef = useRef<HTMLDivElement>(null);
   const prefersReducedMotion =
     typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   useEffect(() => {
     if (ids.length < 2) return;
-    setLoading(true);
     void Promise.all(
       ids.map((id) =>
         fetch(`/api/history/${id}`, { cache: 'no-store' })

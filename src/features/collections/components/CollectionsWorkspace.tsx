@@ -2,13 +2,13 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { FolderOpen, FolderPlus, Pencil, Trash2, X } from 'lucide-react';
+import { FolderOpen, FolderPlus, Trash2, X } from 'lucide-react';
 import gsap from 'gsap';
 import type { CollectionRecord } from '@/core/history/types';
 
 export function CollectionsWorkspace() {
   const [collections, setCollections] = useState<CollectionRecord[]>([]);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [creating, setCreating] = useState(false);
   const [newName, setNewName] = useState('');
@@ -19,22 +19,23 @@ export function CollectionsWorkspace() {
   const prefersReducedMotion =
     typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  const fetchCollections = useCallback(async () => {
-    setLoading(true);
-    setError(null);
-    try {
-      const res = await fetch('/api/collections', { cache: 'no-store' });
-      const json = await res.json();
-      if (!res.ok || !json.success) {
-        setError(json.error?.message ?? 'Unable to load collections.');
-        return;
-      }
-      setCollections(json.data ?? []);
-    } catch {
-      setError('Network error while loading collections.');
-    } finally {
-      setLoading(false);
-    }
+  const fetchCollections = useCallback(() => {
+    return fetch('/api/collections', { cache: 'no-store' })
+      .then((res) => res.json().then((json) => ({ res, json })))
+      .then(({ res, json }) => {
+        if (!res.ok || !json.success) {
+          setError(json.error?.message ?? 'Unable to load collections.');
+          return;
+        }
+        setError(null);
+        setCollections(json.data ?? []);
+      })
+      .catch(() => {
+        setError('Network error while loading collections.');
+      })
+      .finally(() => {
+        setLoading(false);
+      });
   }, []);
 
   useEffect(() => { void fetchCollections(); }, [fetchCollections]);

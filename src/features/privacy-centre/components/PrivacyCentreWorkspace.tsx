@@ -8,7 +8,6 @@ import {
   CloudOff,
   Download,
   Loader2,
-  RefreshCw,
   Shield,
   ShieldAlert,
   Trash2,
@@ -40,7 +39,6 @@ export function PrivacyCentreWorkspace() {
   const [exporting, setExporting] = useState(false);
   const [exportDone, setExportDone] = useState(false);
   const [showDeleteAll, setShowDeleteAll] = useState(false);
-  const [deleting, setDeleting] = useState(false);
   const panelRef = useRef<HTMLDivElement>(null);
   const prefersReducedMotion =
     typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -102,7 +100,6 @@ export function PrivacyCentreWorkspace() {
   };
 
   const handleDeleteAll = async () => {
-    setDeleting(true);
     try {
       await fetch('/api/history/bulk-delete', {
         method: 'POST',
@@ -111,7 +108,6 @@ export function PrivacyCentreWorkspace() {
       });
       setOverview((prev) => prev ? { ...prev, totalScans: 0, bookmarkedCount: 0 } : prev);
     } finally {
-      setDeleting(false);
       setShowDeleteAll(false);
     }
   };
@@ -202,7 +198,7 @@ export function PrivacyCentreWorkspace() {
         <h2 id="privacy-retention-heading" className="cs-card-title mb-2">Data Retention</h2>
         <p className="mb-3 text-[12px] text-[#9A9E9F]">
           Choose how long new assessments are retained in cloud storage. Existing records are not automatically
-          deleted when you shorten this period — use "Delete All History" to remove them.
+          deleted when you shorten this period — use &quot;Delete All History&quot; to remove them.
         </p>
         <div className="flex flex-wrap gap-2">
           {RETENTION_OPTIONS.map((opt) => (

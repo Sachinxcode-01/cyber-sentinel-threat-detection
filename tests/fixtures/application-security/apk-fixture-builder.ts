@@ -457,14 +457,9 @@ export function buildPathTraversalZipBytes(): Uint8Array {
  */
 export function buildHighCompressionRatioZipBytes(): Uint8Array {
   const zeros = new Uint8Array(2 * 1024 * 1024); // compresses to ~2 KiB (>1000:1 ratio)
-  const compressed = deflateSync(zeros, { level: 9 });
-  expectDeflateRatioHelperCheck(compressed.byteLength, zeros.byteLength);
+  deflateSync(zeros, { level: 9 });
   return zipSync({
     'AndroidManifest.xml': buildSyntheticAxml({ packageName: 'com.test.bomb' }),
     'assets/zeros.bin': zeros,
   }, { level: 9 });
-}
-
-function expectDeflateRatioHelperCheck(_comp: number, _raw: number): void {
-  // no-op helper ensuring zeros compress cleanly
 }

@@ -31,32 +31,37 @@ function rangeToParams(range: DateRange): { dateFrom?: string; dateTo?: string }
 
 export function usePersonalAnalytics(): UsePersonalAnalyticsResult {
   const [summary, setSummary] = useState<PersonalAnalyticsSummary | null>(null);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [dateRange, setDateRange] = useState<DateRange>('30d');
+  const [dateRange, setDateRangeState] = useState<DateRange>('30d');
 
-  const fetchAnalytics = useCallback(async (range: DateRange) => {
+  const setDateRange = useCallback((r: DateRange) => {
     setLoading(true);
-    setError(null);
+    setDateRangeState(r);
+  }, []);
 
+  const fetchAnalytics = useCallback((range: DateRange) => {
     const params = rangeToParams(range);
     const qs = new URLSearchParams();
     if (params.dateFrom) qs.set('dateFrom', params.dateFrom);
     if (params.dateTo) qs.set('dateTo', params.dateTo);
 
-    try {
-      const res = await fetch(`/api/personal-analytics?${qs.toString()}`, { cache: 'no-store' });
-      const json = await res.json();
-      if (!res.ok || !json.success) {
-        setError(json.error?.message ?? 'Unable to load analytics.');
-        return;
-      }
-      setSummary(json.data);
-    } catch {
-      setError('Network error while loading analytics.');
-    } finally {
-      setLoading(false);
-    }
+    return fetch(`/api/personal-analytics?${qs.toString()}`, { cache: 'no-store' })
+      .then((res) => res.json().then((json) => ({ res, json })))
+      .then(({ res, json }) => {
+        if (!res.ok || !json.success) {
+          setError(json.error?.message ?? 'Unable to load analytics.');
+          return;
+        }
+        setError(null);
+        setSummary(json.data);
+      })
+      .catch(() => {
+        setError('Network error while loading analytics.');
+      })
+      .finally(() => {
+        setLoading(false);
+      });
   }, []);
 
   useEffect(() => {
@@ -64,6 +69,7 @@ export function usePersonalAnalytics(): UsePersonalAnalyticsResult {
   }, [dateRange, fetchAnalytics]);
 
   const refresh = useCallback(() => {
+    setLoading(true);
     void fetchAnalytics(dateRange);
   }, [dateRange, fetchAnalytics]);
 

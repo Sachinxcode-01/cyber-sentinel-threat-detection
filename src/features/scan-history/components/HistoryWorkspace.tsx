@@ -7,8 +7,6 @@ import {
   ArrowRight,
   Bookmark,
   BookmarkCheck,
-  Cloud,
-  Download,
   Filter,
   GitCompareArrows,
   LayoutGrid,
@@ -136,10 +134,6 @@ export function HistoryWorkspace() {
       if (prev.length >= 3) return prev;
       return [...prev, id];
     });
-  };
-
-  const riskLevelOrder: Record<string, number> = {
-    critical: 0, high: 1, suspicious: 2, caution: 3, low: 4,
   };
 
   const totalPages = Math.ceil(total / (filters.limit ?? 25));

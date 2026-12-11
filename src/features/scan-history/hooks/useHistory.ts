@@ -42,39 +42,39 @@ function buildQueryString(f: HistoryFilters): string {
 export function useHistory(): UseHistoryResult {
   const [records, setRecords] = useState<HistoryScanRecord[]>([]);
   const [total, setTotal] = useState(0);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [filters, setFiltersState] = useState<HistoryFilters>(DEFAULT_FILTERS);
   const abortRef = useRef<AbortController | null>(null);
 
-  const fetchHistory = useCallback(async (f: HistoryFilters) => {
+  const fetchHistory = useCallback((f: HistoryFilters) => {
     abortRef.current?.abort();
     const ctrl = new AbortController();
     abortRef.current = ctrl;
 
-    setLoading(true);
-    setError(null);
-
-    try {
-      const qs = buildQueryString(f);
-      const res = await fetch(`/api/history?${qs}`, {
-        cache: 'no-store',
-        signal: ctrl.signal,
+    const qs = buildQueryString(f);
+    return fetch(`/api/history?${qs}`, {
+      cache: 'no-store',
+      signal: ctrl.signal,
+    })
+      .then(async (res) => {
+        if (ctrl.signal.aborted) return;
+        const json = await res.json();
+        if (!res.ok || !json.success) {
+          setError(json.error?.message ?? 'Unable to load assessment history.');
+          return;
+        }
+        setError(null);
+        setRecords(json.data ?? []);
+        setTotal(json.total ?? json.data?.length ?? 0);
+      })
+      .catch((e: unknown) => {
+        if (e instanceof Error && e.name === 'AbortError') return;
+        setError('Network error while loading history.');
+      })
+      .finally(() => {
+        if (!ctrl.signal.aborted) setLoading(false);
       });
-      if (ctrl.signal.aborted) return;
-      const json = await res.json();
-      if (!res.ok || !json.success) {
-        setError(json.error?.message ?? 'Unable to load assessment history.');
-        return;
-      }
-      setRecords(json.data ?? []);
-      setTotal(json.total ?? json.data?.length ?? 0);
-    } catch (e) {
-      if (e instanceof Error && e.name === 'AbortError') return;
-      setError('Network error while loading history.');
-    } finally {
-      setLoading(false);
-    }
   }, []);
 
   useEffect(() => {
@@ -83,10 +83,12 @@ export function useHistory(): UseHistoryResult {
   }, [filters, fetchHistory]);
 
   const setFilters = useCallback((partial: Partial<HistoryFilters>) => {
+    setLoading(true);
     setFiltersState((prev) => ({ ...prev, ...partial, page: partial.page ?? 1 }));
   }, []);
 
   const refresh = useCallback(() => {
+    setLoading(true);
     void fetchHistory(filters);
   }, [filters, fetchHistory]);
 

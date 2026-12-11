@@ -8,11 +8,7 @@ import { RiskBadge } from '@/components/risk/risk-badge';
 
 export const dynamic = 'force-dynamic';
 
-export async function generateMetadata({
-  params,
-}: {
-  params: Promise<{ collectionId: string }>;
-}): Promise<Metadata> {
+export async function generateMetadata(): Promise<Metadata> {
   return { title: 'Collection Details' };
 }
 
