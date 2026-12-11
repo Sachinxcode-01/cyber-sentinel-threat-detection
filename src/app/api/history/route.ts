@@ -52,6 +52,14 @@ function mapRowToRecord(row: DbScanHistoryRow): ScanHistoryRecord {
   };
 }
 
+const ALLOWED_SORT: Record<string, { column: string; ascending: boolean }> = {
+  newest: { column: 'analyzed_at', ascending: false },
+  oldest: { column: 'analyzed_at', ascending: true },
+  highest_risk: { column: 'risk_score', ascending: false },
+  lowest_risk: { column: 'risk_score', ascending: true },
+  recently_updated: { column: 'updated_at', ascending: false },
+};
+
 export async function GET(request: Request) {
   const rate = accountMutationRateLimiter.check(`history-read:${getClientIpKey(request)}`);
   if (!rate.allowed) {
@@ -68,24 +76,91 @@ export async function GET(request: Request) {
     );
   }
 
-  const { data, error: dbError } = await ctx.supabase
+  const url = new URL(request.url);
+  const search = url.searchParams.get('search')?.slice(0, 100) ?? '';
+  const scannerType = url.searchParams.get('scannerType')?.slice(0, 50) ?? '';
+  const riskLevel = url.searchParams.get('riskLevel')?.slice(0, 20) ?? '';
+  const assessmentStatus = url.searchParams.get('assessmentStatus') ?? '';
+  const isBookmarked = url.searchParams.get('isBookmarked') === 'true';
+  const dateFrom = url.searchParams.get('dateFrom') ?? '';
+  const dateTo = url.searchParams.get('dateTo') ?? '';
+  const sortByParam = url.searchParams.get('sortBy') ?? 'newest';
+  const pageParam = Math.max(1, parseInt(url.searchParams.get('page') ?? '1', 10));
+  const limitParam = Math.min(100, Math.max(1, parseInt(url.searchParams.get('limit') ?? '25', 10)));
+
+  const sortConfig = ALLOWED_SORT[sortByParam] ?? ALLOWED_SORT['newest']!;
+  const offset = (pageParam - 1) * limitParam;
+
+  let query = ctx.supabase
     .from('scan_history')
     .select(
-      'id, scan_id, input_type, risk_score, risk_level, categories, findings_count, analyzed_content_preview, summary_payload, analyzed_at',
+      'id, scan_id, scanner_type, input_type, title, risk_score, risk_level, assessment_status, categories, findings_count, analyzed_content_preview, is_bookmarked, summary_payload, analyzed_at, created_at, updated_at, expires_at',
+      { count: 'exact' },
     )
     .eq('user_id', ctx.userClaims.id)
-    .order('analyzed_at', { ascending: false })
-    .limit(50);
+    .is('expires_at', null)  // Exclude expired; also filter: expires_at > now
+    .order(sortConfig.column, { ascending: sortConfig.ascending })
+    .order('id', { ascending: false }) // stable tie-breaker
+    .range(offset, offset + limitParam - 1);
+
+  // Server-side filters
+  if (search) {
+    query = query.ilike('title', `%${search}%`);
+  }
+  if (scannerType) {
+    query = query.eq('scanner_type', scannerType);
+  }
+  if (riskLevel) {
+    query = query.eq('risk_level', riskLevel);
+  }
+  if (assessmentStatus && ['complete', 'partial', 'inconclusive'].includes(assessmentStatus)) {
+    query = query.eq('assessment_status', assessmentStatus);
+  }
+  if (isBookmarked) {
+    query = query.eq('is_bookmarked', true);
+  }
+  if (dateFrom) {
+    query = query.gte('analyzed_at', dateFrom);
+  }
+  if (dateTo) {
+    query = query.lte('analyzed_at', dateTo);
+  }
+
+  const { data, error: dbError, count } = await query;
 
   if (dbError) {
     return errorResponse('HISTORY_FETCH_FAILED', 'Unable to load synced scan history.', 500);
   }
 
   const rows = (data ?? []) as DbScanHistoryRow[];
+
+  // Map extended rows — keep backward compatibility with existing HistoryView
+  interface ExtendedDbRow extends DbScanHistoryRow {
+    scanner_type?: string;
+    title?: string | null;
+    assessment_status?: string;
+    is_bookmarked?: boolean;
+    created_at?: string;
+    updated_at?: string;
+    expires_at?: string | null;
+  }
+
   return NextResponse.json(
     {
       success: true,
-      data: rows.map(mapRowToRecord),
+      data: (rows as ExtendedDbRow[]).map((row) => ({
+        ...mapRowToRecord(row),
+        scannerType: row.scanner_type ?? row.input_type,
+        title: row.title ?? null,
+        assessmentStatus: (row.assessment_status as 'complete' | 'partial' | 'inconclusive') ?? 'complete',
+        isBookmarked: row.is_bookmarked ?? false,
+        createdAt: row.created_at ?? row.analyzed_at,
+        updatedAt: row.updated_at ?? row.analyzed_at,
+        expiresAt: row.expires_at ?? null,
+      })),
+      total: count ?? rows.length,
+      page: pageParam,
+      limit: limitParam,
     },
     {
       status: 200,
