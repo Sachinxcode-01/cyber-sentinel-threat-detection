@@ -8,7 +8,7 @@ export function TechnologyStackSection() {
     <section
       id="technology-stack"
       aria-labelledby="technology-stack-heading"
-      className="scroll-mt-20 border-y border-[#111E20] bg-[#04090B]/74 py-16 md:py-22"
+      className="scroll-mt-20 border-y border-[#111E20] bg-[#04090B]/45 py-16 md:py-22"
     >
       <div className="mx-auto max-w-340 px-4 md:px-8">
         <div id="technology-stack-heading">

@@ -11,7 +11,7 @@ export function ThreatOverviewSection() {
     <section
       id="threat-overview"
       aria-label="Supported threat categories"
-      className="border-b border-[#111E20] bg-[#04090B]/74 py-8"
+      className="border-b border-[#111E20] bg-[#04090B]/45 py-8"
     >
       <div className="mx-auto max-w-340 px-4 md:px-8">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-2">

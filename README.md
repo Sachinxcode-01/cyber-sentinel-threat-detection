@@ -56,6 +56,17 @@ Online scams—including credential phishing, lookalike domains, fraudulent law-
   - Secure `POST /api/reputation` endpoint with explicit per-lookup consent enforcement, SSRF & sensitive-URL filtering, bounded HMAC-SHA256 TTL caching, rate limiting, and zero direct fetching of user-submitted URLs.
   - Live telemetry feed integration (`GET /api/telemetry`), emergency helpline guidance (`1930` / `cybercrime.gov.in`), and dedicated `/legal`, `/privacy`, `/terms`, and `/contact` pages.
 
+## Phase 09 Capabilities — Personal Cybersecurity Workspace
+
+- **Personal Scan History (`/history`):** Authenticated users save assessment summaries to a cloud-synced PostgreSQL history store. Supports filter by scanner type, risk level, assessment status, and bookmark state; full-text search; bulk delete and delete-all; inline rename; bookmark toggle; collection assignment; and paginated sorted views. Cloud sync is opt-in via the Privacy Centre — guests cannot accidentally save data.
+- **Threat Collections (`/collections`):** Organize related assessments into named collections. Create, rename, delete, and browse collection detail pages. Add individual assessments to collections directly from the history row. Cross-user scan references are blocked at the RLS policy level.
+- **Personal Analytics (`/personal-analytics`):** Date-ranged analytics derived exclusively from the authenticated user's saved assessments: total count, high-risk and critical counts, average heuristic score, most common threat category, activity area chart, risk distribution doughnut, threat category bar chart, and scanner type breakdown.
+- **Assessment Comparison (`/history/compare`):** Side-by-side comparison of 2–3 saved assessments, accessible from individual scan detail pages or by selecting history rows.
+- **Privacy Centre (`/settings/privacy`):** Data overview (total saved assessments, bookmarks, collections), cloud history opt-in toggle, configurable retention period (7 / 30 / 90 / 365 days / until manually deleted), account data export, and delete-all history with confirmation.
+- **Database Migration `006`:** Extends `scan_history` with `scanner_type`, `title`, `assessment_status`, `is_bookmarked`, `expires_at`, and `updated_at`; adds performance indexes; extends `user_preferences` with retention/history columns; creates `threat_collections` and `collection_items` tables with full RLS; adds retention cleanup function.
+
+---
+
 ## Phase 08 Capabilities — Visual Security (OCR, QR & Camera)
 
 - **Visual Threat Scanner (`/scan/image`):** Select screenshots (drag-and-drop, browse, or clipboard paste) and extract text with browser-local **Tesseract.js OCR** (English, Hindi, Kannada — self-hosted under `/ocr`). Extracted text is reviewable/correctable, then analyzed by the same centralized detection and scoring engine; matched evidence highlights on the image where OCR regions map reliably. Manual brightness/contrast/rotation/threshold enhancement with exact coordinate transforms; failed recognition is reported as **inconclusive**, never as a low-risk score.
@@ -86,7 +97,13 @@ Navigating to `/` automatically redirects to `/dashboard`.
 | `/scan/qr` | **QR Security Inspector** | Inert QR decoding from image/paste/camera/manual, UPI inspection, dangerous-scheme flagging |
 | `/intelligence` | **Threat Intelligence** | Provider configuration status, consented reputation lookups, and telemetry insights |
 | `/analytics` | **Analytics** | Trend, radar, and detection-sequence analytics |
-| `/history` | **Scan History (Protected)** | Authenticated synced scan summaries protected by RLS (redirects to `/login?next=/history` for guests) |
+| `/history` | **Scan History (Protected)** | Authenticated synced scan summaries with filter, search, bookmark, rename, bulk-delete, and collection assignment |
+| `/history/[scanId]` | **Assessment Detail (Protected)** | Full saved assessment snapshot with explanations, extracted URLs, and engine metadata |
+| `/history/compare` | **Compare Assessments (Protected)** | Side-by-side comparison of 2–3 saved assessments |
+| `/collections` | **Threat Collections (Protected)** | Organize related assessments into named collections |
+| `/collections/[collectionId]` | **Collection Detail (Protected)** | Browse and manage assessments within a specific collection |
+| `/personal-analytics` | **Personal Analytics (Protected)** | Date-ranged analytics derived from the user's own saved assessments |
+| `/reports` | **Saved Reports (Protected)** | Bookmarked assessments (redirects to `/history?isBookmarked=true`) |
 | `/profile` | **My Profile (Protected)** | Authenticated identity summary, connected providers, and display name management |
 | `/settings/*` | **Settings (Protected)** | Account, Security, Privacy, and Workspace Preferences routes |
 | `/login`, `/register` | **Authentication** | Email/password and Supabase Google OAuth sign-in and registration |
@@ -116,6 +133,12 @@ Local heuristic and URL structural analysis run client-side by default with zero
 | `POST /api/contact` | Validated support/security contact form submission | `application/json`, Zod schema, `10 req / 60s` per-IP rate limit |
 | `GET / POST / DELETE /api/history` | Authenticated synced scan summary history | JWKS / `@supabase/ssr` verification, RLS-scoped queries, redaction, CSRF & `no-store` |
 | `POST /api/account/delete` | Authorized permanent account deletion | Verified session, `DELETE MY ACCOUNT` confirmation, reauth check, `SUPABASE_SECRET_KEY` admin delete |
+| `GET / PATCH /api/account/preferences` | User preference read and update (retention period, history toggle, export flag) | Verified session, Zod-validated PATCH body, `no-store` |
+| `GET /api/account/export` | Authenticated personal data export (scan history + collections as JSON) | Verified session, bounded query, sensitive fields redacted, `no-store` |
+| `GET / POST /api/collections` | List and create threat collections | Verified session, RLS-scoped, name/description length-bounded |
+| `GET / PATCH / DELETE /api/collections/[collectionId]` | Single collection read, rename, and delete | Verified session, ownership check, RLS |
+| `POST / DELETE /api/collections/[collectionId]/items` | Add or remove a scan from a collection | Verified session, UUID validation, cross-user ownership check, 409 on duplicate |
+| `GET /api/personal-analytics` | Date-ranged personal analytics summary | Verified session, `dateRange` query param, aggregate SQL, `no-store` |
 
 ---
 
