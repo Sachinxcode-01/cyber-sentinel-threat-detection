@@ -3,8 +3,6 @@ import { expect, test } from '@playwright/test';
 const PROTECTED_PATHS = [
   '/profile',
   '/history',
-  '/personal-analytics',
-  '/collections',
   '/settings',
   '/settings/account',
   '/settings/security',

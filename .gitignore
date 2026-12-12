@@ -5,7 +5,6 @@ node_modules/
 
 # Next.js
 .next/
-.next-ci/
 .next-e2e/
 .next-phase03/
 out/

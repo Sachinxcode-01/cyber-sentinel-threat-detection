@@ -21,12 +21,7 @@ export interface NavItem {
     | 'Sparkles'
     | 'PhoneCall'
     | 'Scale'
-    | 'Settings'
-    | 'ImageScan'
-    | 'QrCode'
-    | 'FolderOpen'
-    | 'TrendingUp'
-    | 'ShieldCheck';
+    | 'Settings';
   group: NavGroup;
   shortcut?: string;
 }
@@ -98,20 +93,6 @@ export const WORKSPACE_NAV_ITEMS: readonly NavItem[] = [
     group: 'detection',
   },
   {
-    id: 'screenshot-scanner',
-    label: 'Screenshot Scanner',
-    href: '/scan/image',
-    iconName: 'ImageScan',
-    group: 'detection',
-  },
-  {
-    id: 'qr-inspector',
-    label: 'QR Security Inspector',
-    href: '/scan/qr',
-    iconName: 'QrCode',
-    group: 'detection',
-  },
-  {
     id: 'threat-intelligence',
     label: 'Threat Intelligence',
     href: '/intelligence',
@@ -130,20 +111,6 @@ export const WORKSPACE_NAV_ITEMS: readonly NavItem[] = [
     label: 'Scan History',
     href: '/history',
     iconName: 'History',
-    group: 'insights',
-  },
-  {
-    id: 'personal-analytics',
-    label: 'Personal Analytics',
-    href: '/personal-analytics',
-    iconName: 'TrendingUp',
-    group: 'insights',
-  },
-  {
-    id: 'collections',
-    label: 'Threat Collections',
-    href: '/collections',
-    iconName: 'FolderOpen',
     group: 'insights',
   },
   {

@@ -1,4 +1,3 @@
 {
-  "css.lint.unknownAtRules": "ignore",
-  "tailwindCSS.lint.cssConflict": "ignore"
+  "css.lint.unknownAtRules": "ignore"
 }

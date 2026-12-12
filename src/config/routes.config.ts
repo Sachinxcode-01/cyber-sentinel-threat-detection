@@ -13,8 +13,6 @@ export const PUBLIC_ROUTES = [
   '/scan/email',
   '/scan/sms',
   '/scan/whatsapp',
-  '/scan/image',
-  '/scan/qr',
   '/intelligence',
   '/analytics',
   '/awareness',
