@@ -45,10 +45,10 @@ export function ProjectOverviewSection() {
                       aria-selected={isActive}
                       onClick={() => setActiveIdx(idx)}
                       className={cn(
-                        'flex flex-1 flex-col justify-between rounded-xl border p-4 text-left transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#19C0BA]',
+                        'flex flex-1 flex-col justify-between rounded-xl border p-4 text-left transition-all duration-200 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#19C0BA]',
                         isActive
-                          ? 'border-[#19C0BA] bg-[#0E2124]'
-                          : 'border-[#1B2B2E] bg-[#091113] hover:border-[#244347]',
+                          ? 'border-[#19C0BA] bg-[#0E2124] shadow-[0_0_16px_rgba(25,192,186,0.15)]'
+                          : 'border-[#1B2B2E] bg-[#091113] hover:border-[#244347] hover:shadow-[0_4px_12px_rgba(25,192,186,0.07)]',
                       )}
                     >
                       <div>
@@ -80,9 +80,10 @@ export function ProjectOverviewSection() {
 
           {/* Detail Panel */}
           <div
+            key={activeObj.id}
             role="tabpanel"
             aria-label={activeObj.title}
-            className="cs-card flex flex-col justify-between p-6 lg:col-span-5"
+            className="cs-card cs-tab-panel-enter flex flex-col justify-between p-6 lg:col-span-5"
           >
             <div>
               <p className="cs-mono-meta text-[11px] uppercase tracking-wider text-[#19C0BA]">

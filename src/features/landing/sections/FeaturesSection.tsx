@@ -217,7 +217,7 @@ export function FeaturesSection() {
                 key={feature.id}
                 data-stagger-item
                 className={cn(
-                  'cs-card group flex flex-col justify-between gap-4 p-5 transition-colors hover:border-[#1E3B3E]',
+                  'cs-card-animated group flex flex-col justify-between gap-4 p-5',
                   spanClass,
                 )}
               >

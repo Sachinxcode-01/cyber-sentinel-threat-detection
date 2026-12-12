@@ -40,10 +40,9 @@ export function AdvantagesSection() {
           />
         </div>
 
-        {/* Alternating Two-Column Editorial Rows (distinct from Bento Grid) */}
         <StaggerGroup
-          stagger={0.04}
-          className="grid grid-cols-1 gap-x-8 gap-y-4 md:grid-cols-2"
+          stagger={0.05}
+          className="grid grid-cols-1 gap-x-8 gap-y-0 md:grid-cols-2"
         >
           {ADVANTAGES_LIST.map((item, idx) => {
             const Icon = ICON_MAP[item.iconKey];
@@ -51,9 +50,9 @@ export function AdvantagesSection() {
               <div
                 key={item.id}
                 data-stagger-item
-                className="flex items-start gap-4 border-b border-[#142225] py-4"
+                className="cs-row-item flex items-start gap-4 rounded-lg border-b border-[#142225] px-2 py-4"
               >
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-[#1B3336] bg-[#091618] text-[#37E5DB]">
+                <div className="cs-icon-badge flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-[#1B3336] bg-[#091618] text-[#37E5DB]">
                   <Icon className="h-4.5 w-4.5" strokeWidth={1.7} aria-hidden="true" />
                 </div>
 
