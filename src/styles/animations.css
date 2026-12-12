@@ -156,6 +156,18 @@
   opacity: 0.05;
 }
 
+/* CRT horizontal scanlines */
+.cs-cyber-scanlines {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0px,
+    transparent 3px,
+    rgba(0, 0, 0, 0.18) 3px,
+    rgba(0, 0, 0, 0.18) 4px
+  );
+  pointer-events: none;
+}
+
 .cs-cyber-scanbeam {
   background: linear-gradient(
     to bottom,
@@ -203,7 +215,8 @@
     animation: none !important;
   }
 
-  .cs-cyber-scanbeam {
+  .cs-cyber-scanbeam,
+  .cs-cyber-scanlines {
     display: none;
   }
 
@@ -230,7 +243,8 @@ html[data-reduced-motion='true'] .cs-globe-orbit-ccw {
   animation: none !important;
 }
 
-html[data-reduced-motion='true'] .cs-cyber-scanbeam {
+html[data-reduced-motion='true'] .cs-cyber-scanbeam,
+html[data-reduced-motion='true'] .cs-cyber-scanlines {
   display: none;
 }
 
