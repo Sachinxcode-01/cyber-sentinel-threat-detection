@@ -159,7 +159,6 @@ export function CyberMeshBackdrop() {
     let width = 0;
     let height = 0;
     let rafId = 0;
-    let tick = 0;
 
     const rngMut = seededRng(99991);
 
@@ -402,7 +401,6 @@ export function CyberMeshBackdrop() {
     const drawFrame = (animate: boolean) => {
       if (width <= 0 || height <= 0) return;
       ctx.clearRect(0, 0, width, height);
-      if (animate) tick++;
 
       drawHex(animate);
       drawRain(animate);
