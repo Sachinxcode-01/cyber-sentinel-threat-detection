@@ -45,6 +45,9 @@ export const AUTH_PROCESSING_ROUTES = [
 export const PROTECTED_ROUTES = [
   '/profile',
   '/history',
+  '/personal-analytics',
+  '/collections',
+  '/reports',
   '/settings',
   '/settings/account',
   '/settings/security',
