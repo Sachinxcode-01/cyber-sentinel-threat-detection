@@ -155,4 +155,28 @@ describe('Phase 06.1 security audit regressions & privacy controls', () => {
       'revoke execute on function public.handle_new_user() from public, anon, authenticated',
     );
   });
+
+  it('auto-enables configured threat-intel providers when flags are omitted, while honoring explicit false', () => {
+    const autoEnabled = loadServerEnvironment({
+      GOOGLE_SAFE_BROWSING_API_KEY: 'live-gsb-key',
+      VIRUSTOTAL_API_KEY: 'live-vt-key',
+      URLHAUS_AUTH_KEY: 'live-urlhaus-key',
+    });
+    expect(autoEnabled.threatIntelligenceEnabled).toBe(true);
+    expect(autoEnabled.googleSafeBrowsingEnabled).toBe(true);
+    expect(autoEnabled.virustotalEnabled).toBe(true);
+    expect(autoEnabled.fileReputationEnabled).toBe(true);
+    expect(autoEnabled.urlhausEnabled).toBe(true);
+
+    const explicitlyDisabled = loadServerEnvironment({
+      THREAT_INTELLIGENCE_ENABLED: 'false',
+      GOOGLE_SAFE_BROWSING_ENABLED: 'false',
+      GOOGLE_SAFE_BROWSING_API_KEY: 'live-gsb-key',
+      FILE_REPUTATION_ENABLED: 'false',
+      VIRUSTOTAL_API_KEY: 'live-vt-key',
+    });
+    expect(explicitlyDisabled.threatIntelligenceEnabled).toBe(false);
+    expect(explicitlyDisabled.googleSafeBrowsingEnabled).toBe(false);
+    expect(explicitlyDisabled.fileReputationEnabled).toBe(false);
+  });
 });

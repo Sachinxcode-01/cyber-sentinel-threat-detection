@@ -182,6 +182,56 @@ describe('AI Security Assistant API (/api/assistant)', () => {
     expect(capturedBodies[0]).toContain('hxxps://');
   });
 
+  it('retries Gemini with gemini-flash-latest when configured model returns 404', async () => {
+    vi.stubEnv('GEMINI_API_KEY', 'fake-gemini-key');
+    vi.stubEnv('GEMINI_MODEL', 'gemini-2.5-flash');
+    vi.stubEnv('OPENROUTER_API_KEY', '');
+    vi.stubEnv('OPENAI_API_KEY', '');
+    vi.stubEnv('OLLAMA_API_KEY', '');
+    vi.stubEnv('OLLAMA_BASE_URL', '');
+
+    const calledUrls: string[] = [];
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
+      const url = typeof input === 'string' ? input : input.toString();
+      calledUrls.push(url);
+      if (url.includes('gemini-2.5-flash')) {
+        return new Response('model not found', { status: 404 });
+      }
+      return new Response(
+        JSON.stringify({
+          candidates: [{ content: { parts: [{ text: 'Call 1930 immediately.' }] } }],
+        }),
+        { status: 200, headers: { 'Content-Type': 'application/json' } },
+      );
+    });
+
+    const res = await POST(
+      new Request('http://localhost:3000/api/assistant', {
+        method: 'POST',
+        headers: {
+          host: 'localhost:3000',
+          origin: 'http://localhost:3000',
+          'content-type': 'application/json',
+          'x-forwarded-for': '198.51.100.14',
+        },
+        body: JSON.stringify({
+          messages: [{ role: 'user', content: 'Suspicious call claiming police arrest' }],
+          preferredProvider: 'gemini',
+          consent: true,
+        }),
+      }),
+    );
+
+    const json = (await res.json()) as {
+      success: boolean;
+      data: { provider: string; model: string; reply: string };
+    };
+    expect(res.status).toBe(200);
+    expect(json.data.provider).toBe('gemini');
+    expect(json.data.model).toBe('gemini-flash-latest');
+    expect(calledUrls.some((u) => u.includes('gemini-flash-latest'))).toBe(true);
+  });
+
   it('rejects cross-origin POST requests with 403', async () => {
     const res = await POST(
       new Request('https://cybersentinel.in/api/assistant', {

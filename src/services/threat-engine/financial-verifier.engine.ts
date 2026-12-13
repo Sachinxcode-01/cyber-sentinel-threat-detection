@@ -76,14 +76,27 @@ export async function runFinancialVerifierEngine(params: {
 
       if (status >= 200 && status < 300) {
         usedChainabuseApi = true;
-        const json = JSON.parse(bodyText) as { reports?: Array<{ scamCategory?: string }> };
-        const reportCount = json.reports?.length ?? 0;
+        type ChainabuseReport = { scamCategory?: string | null; category?: string | null };
+        const json = JSON.parse(bodyText) as
+          | ChainabuseReport[]
+          | { reports?: ChainabuseReport[] };
+        const reports = Array.isArray(json) ? json : (json.reports ?? []);
+        const reportCount = reports.length;
         if (reportCount > 0) {
+          const categories = Array.from(
+            new Set(
+              reports
+                .map((r) => r.scamCategory ?? r.category ?? '')
+                .map((c) => c.trim())
+                .filter(Boolean),
+            ),
+          ).slice(0, 3);
+          const categoryNote = categories.length > 0 ? ` (${categories.join(', ')})` : '';
           updatedCrypto.push({
             ...addr,
             flagged: true,
             source: 'Chainabuse API',
-            reason: `${reportCount} public scam report(s) on Chainabuse`,
+            reason: `${reportCount} public scam report(s) on Chainabuse${categoryNote}`,
           });
           findings.push({
             id: `FIN-CHAINABUSE-${addr.address.slice(0, 10)}`,
@@ -91,7 +104,7 @@ export async function runFinancialVerifierEngine(params: {
             signalGroup: 'crypto-scam-indicator',
             category: 'financial-fraud',
             title: `Chainabuse scam reports matched for ${addr.currency} address`,
-            description: `${reportCount} public scam report(s) associated with ${addr.address}.`,
+            description: `${reportCount} public scam report(s) associated with ${addr.address}${categoryNote}.`,
             evidence: addr.address,
             severity: 'critical',
             weight: SIGNAL_WEIGHTS['crypto-scam-indicator'],

@@ -25,10 +25,10 @@ export class ProviderLookupError extends Error {
 
 export type FetchLike = (input: string | URL | Request, init?: RequestInit) => Promise<Response>;
 
-export async function readResponseTextBounded(
+export async function readResponseBytesBounded(
   response: Response,
   maxBytes = PROVIDER_DEFAULTS.maxResponseBytes,
-): Promise<string> {
+): Promise<Uint8Array> {
   const declaredLen = response.headers.get('content-length');
   if (declaredLen) {
     const parsedLen = Number.parseInt(declaredLen, 10);
@@ -41,14 +41,14 @@ export async function readResponseTextBounded(
   }
 
   if (!response.body) {
-    const text = await response.text();
-    if (new TextEncoder().encode(text).byteLength > maxBytes) {
+    const bytes = new Uint8Array(await response.arrayBuffer());
+    if (bytes.byteLength > maxBytes) {
       throw new ProviderLookupError(
         'oversized-response',
         'Provider response exceeded maximum allowed payload size.',
       );
     }
-    return text;
+    return bytes;
   }
 
   const reader = response.body.getReader();
@@ -77,7 +77,15 @@ export async function readResponseTextBounded(
     offset += chunk.byteLength;
   }
 
-  return new TextDecoder().decode(combined);
+  return combined;
+}
+
+export async function readResponseTextBounded(
+  response: Response,
+  maxBytes = PROVIDER_DEFAULTS.maxResponseBytes,
+): Promise<string> {
+  const bytes = await readResponseBytesBounded(response, maxBytes);
+  return new TextDecoder().decode(bytes);
 }
 
 /**
@@ -90,7 +98,7 @@ export async function executeAllowlistedProviderFetch(params: {
   timeoutMs: number;
   signal?: AbortSignal;
   fetchImpl?: FetchLike;
-}): Promise<{ status: number; bodyText: string }> {
+}): Promise<{ status: number; bodyText: string; bodyBytes: Uint8Array; contentType: string }> {
   const targetValidation = validateProviderOutboundUrl(params.endpointUrl);
   if (!targetValidation.allowed) {
     throw new ProviderLookupError(
@@ -125,8 +133,10 @@ export async function executeAllowlistedProviderFetch(params: {
       );
     }
 
-    const bodyText = await readResponseTextBounded(response);
-    return { status: response.status, bodyText };
+    const bodyBytes = await readResponseBytesBounded(response);
+    const bodyText = new TextDecoder().decode(bodyBytes);
+    const contentType = (response.headers.get('content-type') ?? '').toLowerCase();
+    return { status: response.status, bodyText, bodyBytes, contentType };
   } catch (err) {
     if (err instanceof ProviderLookupError) {
       throw err;

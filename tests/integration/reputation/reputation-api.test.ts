@@ -60,6 +60,54 @@ describe('Threat intelligence provider adapters & POST /api/reputation integrati
     expect(clean.threatCategories).toEqual([]);
   });
 
+  it('GoogleSafeBrowsingProvider decodes live application/x-protobuf responses and catches malformed wire data', async () => {
+    const targetUrl = 'https://proto-phish.example/login';
+    const exprs = buildHostSuffixPathPrefixExpressions(targetUrl);
+    const fullHashBytes = createHash('sha256').update(exprs[0]!, 'utf8').digest();
+
+    // SearchHashesResponse { full_hashes: [{ full_hash: 32B, full_hash_details: [{ threat_type: 2 (SOCIAL_ENGINEERING) }] }], cache_duration: { seconds: 300 } }
+    const detailMsg = Buffer.from([0x08, 0x02]);
+    const fullHashEntry = Buffer.concat([
+      Buffer.from([0x0a, fullHashBytes.length]),
+      fullHashBytes,
+      Buffer.from([0x12, detailMsg.length]),
+      detailMsg,
+    ]);
+    const durationMsg = Buffer.from([0x08, 0xac, 0x02]); // 300s
+    const protoPayload = Buffer.concat([
+      Buffer.from([0x0a, fullHashEntry.length]),
+      fullHashEntry,
+      Buffer.from([0x12, durationMsg.length]),
+      durationMsg,
+    ]);
+
+    const protoProvider = new GoogleSafeBrowsingProvider({
+      enabled: true,
+      apiKey: 'mock-key',
+      fetchImpl: async () =>
+        new Response(protoPayload, {
+          status: 200,
+          headers: { 'Content-Type': 'application/x-protobuf' },
+        }),
+    });
+
+    const listed = await protoProvider.lookup({ normalizedUrl: targetUrl, timeoutMs: 4000 });
+    expect(listed.status).toBe('listed');
+    expect(listed.threatCategories).toEqual(['Phishing / Social Engineering']);
+
+    const badProtoProvider = new GoogleSafeBrowsingProvider({
+      enabled: true,
+      apiKey: 'mock-key',
+      fetchImpl: async () =>
+        new Response(new Uint8Array([0x0a, 0x7f]), {
+          status: 200,
+          headers: { 'Content-Type': 'application/x-protobuf' },
+        }),
+    });
+    const invalid = await badProtoProvider.lookup({ normalizedUrl: targetUrl, timeoutMs: 4000 });
+    expect(invalid.status).toBe('error');
+  });
+
   it('UrlhausProvider handles listed, no_results, 429 rate-limit, and missing credentials honestly', async () => {
     const listedProvider = new UrlhausProvider({
       enabled: true,

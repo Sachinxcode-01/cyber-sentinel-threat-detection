@@ -7,10 +7,14 @@ const optionalSecretSchema = z
   .optional()
   .transform((v) => (isConfiguredEnvValue(v) ? normalizeEnvValue(v) : ''));
 
-const booleanFlagSchema = z
+const optionalBooleanFlagSchema = z
   .string()
   .optional()
-  .transform((val) => val?.trim().toLowerCase() === 'true');
+  .transform((val): boolean | undefined => {
+    const trimmed = val?.trim().toLowerCase();
+    if (!trimmed) return undefined;
+    return trimmed === 'true';
+  });
 
 const defaultTrueBooleanFlagSchema = z
   .string()
@@ -32,17 +36,17 @@ const boundedIntSchema = (fallback: number, min: number, max: number) =>
     });
 
 const serverEnvSchema = z.object({
-  THREAT_INTELLIGENCE_ENABLED: booleanFlagSchema,
+  THREAT_INTELLIGENCE_ENABLED: optionalBooleanFlagSchema,
   THREAT_FEEDS_LIVE_ENABLED: defaultTrueBooleanFlagSchema,
   RDAP_LOOKUP_ENABLED: defaultTrueBooleanFlagSchema,
-  GOOGLE_SAFE_BROWSING_ENABLED: booleanFlagSchema,
+  GOOGLE_SAFE_BROWSING_ENABLED: optionalBooleanFlagSchema,
   GOOGLE_SAFE_BROWSING_API_KEY: optionalSecretSchema,
   GOOGLE_SAFE_BROWSING_KEY: optionalSecretSchema,
-  URLHAUS_ENABLED: booleanFlagSchema,
+  URLHAUS_ENABLED: optionalBooleanFlagSchema,
   URLHAUS_AUTH_KEY: optionalSecretSchema,
   MALWAREBAZAAR_AUTH_KEY: optionalSecretSchema,
-  FILE_REPUTATION_ENABLED: booleanFlagSchema,
-  VIRUSTOTAL_ENABLED: booleanFlagSchema,
+  FILE_REPUTATION_ENABLED: optionalBooleanFlagSchema,
+  VIRUSTOTAL_ENABLED: optionalBooleanFlagSchema,
   VIRUSTOTAL_API_KEY: optionalSecretSchema,
   APK_MAX_FILE_SIZE_MB: boundedIntSchema(50, 1, 100),
   APK_PROCESSING_TIMEOUT_MS: boundedIntSchema(15000, 2000, 60000),
@@ -115,23 +119,41 @@ export function loadServerEnvironment(
     };
   }
 
+  const googleSafeBrowsingApiKey =
+    parsed.data.GOOGLE_SAFE_BROWSING_API_KEY || parsed.data.GOOGLE_SAFE_BROWSING_KEY;
+  const urlhausAuthKey = parsed.data.URLHAUS_AUTH_KEY;
+  const virustotalApiKey = parsed.data.VIRUSTOTAL_API_KEY;
+  const phishtankApiKey = parsed.data.PHISHTANK_API_KEY;
+
+  // Auto-enable a configured provider when its flag is omitted, while honoring explicit "false".
+  const googleSafeBrowsingEnabled =
+    parsed.data.GOOGLE_SAFE_BROWSING_ENABLED ?? googleSafeBrowsingApiKey.length > 0;
+  const urlhausEnabled = parsed.data.URLHAUS_ENABLED ?? urlhausAuthKey.length > 0;
+  const virustotalEnabled = parsed.data.VIRUSTOTAL_ENABLED ?? virustotalApiKey.length > 0;
+  const fileReputationEnabled = parsed.data.FILE_REPUTATION_ENABLED ?? virustotalEnabled;
+  const threatIntelligenceEnabled =
+    parsed.data.THREAT_INTELLIGENCE_ENABLED ??
+    (googleSafeBrowsingEnabled ||
+      urlhausEnabled ||
+      virustotalEnabled ||
+      phishtankApiKey.length > 0);
+
   return {
-    threatIntelligenceEnabled: parsed.data.THREAT_INTELLIGENCE_ENABLED,
+    threatIntelligenceEnabled,
     threatFeedsLiveEnabled: parsed.data.THREAT_FEEDS_LIVE_ENABLED,
     rdapLookupEnabled: parsed.data.RDAP_LOOKUP_ENABLED,
-    googleSafeBrowsingEnabled: parsed.data.GOOGLE_SAFE_BROWSING_ENABLED,
-    googleSafeBrowsingApiKey:
-      parsed.data.GOOGLE_SAFE_BROWSING_API_KEY || parsed.data.GOOGLE_SAFE_BROWSING_KEY,
-    urlhausEnabled: parsed.data.URLHAUS_ENABLED,
-    urlhausAuthKey: parsed.data.URLHAUS_AUTH_KEY,
-    malwarebazaarAuthKey: parsed.data.MALWAREBAZAAR_AUTH_KEY || parsed.data.URLHAUS_AUTH_KEY,
-    fileReputationEnabled: parsed.data.FILE_REPUTATION_ENABLED,
-    virustotalEnabled: parsed.data.VIRUSTOTAL_ENABLED,
-    virustotalApiKey: parsed.data.VIRUSTOTAL_API_KEY,
+    googleSafeBrowsingEnabled,
+    googleSafeBrowsingApiKey,
+    urlhausEnabled,
+    urlhausAuthKey,
+    malwarebazaarAuthKey: parsed.data.MALWAREBAZAAR_AUTH_KEY || urlhausAuthKey,
+    fileReputationEnabled,
+    virustotalEnabled,
+    virustotalApiKey,
     apkMaxFileSizeMb: parsed.data.APK_MAX_FILE_SIZE_MB,
     apkProcessingTimeoutMs: parsed.data.APK_PROCESSING_TIMEOUT_MS,
     fileReputationTimeoutMs: parsed.data.FILE_REPUTATION_TIMEOUT_MS,
-    phishtankApiKey: parsed.data.PHISHTANK_API_KEY,
+    phishtankApiKey,
     alienvaultOtxApiKey: parsed.data.ALIENVAULT_OTX_API_KEY,
     chainabuseApiKey: parsed.data.CHAINABUSE_API_KEY,
     requestTimeoutMs: parsed.data.REPUTATION_REQUEST_TIMEOUT_MS,

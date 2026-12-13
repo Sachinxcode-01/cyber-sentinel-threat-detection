@@ -48,7 +48,7 @@ export function getAssistantServerConfig(
     gemini: {
       configured: Boolean(geminiKey),
       apiKey: geminiKey,
-      model: readOptionalEnvValue(envSource, 'GEMINI_MODEL') ?? 'gemini-2.5-flash',
+      model: readOptionalEnvValue(envSource, 'GEMINI_MODEL') ?? 'gemini-flash-latest',
     },
     openai: {
       configured: Boolean(openaiKey),

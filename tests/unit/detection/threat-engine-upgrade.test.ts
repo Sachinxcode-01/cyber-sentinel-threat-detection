@@ -144,4 +144,31 @@ describe('Multi-layered Threat Detection Engine upgrade', () => {
     expect(json.success).toBe(true);
     expect(json.data.items.length).toBeGreaterThan(0);
   });
+
+  it('flags crypto addresses from Chainabuse top-level array responses', async () => {
+    vi.stubEnv('CHAINABUSE_API_KEY', 'mock-chainabuse-key');
+    try {
+      const mockFetch = vi.fn(async (input: string | URL | Request) => {
+        if (String(input).includes('api.chainabuse.com/v0/reports')) {
+          return new Response(
+            JSON.stringify([{ id: 'rep_1', scamCategory: 'Phishing' }]),
+            { status: 200, headers: { 'Content-Type': 'application/json' } },
+          );
+        }
+        return new Response('{}', { status: 404 });
+      });
+
+      const res = await runDeepThreatScan(
+        'Send USDT to 0xdead00000000000000000000000000000000beef now.',
+        { fetchImpl: mockFetch },
+      );
+      expect(res.success).toBe(true);
+      if (res.success) {
+        expect(res.data.findings.some((f) => f.ruleId === 'FIN-CHAINABUSE-001')).toBe(true);
+        expect(res.data.extractedIocs?.cryptoAddresses[0]?.flagged).toBe(true);
+      }
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
 });

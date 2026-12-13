@@ -21,6 +21,159 @@ const THREAT_TYPE_LABELS: Record<string, string> = {
   POTENTIALLY_HARMFUL_APPLICATION: 'Potentially Harmful Application',
 };
 
+const PROTOBUF_THREAT_TYPES: Record<number, string> = {
+  1: 'MALWARE',
+  2: 'SOCIAL_ENGINEERING',
+  3: 'UNWANTED_SOFTWARE',
+  4: 'POTENTIALLY_HARMFUL_APPLICATION',
+};
+
+function readProtobufVarint(bytes: Uint8Array, start: number): { value: number; next: number } {
+  let result = 0;
+  let multiplier = 1;
+  let pos = start;
+  while (pos < bytes.length) {
+    const byte = bytes[pos]!;
+    pos += 1;
+    result += (byte & 0x7f) * multiplier;
+    if ((byte & 0x80) === 0) {
+      return { value: result, next: pos };
+    }
+    multiplier *= 128;
+    if (pos - start > 10) {
+      throw new Error('Protobuf varint overflow');
+    }
+  }
+  throw new Error('Truncated protobuf varint');
+}
+
+function skipProtobufField(bytes: Uint8Array, pos: number, wireType: number): number {
+  if (wireType === 0) {
+    return readProtobufVarint(bytes, pos).next;
+  }
+  if (wireType === 1) {
+    if (pos + 8 > bytes.length) throw new Error('Truncated 64-bit protobuf field');
+    return pos + 8;
+  }
+  if (wireType === 2) {
+    const { value: len, next } = readProtobufVarint(bytes, pos);
+    if (next + len > bytes.length) throw new Error('Truncated length-delimited protobuf field');
+    return next + len;
+  }
+  if (wireType === 5) {
+    if (pos + 4 > bytes.length) throw new Error('Truncated 32-bit protobuf field');
+    return pos + 4;
+  }
+  throw new Error(`Unsupported protobuf wire type: ${wireType}`);
+}
+
+function decodeFullHashDetailProto(bytes: Uint8Array): string | null {
+  let pos = 0;
+  let threatType: string | null = null;
+  while (pos < bytes.length) {
+    const tag = readProtobufVarint(bytes, pos);
+    pos = tag.next;
+    const field = tag.value >>> 3;
+    const wire = tag.value & 7;
+    if (field === 1 && wire === 0) {
+      const val = readProtobufVarint(bytes, pos);
+      pos = val.next;
+      threatType = PROTOBUF_THREAT_TYPES[val.value] ?? null;
+    } else {
+      pos = skipProtobufField(bytes, pos, wire);
+    }
+  }
+  return threatType;
+}
+
+function decodeFullHashProto(bytes: Uint8Array): {
+  fullHash: string;
+  fullHashDetails: Array<{ threatType: string }>;
+} | null {
+  let pos = 0;
+  let fullHash = '';
+  const fullHashDetails: Array<{ threatType: string }> = [];
+  while (pos < bytes.length) {
+    const tag = readProtobufVarint(bytes, pos);
+    pos = tag.next;
+    const field = tag.value >>> 3;
+    const wire = tag.value & 7;
+    if (field === 1 && wire === 2) {
+      const len = readProtobufVarint(bytes, pos);
+      pos = len.next;
+      if (pos + len.value > bytes.length) throw new Error('Truncated fullHash bytes');
+      fullHash = Buffer.from(bytes.subarray(pos, pos + len.value)).toString('base64');
+      pos += len.value;
+    } else if (field === 2 && wire === 2) {
+      const len = readProtobufVarint(bytes, pos);
+      pos = len.next;
+      if (pos + len.value > bytes.length) throw new Error('Truncated fullHashDetail message');
+      const threatType = decodeFullHashDetailProto(bytes.subarray(pos, pos + len.value));
+      if (threatType) {
+        fullHashDetails.push({ threatType });
+      }
+      pos += len.value;
+    } else {
+      pos = skipProtobufField(bytes, pos, wire);
+    }
+  }
+  return fullHash ? { fullHash, fullHashDetails } : null;
+}
+
+function decodeDurationSecondsProto(bytes: Uint8Array): string | undefined {
+  let pos = 0;
+  let seconds = 0;
+  while (pos < bytes.length) {
+    const tag = readProtobufVarint(bytes, pos);
+    pos = tag.next;
+    const field = tag.value >>> 3;
+    const wire = tag.value & 7;
+    if (field === 1 && wire === 0) {
+      const val = readProtobufVarint(bytes, pos);
+      pos = val.next;
+      seconds = val.value;
+    } else {
+      pos = skipProtobufField(bytes, pos, wire);
+    }
+  }
+  return seconds > 0 ? `${seconds}s` : undefined;
+}
+
+/**
+ * Decodes Google Safe Browsing API v5 `SearchHashesResponse` protobuf wire bytes
+ * into the JSON shape validated by `googleSafeBrowsingV5ResponseSchema`.
+ */
+function decodeSafeBrowsingV5Protobuf(bytes: Uint8Array): unknown {
+  let pos = 0;
+  const fullHashes: Array<{ fullHash: string; fullHashDetails: Array<{ threatType: string }> }> = [];
+  let cacheDuration: string | undefined;
+
+  while (pos < bytes.length) {
+    const tag = readProtobufVarint(bytes, pos);
+    pos = tag.next;
+    const field = tag.value >>> 3;
+    const wire = tag.value & 7;
+    if (field === 1 && wire === 2) {
+      const len = readProtobufVarint(bytes, pos);
+      pos = len.next;
+      if (pos + len.value > bytes.length) throw new Error('Truncated fullHashes entry');
+      const entry = decodeFullHashProto(bytes.subarray(pos, pos + len.value));
+      if (entry) fullHashes.push(entry);
+      pos += len.value;
+    } else if (field === 2 && wire === 2) {
+      const len = readProtobufVarint(bytes, pos);
+      pos = len.next;
+      if (pos + len.value > bytes.length) throw new Error('Truncated cacheDuration entry');
+      cacheDuration = decodeDurationSecondsProto(bytes.subarray(pos, pos + len.value));
+      pos += len.value;
+    } else {
+      pos = skipProtobufField(bytes, pos, wire);
+    }
+  }
+
+  return { fullHashes, cacheDuration };
+}
+
 function parseProtobufDurationMs(duration?: string): number {
   if (!duration) return PROVIDER_DEFAULTS.googleDefaultTtlMs;
   const match = /^(\d+(?:\.\d+)?)s$/i.exec(duration.trim());
@@ -127,12 +280,12 @@ export class GoogleSafeBrowsingProvider implements ReputationProvider {
     const endpointUrl = `${PROVIDER_ENDPOINTS.googleSafeBrowsingV5HashesSearch}?${query}`;
 
     try {
-      const { status, bodyText } = await executeAllowlistedProviderFetch({
+      const { status, bodyText, bodyBytes, contentType } = await executeAllowlistedProviderFetch({
         endpointUrl,
         init: {
           method: 'GET',
           headers: {
-            Accept: 'application/json',
+            Accept: 'application/x-protobuf, application/json',
             'X-Goog-Api-Key': this.apiKey,
             'User-Agent': 'CyberSentinel/0.3.0',
           },
@@ -190,8 +343,16 @@ export class GoogleSafeBrowsingProvider implements ReputationProvider {
       }
 
       let rawJson: unknown;
+      const trimmedText = bodyText.trimStart();
+      const isJsonPayload =
+        contentType.includes('application/json') ||
+        (!contentType.includes('protobuf') &&
+          (trimmedText.startsWith('{') || trimmedText.startsWith('[')));
+
       try {
-        rawJson = JSON.parse(bodyText);
+        rawJson = isJsonPayload
+          ? JSON.parse(bodyText)
+          : decodeSafeBrowsingV5Protobuf(bodyBytes);
       } catch {
         return {
           providerId: this.id,
@@ -203,7 +364,9 @@ export class GoogleSafeBrowsingProvider implements ReputationProvider {
           scope: this.scope,
           limitations: this.baseLimitations(),
           attribution: 'Google Safe Browsing API v5',
-          statusDetail: 'Provider returned invalid JSON.',
+          statusDetail: isJsonPayload
+            ? 'Provider returned invalid JSON.'
+            : 'Provider returned invalid Safe Browsing v5 protobuf response.',
         };
       }
 

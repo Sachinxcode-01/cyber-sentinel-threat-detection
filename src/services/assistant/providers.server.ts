@@ -39,28 +39,37 @@ export async function callGeminiProvider(
     throw new Error('GEMINI_NOT_CONFIGURED');
   }
 
-  const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(cfg.model)}:generateContent`;
-  const res = await fetch(endpoint, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      'x-goog-api-key': cfg.apiKey,
-    },
-    signal: mergeTimeoutSignal(signal),
-    body: JSON.stringify({
-      systemInstruction: {
-        parts: [{ text: `${SYSTEM_PROMPT}\n${systemContext}` }],
+  const requestGemini = async (model: string) => {
+    const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
+    return fetch(endpoint, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-goog-api-key': cfg.apiKey!,
       },
-      contents: messages.map((m) => ({
-        role: m.role === 'assistant' ? 'model' : 'user',
-        parts: [{ text: m.content }],
-      })),
-      generationConfig: {
-        temperature: 0.2,
-        maxOutputTokens: 700,
-      },
-    }),
-  });
+      signal: mergeTimeoutSignal(signal),
+      body: JSON.stringify({
+        systemInstruction: {
+          parts: [{ text: `${SYSTEM_PROMPT}\n${systemContext}` }],
+        },
+        contents: messages.map((m) => ({
+          role: m.role === 'assistant' ? 'model' : 'user',
+          parts: [{ text: m.content }],
+        })),
+        generationConfig: {
+          temperature: 0.2,
+          maxOutputTokens: 700,
+        },
+      }),
+    });
+  };
+
+  let activeModel = cfg.model;
+  let res = await requestGemini(activeModel);
+  if (res.status === 404 && activeModel !== 'gemini-flash-latest') {
+    activeModel = 'gemini-flash-latest';
+    res = await requestGemini(activeModel);
+  }
 
   if (!res.ok) {
     throw new Error(`GEMINI_HTTP_${res.status}`);
@@ -78,7 +87,7 @@ export async function callGeminiProvider(
     throw new Error('GEMINI_EMPTY_RESPONSE');
   }
 
-  return { provider: 'gemini', model: cfg.model, reply };
+  return { provider: 'gemini', model: activeModel, reply };
 }
 
 export async function callOpenAIProvider(
