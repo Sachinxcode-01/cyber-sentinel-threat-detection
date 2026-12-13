@@ -28,6 +28,20 @@
 
 ---
 
+## Product Walkthrough
+
+<p align="center">
+  <a href="public/videos/cybersentinel-showcase.mp4" title="Watch full 1080p MP4 walkthrough with audio">
+    <img src="public/videos/cybersentinel-showcase.gif" alt="CyberSentinel — Continuous 30-second threat detection walkthrough" width="100%" />
+  </a>
+</p>
+
+<p align="center">
+  <sub>Continuous 30-second loop &bull; Click the preview above for the full <code>1920&times;1080</code> MP4 with audio (<code>public/videos/cybersentinel-showcase.mp4</code>)</sub>
+</p>
+
+---
+
 ## Overview
 
 **CyberSentinel** (`v0.4.0`) helps everyday citizens, students, working professionals, and senior citizens inspect suspicious emails, SMS messages, WhatsApp chats, deceptive URLs, coercive **"digital arrest"** impersonation attempts, and risky mobile applications with transparent, indicator-based risk scoring (`0–100`) and optional, explicitly consented threat intelligence.
@@ -214,8 +228,12 @@ cyber-sentinel/
 │   ├── geo/
 │   │   └── world-land-dots.json      # Geographic coordinates for 3D dot-matrix globe
 │   ├── icons/                        # Favicon & PWA PNG icon sizes
-│   └── manifest/
-│       └── site.webmanifest          # PWA manifest
+│   ├── manifest/
+│   │   └── site.webmanifest          # PWA manifest
+│   └── videos/
+│       ├── cybersentinel-showcase.mp4  # 30s 1080p CyberSentinel walkthrough video
+│       ├── cybersentinel-showcase.gif  # Continuous-loop GIF for GitHub README playback
+│       └── cybersentinel-poster.jpg    # Frame-0 poster image for web video playback
 ├── src/
 │   ├── app/                          # App Router pages, (workspace) shell, OG/Twitter metadata & API routes
 │   ├── components/                   # Branding, charts, dashboard, 3D globe, layout, navigation, risk, scanner, telemetry & UI

@@ -52,7 +52,7 @@ const nextConfig: NextConfig = {
         headers: securityHeaders,
       },
       {
-        source: '/(icons|branding|geo|manifest)/:path*',
+        source: '/(icons|branding|geo|manifest|videos)/:path*',
         headers: [
           {
             key: 'Cache-Control',

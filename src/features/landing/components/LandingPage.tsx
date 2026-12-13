@@ -21,6 +21,7 @@ import { HeroSection } from '@/features/landing/sections/HeroSection';
 import { HowItWorksSection } from '@/features/landing/sections/HowItWorksSection';
 import { InteractiveDemoSection } from '@/features/landing/sections/InteractiveDemoSection';
 import { MethodologySection } from '@/features/landing/sections/MethodologySection';
+import { PlatformShowcaseSection } from '@/features/landing/sections/PlatformShowcaseSection';
 import { PrivacySecuritySection } from '@/features/landing/sections/PrivacySecuritySection';
 import { ProblemSection } from '@/features/landing/sections/ProblemSection';
 import { ProjectOverviewSection } from '@/features/landing/sections/ProjectOverviewSection';
@@ -72,6 +73,7 @@ export function LandingPage({ initialUser = null }: LandingPageProps) {
             <ThreatOverviewSection />
             <ProblemSection />
             <ProjectOverviewSection />
+            <PlatformShowcaseSection />
             <InteractiveDemoSection />
             <HowItWorksSection />
             <FeaturesSection />
