@@ -31,3 +31,4 @@ supabase/.temp/
 # Generated / IDE / Build Artifacts
 tsconfig.tsbuildinfo
 .code-review-graph/
+.hyperframes/

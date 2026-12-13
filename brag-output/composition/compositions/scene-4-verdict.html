@@ -1,0 +1,503 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Scene 4 — Explainable Risk Gauge & 6-Axis Radar</title>
+  </head>
+  <body>
+    <template>
+      <style>
+        @font-face {
+          font-family: "Geist";
+          src: url("assets/fonts/Geist-Regular.woff2") format("woff2");
+          font-weight: 400;
+        }
+        @font-face {
+          font-family: "Geist";
+          src: url("assets/fonts/Geist-Medium.woff2") format("woff2");
+          font-weight: 500;
+        }
+        @font-face {
+          font-family: "Geist";
+          src: url("assets/fonts/Geist-SemiBold.woff2") format("woff2");
+          font-weight: 600;
+        }
+        @font-face {
+          font-family: "Geist";
+          src: url("assets/fonts/Geist-Bold.woff2") format("woff2");
+          font-weight: 700;
+        }
+        @font-face {
+          font-family: "Geist Mono";
+          src: url("assets/fonts/GeistMono-Medium.woff2") format("woff2");
+          font-weight: 500;
+        }
+
+        * {
+          box-sizing: border-box;
+          margin: 0;
+          padding: 0;
+        }
+
+        #root {
+          position: absolute;
+          inset: 0;
+          overflow: hidden;
+          font-family: "Geist", sans-serif;
+          color: #fbfbfb;
+          background: transparent;
+        }
+
+        .s4-clip {
+          position: absolute;
+          inset: 0;
+          overflow: hidden;
+        }
+
+        .s4-stage {
+          position: absolute;
+          inset: 0;
+          padding: 68px 92px;
+          display: flex;
+          flex-direction: column;
+          justify-content: center;
+          gap: 28px;
+        }
+
+        .s4-header {
+          display: flex;
+          align-items: flex-end;
+          justify-content: space-between;
+        }
+
+        .s4-kicker {
+          font-family: "Geist Mono", monospace;
+          font-size: 16px;
+          font-weight: 500;
+          letter-spacing: 0.1em;
+          color: #37e5db;
+          text-transform: uppercase;
+        }
+
+        .s4-title {
+          margin-top: 8px;
+          font-size: 52px;
+          font-weight: 600;
+          letter-spacing: -0.03em;
+          color: #fbfbfb;
+        }
+
+        .s4-title-accent {
+          color: #ef4444;
+        }
+
+        .s4-export-row {
+          display: flex;
+          gap: 12px;
+        }
+
+        .s4-btn {
+          padding: 10px 18px;
+          border-radius: 8px;
+          border: 1px solid #1e3b3e;
+          background: #0d1d1f;
+          font-family: "Geist Mono", monospace;
+          font-size: 15px;
+          color: #37e5db;
+        }
+
+        .s4-grid {
+          display: grid;
+          grid-template-columns: 1.05fr 1fr;
+          gap: 28px;
+        }
+
+        .s4-card {
+          border-radius: 14px;
+          border: 1px solid #1c292b;
+          background: linear-gradient(180deg, rgba(14, 23, 25, 0.96) 0%, rgba(9, 14, 16, 0.98) 100%);
+          padding: 32px;
+          display: flex;
+          flex-direction: column;
+          justify-content: space-between;
+          gap: 20px;
+        }
+
+        .s4-gauge-row {
+          display: flex;
+          align-items: center;
+          gap: 32px;
+        }
+
+        .s4-verdict-badge {
+          display: inline-flex;
+          align-items: center;
+          gap: 8px;
+          padding: 6px 14px;
+          border-radius: 6px;
+          border: 1px solid #7f1d1d;
+          background: #2b1215;
+          font-family: "Geist Mono", monospace;
+          font-size: 14px;
+          font-weight: 600;
+          color: #fecaca;
+          letter-spacing: 0.05em;
+        }
+
+        .s4-verdict-title {
+          margin-top: 12px;
+          font-size: 30px;
+          font-weight: 600;
+          color: #fbfbfb;
+        }
+
+        .s4-verdict-note {
+          margin-top: 8px;
+          font-size: 16px;
+          line-height: 1.45;
+          color: #a6b4b6;
+        }
+
+        .s4-contrib-list {
+          display: flex;
+          flex-direction: column;
+          gap: 12px;
+        }
+
+        .s4-contrib-item {
+          display: flex;
+          flex-direction: column;
+          gap: 6px;
+        }
+
+        .s4-contrib-top {
+          display: flex;
+          justify-content: space-between;
+          font-size: 15px;
+          color: #dce4e5;
+        }
+
+        .s4-contrib-weight {
+          font-family: "Geist Mono", monospace;
+          color: #37e5db;
+        }
+
+        .s4-bar-track {
+          height: 8px;
+          border-radius: 999px;
+          background: #111e20;
+          overflow: hidden;
+        }
+
+        .s4-bar-fill {
+          height: 100%;
+          border-radius: 999px;
+          background: linear-gradient(90deg, #19c0ba 0%, #f97316 70%, #ef4444 100%);
+          transform-origin: left center;
+        }
+
+        .s4-radar-wrap {
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          justify-content: center;
+        }
+
+        .s4-emergency {
+          border-radius: 10px;
+          border: 1px solid #5b2327;
+          background: #1b0d10;
+          padding: 16px 22px;
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 16px;
+        }
+
+        .s4-em-title {
+          font-size: 17px;
+          font-weight: 600;
+          color: #fecaca;
+        }
+
+        .s4-em-sub {
+          font-size: 14px;
+          color: #e2b4b8;
+          margin-top: 3px;
+        }
+
+        .s4-em-pill {
+          padding: 9px 16px;
+          border-radius: 8px;
+          background: #ef4444;
+          color: #020607;
+          font-family: "Geist Mono", monospace;
+          font-size: 15px;
+          font-weight: 700;
+          white-space: nowrap;
+        }
+      </style>
+
+      <div id="root" data-composition-id="scene-4-verdict" data-width="1920" data-height="1080">
+        <div
+          id="s4-clip"
+          class="s4-clip clip"
+          data-start="0"
+          data-duration="5.45"
+          data-track-index="0"
+        >
+          <div id="s4-stage" class="s4-stage">
+            <div class="s4-header">
+              <div>
+                <p id="s4-kicker" class="s4-kicker">Centralized Scoring · Signal Deduplication</p>
+                <h2 id="s4-title" class="s4-title">
+                  0–100 Risk Index. <span class="s4-title-accent">Zero Guesswork.</span>
+                </h2>
+              </div>
+              <div id="s4-exports" class="s4-export-row">
+                <span class="s4-btn">Export Sanitized JSON</span>
+                <span class="s4-btn">Export PDF Report</span>
+              </div>
+            </div>
+
+            <div class="s4-grid">
+              <!-- Left: Gauge + Deduplicated Contributions -->
+              <section id="s4-left" class="s4-card">
+                <div class="s4-gauge-row">
+                  <svg viewBox="0 0 240 240" width="230" height="230" aria-label="Risk score 88 out of 100">
+                    <circle cx="120" cy="120" r="96" fill="none" stroke="#152325" stroke-width="14" />
+                    <circle
+                      id="s4-gauge-arc"
+                      cx="120"
+                      cy="120"
+                      r="96"
+                      fill="none"
+                      stroke="#EF4444"
+                      stroke-width="14"
+                      stroke-linecap="round"
+                      stroke-dasharray="603.19"
+                      stroke-dashoffset="603.19"
+                      transform="rotate(-90 120 120)"
+                    />
+                    <text
+                      id="s4-gauge-val"
+                      x="120"
+                      y="124"
+                      text-anchor="middle"
+                      fill="#FBFBFB"
+                      font-family="Geist Mono, monospace"
+                      font-size="56"
+                      font-weight="700"
+                    >
+                      0
+                    </text>
+                    <text
+                      x="120"
+                      y="156"
+                      text-anchor="middle"
+                      fill="#A6B4B6"
+                      font-family="Geist Mono, monospace"
+                      font-size="14"
+                    >
+                      / 100 RISK INDEX
+                    </text>
+                  </svg>
+
+                  <div>
+                    <span class="s4-verdict-badge">CRITICAL RISK · 80–100</span>
+                    <h3 class="s4-verdict-title">Coercive Digital Arrest Pattern</h3>
+                    <p class="s4-verdict-note">
+                      Indicator-based risk assessment (not fraud probability). Repeated signal
+                      groups are capped so scores cannot be inflated.
+                    </p>
+                  </div>
+                </div>
+
+                <div class="s4-contrib-list">
+                  <div class="s4-contrib-item">
+                    <div class="s4-contrib-top">
+                      <span>Authority Impersonation + Arrest Threat</span>
+                      <span class="s4-contrib-weight">+45 capped</span>
+                    </div>
+                    <div class="s4-bar-track">
+                      <div id="s4-b1" class="s4-bar-fill" style="width: 90%"></div>
+                    </div>
+                  </div>
+                  <div class="s4-contrib-item">
+                    <div class="s4-contrib-top">
+                      <span>Coercive Payment Handle Demand (UPI)</span>
+                      <span class="s4-contrib-weight">+25 capped</span>
+                    </div>
+                    <div class="s4-bar-track">
+                      <div id="s4-b2" class="s4-bar-fill" style="width: 78%"></div>
+                    </div>
+                  </div>
+                  <div class="s4-contrib-item">
+                    <div class="s4-contrib-top">
+                      <span>Deceptive Domain Structure + Combo Bonus</span>
+                      <span class="s4-contrib-weight">+18 applied</span>
+                    </div>
+                    <div class="s4-bar-track">
+                      <div id="s4-b3" class="s4-bar-fill" style="width: 64%"></div>
+                    </div>
+                  </div>
+                </div>
+              </section>
+
+              <!-- Right: 6-Axis Threat Radar + Emergency Action -->
+              <section id="s4-right" class="s4-card">
+                <div class="s4-radar-wrap">
+                  <svg viewBox="-80 0 620 350" width="620" height="340" aria-label="6-Axis Threat Vector Radar">
+                    <defs>
+                      <linearGradient id="s4-radar-fill" x1="0" y1="0" x2="1" y2="1">
+                        <stop offset="0%" stop-color="#37E5DB" stop-opacity="0.38" />
+                        <stop offset="100%" stop-color="#EF4444" stop-opacity="0.24" />
+                      </linearGradient>
+                    </defs>
+                    <!-- Concentric radar rings -->
+                    <circle cx="230" cy="175" r="38" fill="none" stroke="#1A3437" stroke-width="1" />
+                    <circle cx="230" cy="175" r="76" fill="none" stroke="#1A3437" stroke-width="1" />
+                    <circle cx="230" cy="175" r="115" fill="none" stroke="#1F3E42" stroke-width="1.2" />
+
+                    <!-- 6 radial axes -->
+                    <line x1="230" y1="175" x2="230" y2="60" stroke="#1B3336" stroke-width="1" />
+                    <line x1="230" y1="175" x2="330" y2="118" stroke="#1B3336" stroke-width="1" />
+                    <line x1="230" y1="175" x2="330" y2="232" stroke="#1B3336" stroke-width="1" />
+                    <line x1="230" y1="175" x2="230" y2="290" stroke="#1B3336" stroke-width="1" />
+                    <line x1="230" y1="175" x2="130" y2="232" stroke="#1B3336" stroke-width="1" />
+                    <line x1="230" y1="175" x2="130" y2="118" stroke="#1B3336" stroke-width="1" />
+
+                    <!-- Animated threat polygon -->
+                    <polygon
+                      id="s4-radar-poly"
+                      points="230,90 315,126 322,228 230,275 186,200 144,125"
+                      fill="url(#s4-radar-fill)"
+                      stroke="#37E5DB"
+                      stroke-width="2.2"
+                      stroke-linejoin="round"
+                    />
+
+                    <!-- Axis labels -->
+                    <text x="230" y="40" text-anchor="middle" fill="#E6EBEB" font-size="14" font-weight="500">
+                      Authority (94%)
+                    </text>
+                    <text x="342" y="116" text-anchor="start" fill="#E6EBEB" font-size="14" font-weight="500">
+                      Coercion (88%)
+                    </text>
+                    <text x="342" y="242" text-anchor="start" fill="#E6EBEB" font-size="14" font-weight="500">
+                      URL Deception (84%)
+                    </text>
+                    <text x="230" y="318" text-anchor="middle" fill="#E6EBEB" font-size="14" font-weight="500">
+                      Phishing (76%)
+                    </text>
+                    <text x="118" y="242" text-anchor="end" fill="#A6B4B6" font-size="14" font-weight="500">
+                      Malicious App (18%)
+                    </text>
+                    <text x="118" y="116" text-anchor="end" fill="#E6EBEB" font-size="14" font-weight="500">
+                      Social Eng. (86%)
+                    </text>
+                  </svg>
+                </div>
+
+                <div id="s4-emergency" class="s4-emergency">
+                  <div>
+                    <div class="s4-em-title">Immediate Safety Guidance Triggered</div>
+                    <div class="s4-em-sub">
+                      Real authorities never conduct video-call arrests or escrow transfers.
+                    </div>
+                  </div>
+                  <span class="s4-em-pill">Helpline 1930 · cybercrime.gov.in</span>
+                </div>
+              </section>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <script>
+        (function () {
+          "use strict";
+          window.__timelines = window.__timelines || {};
+          var tl = gsap.timeline({ paused: true });
+
+          var circumference = 603.19;
+          var targetScore = 88;
+          var targetOffset = circumference * (1 - targetScore / 100);
+          var gaugeState = { val: 0 };
+          var valEl = document.getElementById("s4-gauge-val");
+
+          tl.fromTo(
+            "#s4-stage",
+            { opacity: 0, filter: "blur(8px)" },
+            { opacity: 1, filter: "blur(0px)", duration: 0.25, ease: "power3.out" },
+            0
+          );
+
+          tl.fromTo(
+            ["#s4-left", "#s4-right"],
+            { opacity: 0, y: 18 },
+            { opacity: 1, y: 0, duration: 0.35, stagger: 0.1, ease: "power3.out" },
+            0.12
+          );
+
+          // Gauge sweep locks cleanly before 4.36s local (17.47s global strong cue — beat-locked: 17.47s)
+          tl.fromTo(
+            "#s4-gauge-arc",
+            { strokeDashoffset: circumference },
+            { strokeDashoffset: targetOffset, duration: 1.65, ease: "expo.out" },
+            0.4
+          );
+          tl.to(
+            gaugeState,
+            {
+              val: targetScore,
+              duration: 1.65,
+              ease: "expo.out",
+              onUpdate: function () {
+                if (valEl) valEl.textContent = String(Math.round(gaugeState.val));
+              },
+            },
+            0.4
+          );
+
+          // Radar polygon unfolds radially
+          tl.fromTo(
+            "#s4-radar-poly",
+            { scale: 0.25, opacity: 0, svgOrigin: "230 175" },
+            { scale: 1, opacity: 1, svgOrigin: "230 175", duration: 1.4, ease: "expo.out" },
+            0.55
+          );
+
+          // Contribution bars fill
+          var bars = ["#s4-b1", "#s4-b2", "#s4-b3"];
+          for (var b = 0; b < bars.length; b++) {
+            tl.fromTo(
+              bars[b],
+              { scaleX: 0 },
+              { scaleX: 1, duration: 0.5, ease: "power3.out" },
+              0.9 + b * 0.18
+            );
+          }
+
+          // Emergency action bar lands near 2.7s local
+          tl.fromTo(
+            "#s4-emergency",
+            { opacity: 0, y: 12 },
+            { opacity: 1, y: 0, duration: 0.32, ease: "power3.out" },
+            1.85
+          );
+
+          // Dip-cut out at 5.45s local (18.56s global strong cue)
+          tl.fromTo(
+            "#s4-stage",
+            { opacity: 1 },
+            { opacity: 0.08, duration: 0.22, ease: "power2.in", immediateRender: false },
+            5.21
+          );
+
+          window.__timelines["scene-4-verdict"] = tl;
+        })();
+      </script>
+    </template>
+  </body>
+</html>
