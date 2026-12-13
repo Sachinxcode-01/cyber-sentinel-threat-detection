@@ -1,0 +1,452 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Scene 3 — Zero-Fetch URL Anatomy & Evidence</title>
+  </head>
+  <body>
+    <template>
+      <style>
+        @font-face {
+          font-family: "Geist";
+          src: url("assets/fonts/Geist-Regular.woff2") format("woff2");
+          font-weight: 400;
+        }
+        @font-face {
+          font-family: "Geist";
+          src: url("assets/fonts/Geist-Medium.woff2") format("woff2");
+          font-weight: 500;
+        }
+        @font-face {
+          font-family: "Geist";
+          src: url("assets/fonts/Geist-SemiBold.woff2") format("woff2");
+          font-weight: 600;
+        }
+        @font-face {
+          font-family: "Geist Mono";
+          src: url("assets/fonts/GeistMono-Regular.woff2") format("woff2");
+          font-weight: 400;
+        }
+        @font-face {
+          font-family: "Geist Mono";
+          src: url("assets/fonts/GeistMono-Medium.woff2") format("woff2");
+          font-weight: 500;
+        }
+
+        * {
+          box-sizing: border-box;
+          margin: 0;
+          padding: 0;
+        }
+
+        #root {
+          position: absolute;
+          inset: 0;
+          overflow: hidden;
+          font-family: "Geist", sans-serif;
+          color: #fbfbfb;
+          background: transparent;
+        }
+
+        .s3-clip {
+          position: absolute;
+          inset: 0;
+          overflow: hidden;
+        }
+
+        .s3-stage {
+          position: absolute;
+          inset: 0;
+          padding: 72px 92px;
+          display: flex;
+          flex-direction: column;
+          justify-content: center;
+          gap: 32px;
+        }
+
+        .s3-header {
+          display: flex;
+          align-items: flex-end;
+          justify-content: space-between;
+          gap: 24px;
+        }
+
+        .s3-kicker {
+          font-family: "Geist Mono", monospace;
+          font-size: 16px;
+          font-weight: 500;
+          letter-spacing: 0.1em;
+          color: #37e5db;
+          text-transform: uppercase;
+        }
+
+        .s3-title {
+          margin-top: 8px;
+          font-size: 54px;
+          font-weight: 600;
+          letter-spacing: -0.03em;
+          color: #fbfbfb;
+          display: flex;
+          gap: 16px;
+        }
+
+        .s3-title-word {
+          display: inline-block;
+        }
+
+        .s3-safe-badge {
+          padding: 10px 18px;
+          border-radius: 8px;
+          border: 1px solid #1e3b3e;
+          background: #0a1719;
+          font-family: "Geist Mono", monospace;
+          font-size: 15px;
+          color: #37e5db;
+        }
+
+        .s3-grid {
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+          gap: 28px;
+        }
+
+        .s3-card {
+          border-radius: 14px;
+          border: 1px solid #1c292b;
+          background: linear-gradient(180deg, rgba(14, 23, 25, 0.96) 0%, rgba(9, 14, 16, 0.98) 100%);
+          padding: 32px;
+          display: flex;
+          flex-direction: column;
+          gap: 22px;
+        }
+
+        .s3-card-head {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+        }
+
+        .s3-card-label {
+          font-size: 20px;
+          font-weight: 600;
+          color: #e6ebeb;
+        }
+
+        .s3-card-meta {
+          font-family: "Geist Mono", monospace;
+          font-size: 13px;
+          color: #9fb0b2;
+        }
+
+        /* URL Anatomy tokens */
+        .s3-url-tokens {
+          display: flex;
+          flex-wrap: wrap;
+          align-items: center;
+          gap: 10px;
+          padding: 22px;
+          border-radius: 10px;
+          border: 1px solid #18282a;
+          background: #050a0c;
+          font-family: "Geist Mono", monospace;
+          font-size: 22px;
+        }
+
+        .s3-tok-proto {
+          padding: 7px 12px;
+          border-radius: 6px;
+          border: 1px solid #1d3538;
+          background: #0b191b;
+          color: #b4c1c3;
+        }
+
+        .s3-tok-sub {
+          padding: 7px 12px;
+          border-radius: 6px;
+          border: 1px solid #594715;
+          background: #211b09;
+          color: #fde047;
+        }
+
+        .s3-tok-reg {
+          padding: 7px 12px;
+          border-radius: 6px;
+          border: 1.5px solid #ef4444;
+          background: #2b1215;
+          color: #fecaca;
+          font-weight: 600;
+        }
+
+        .s3-tok-path {
+          padding: 7px 12px;
+          border-radius: 6px;
+          border: 1px solid #1c292b;
+          background: #0b1113;
+          color: #b4c1c3;
+        }
+
+        .s3-dl {
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+          gap: 16px;
+        }
+
+        .s3-dl-item {
+          padding: 14px 16px;
+          border-radius: 8px;
+          border: 1px solid #172628;
+          background: #070e10;
+        }
+
+        .s3-dt {
+          font-size: 13px;
+          color: #9fb0b2;
+        }
+
+        .s3-dd {
+          margin-top: 6px;
+          font-family: "Geist Mono", monospace;
+          font-size: 17px;
+          color: #fbfbfb;
+        }
+
+        .s3-dd-warn {
+          color: #fca5a5;
+        }
+
+        /* Evidence Highlighted Text */
+        .s3-evidence-text {
+          padding: 24px;
+          border-radius: 10px;
+          border: 1px solid #182628;
+          background: #050a0c;
+          font-family: "Geist Mono", monospace;
+          font-size: 20px;
+          line-height: 1.65;
+          color: #dde4e4;
+        }
+
+        .s3-mark-crit {
+          padding: 2px 8px;
+          border-radius: 4px;
+          background: rgba(239, 68, 68, 0.24);
+          border-bottom: 2px solid #ef4444;
+          color: #fecaca;
+        }
+
+        .s3-mark-high {
+          padding: 2px 8px;
+          border-radius: 4px;
+          background: rgba(249, 115, 22, 0.22);
+          border-bottom: 2px solid #f97316;
+          color: #ffedd5;
+        }
+
+        .s3-mark-caut {
+          padding: 2px 8px;
+          border-radius: 4px;
+          background: rgba(234, 179, 8, 0.2);
+          border-bottom: 2px solid #eab308;
+          color: #fef08a;
+        }
+
+        .s3-tags {
+          display: flex;
+          flex-wrap: wrap;
+          gap: 10px;
+        }
+
+        .s3-tag {
+          padding: 8px 14px;
+          border-radius: 7px;
+          font-family: "Geist Mono", monospace;
+          font-size: 14px;
+          font-weight: 500;
+        }
+
+        .s3-tag-crit {
+          border: 1px solid #7f1d1d;
+          background: #231013;
+          color: #fecaca;
+        }
+
+        .s3-tag-high {
+          border: 1px solid #7c2d12;
+          background: #24130a;
+          color: #fed7aa;
+        }
+
+        .s3-tag-cyan {
+          border: 1px solid #1e3b3e;
+          background: #0b1b1d;
+          color: #37e5db;
+        }
+      </style>
+
+      <div id="root" data-composition-id="scene-3-evidence" data-width="1920" data-height="1080">
+        <div
+          id="s3-clip"
+          class="s3-clip clip"
+          data-start="0"
+          data-duration="4.37"
+          data-track-index="0"
+        >
+          <div id="s3-stage" class="s3-stage">
+            <div class="s3-header">
+              <div>
+                <p id="s3-kicker" class="s3-kicker">Explainable Evidence · Zero Blind Trust</p>
+                <h2 class="s3-title">
+                  <span class="s3-title-word" id="s3-tw1">Every</span>
+                  <span class="s3-title-word" id="s3-tw2">indicator</span>
+                  <span class="s3-title-word" id="s3-tw3">isolated</span>
+                  <span class="s3-title-word" id="s3-tw4">and</span>
+                  <span class="s3-title-word" id="s3-tw5" style="color: #37e5db">explained.</span>
+                </h2>
+              </div>
+              <span id="s3-safe" class="s3-safe-badge">
+                Links are non-clickable and never fetched
+              </span>
+            </div>
+
+            <div class="s3-grid">
+              <!-- Left: URL Anatomy -->
+              <section id="s3-card-left" class="s3-card">
+                <div class="s3-card-head">
+                  <h3 class="s3-card-label">Interactive URL Anatomy (Defanged)</h3>
+                  <span class="s3-card-meta">WHATWG + tldts + UTS #39</span>
+                </div>
+
+                <div class="s3-url-tokens">
+                  <span id="s3-u1" class="s3-tok-proto">hxxps://</span>
+                  <span id="s3-u2" class="s3-tok-sub">sbi-kyc.</span>
+                  <span id="s3-u3" class="s3-tok-reg">paypa1-verify.xyz</span>
+                  <span id="s3-u4" class="s3-tok-path">/auth/login?session=[REDACTED]</span>
+                </div>
+
+                <div class="s3-dl">
+                  <div class="s3-dl-item">
+                    <div class="s3-dt">Registrable Domain</div>
+                    <div class="s3-dd s3-dd-warn">paypa1-verify.xyz (Typosquat)</div>
+                  </div>
+                  <div class="s3-dl-item">
+                    <div class="s3-dt">Spoofed Subdomain</div>
+                    <div class="s3-dd">sbi-kyc (Brand framing)</div>
+                  </div>
+                  <div class="s3-dl-item">
+                    <div class="s3-dt">Query Token Hygiene</div>
+                    <div class="s3-dd">session=[REDACTED]</div>
+                  </div>
+                  <div class="s3-dl-item">
+                    <div class="s3-dt">Remote Fetch Policy</div>
+                    <div class="s3-dd" style="color: #37e5db">Zero Crawl · Inert Text</div>
+                  </div>
+                </div>
+              </section>
+
+              <!-- Right: React-Safe Evidence Highlight -->
+              <section id="s3-card-right" class="s3-card">
+                <div class="s3-card-head">
+                  <h3 class="s3-card-label">Inspected Content &amp; Highlighted Evidence</h3>
+                  <span class="s3-card-meta">Plain-Text Span Mapping</span>
+                </div>
+
+                <div class="s3-evidence-text">
+                  &ldquo;<span id="s3-m1" class="s3-mark-crit">URGENT TRAI &amp; CBI Notice</span>:
+                  Case #CBI-2026-8472.
+                  <span id="s3-m2" class="s3-mark-high">Stay on video call</span> and transfer Rs.
+                  25,000 to UPI
+                  <span id="s3-m3" class="s3-mark-crit">cbi.escrow-verify@ybl</span> via
+                  <span id="s3-m4" class="s3-mark-caut">hxxps://sbi-kyc.paypa1-verify.xyz</span
+                  >&rdquo;
+                </div>
+
+                <div id="s3-tags" class="s3-tags">
+                  <span class="s3-tag s3-tag-crit">Authority Impersonation</span>
+                  <span class="s3-tag s3-tag-crit">Escrow UPI Coercion</span>
+                  <span class="s3-tag s3-tag-high">Video-Call Isolation</span>
+                  <span class="s3-tag s3-tag-cyan">Deceptive Typosquat URL</span>
+                </div>
+              </section>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <script>
+        (function () {
+          "use strict";
+          window.__timelines = window.__timelines || {};
+          var tl = gsap.timeline({ paused: true });
+
+          // Stage arrival on strong cue (8.74s global = 0s local)
+          tl.fromTo(
+            "#s3-stage",
+            { opacity: 0, scale: 0.96, filter: "blur(8px)" },
+            { opacity: 1, scale: 1, filter: "blur(0px)", duration: 0.25, ease: "power3.out" },
+            0
+          );
+
+          // Kicker + per-word blur-in title
+          tl.fromTo(
+            "#s3-kicker",
+            { opacity: 0, y: -8 },
+            { opacity: 1, y: 0, duration: 0.25, ease: "power3.out" },
+            0.05
+          );
+          var tWords = ["#s3-tw1", "#s3-tw2", "#s3-tw3", "#s3-tw4", "#s3-tw5"];
+          for (var i = 0; i < tWords.length; i++) {
+            tl.fromTo(
+              tWords[i],
+              { opacity: 0, filter: "blur(8px)" },
+              { opacity: 1, filter: "blur(0px)", duration: 0.16, ease: "power4.out" },
+              0.12 + i * 0.08
+            );
+          }
+
+          // Cards enter
+          tl.fromTo(
+            "#s3-card-left",
+            { opacity: 0, y: 20 },
+            { opacity: 1, y: 0, duration: 0.34, ease: "power3.out" },
+            0.35
+          );
+          tl.fromTo(
+            "#s3-card-right",
+            { opacity: 0, y: 20 },
+            { opacity: 1, y: 0, duration: 0.34, ease: "power3.out" },
+            0.48
+          );
+
+          // URL anatomy tokens lock left-to-right; typosquat hits at 1.09s local (9.83s global)
+          var toks = ["#s3-u1", "#s3-u2", "#s3-u3", "#s3-u4"];
+          for (var u = 0; u < toks.length; u++) {
+            tl.fromTo(
+              toks[u],
+              { opacity: 0, scale: 0.9 },
+              { opacity: 1, scale: 1, duration: 0.18, ease: "power3.out" },
+              0.68 + u * 0.18
+            );
+          }
+
+          // Evidence spans + tags pop at 2.19s local (10.93s global)
+          tl.fromTo(
+            "#s3-tags",
+            { opacity: 0, y: 10 },
+            { opacity: 1, y: 0, duration: 0.28, ease: "power3.out" },
+            2.19
+          );
+
+          // Blur-out exit at 4.37s local (13.11s global strong cue)
+          tl.fromTo(
+            "#s3-stage",
+            { opacity: 1, filter: "blur(0px)" },
+            { opacity: 0, filter: "blur(10px)", duration: 0.24, ease: "power3.in", immediateRender: false },
+            4.11
+          );
+
+          window.__timelines["scene-3-evidence"] = tl;
+        })();
+      </script>
+    </template>
+  </body>
+</html>

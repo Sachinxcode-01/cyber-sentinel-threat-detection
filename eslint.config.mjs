@@ -6,11 +6,10 @@ const eslintConfig = [
   ...nextTypescript,
   {
     ignores: [
-      'node_modules/**',
       '.agents/**',
       '.next/**',
-      '.next-ci/**',
       '.next-e2e/**',
+      '.next-phase03/**',
       '.next-phase03/**',
       'out/**',
       'build/**',
@@ -18,9 +17,6 @@ const eslintConfig = [
       'coverage/**',
       'playwright-report/**',
       'test-results/**',
-      // Vendored third-party Tesseract.js WASM/worker assets (minified).
-      // These are runtime binaries copied from node_modules, not source code.
-      'public/ocr/**',
     ],
   },
   {

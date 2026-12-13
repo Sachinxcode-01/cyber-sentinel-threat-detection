@@ -10,9 +10,17 @@ interface StaggerGroupProps {
   children: ReactNode;
   className?: string;
   stagger?: number;
+  yOffset?: number;
+  duration?: number;
 }
 
-export function StaggerGroup({ children, className, stagger = 0.055 }: StaggerGroupProps) {
+export function StaggerGroup({
+  children,
+  className,
+  stagger = 0.075,
+  yOffset = 40,
+  duration = 0.68,
+}: StaggerGroupProps) {
   const containerRef = useRef<HTMLDivElement>(null);
 
   useGSAP(
@@ -25,24 +33,24 @@ export function StaggerGroup({ children, className, stagger = 0.055 }: StaggerGr
       const mm = gsap.matchMedia();
       mm.add('(prefers-reduced-motion: no-preference)', () => {
         gsap.from(items, {
-          y: 10,
-          opacity: 0.72,
-          duration: 0.36,
+          y: yOffset,
+          opacity: 0,
+          scale: 0.96,
+          duration,
           stagger,
-          ease: 'power2.out',
+          ease: 'power3.out',
           immediateRender: false,
           clearProps: 'transform,opacity',
           scrollTrigger: {
             trigger: el,
-            start: 'top 90%',
+            start: 'top 88%',
             once: true,
           },
         });
       });
-
       return () => mm.revert();
     },
-    { scope: containerRef, dependencies: [stagger] },
+    { scope: containerRef, dependencies: [stagger, yOffset, duration] },
   );
 
   return (

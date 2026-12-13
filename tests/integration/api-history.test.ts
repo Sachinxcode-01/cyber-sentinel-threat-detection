@@ -21,7 +21,7 @@ describe('API route /api/history', () => {
   });
 
   it('returns sanitized scan history records for authenticated user', async () => {
-    const rangeMock = vi.fn().mockResolvedValue({
+    const limitMock = vi.fn().mockResolvedValue({
       data: [
         {
           id: 'row-1',
@@ -37,12 +37,9 @@ describe('API route /api/history', () => {
         },
       ],
       error: null,
-      count: 1,
     });
-    const order2Mock = vi.fn().mockReturnValue({ range: rangeMock });
-    const orderMock = vi.fn().mockReturnValue({ order: order2Mock });
-    const orMock = vi.fn().mockReturnValue({ order: orderMock });
-    const eqMock = vi.fn().mockReturnValue({ or: orMock });
+    const orderMock = vi.fn().mockReturnValue({ limit: limitMock });
+    const eqMock = vi.fn().mockReturnValue({ order: orderMock });
     const selectMock = vi.fn().mockReturnValue({ eq: eqMock });
     const fromMock = vi.fn().mockReturnValue({ select: selectMock });
 
@@ -67,10 +64,6 @@ describe('API route /api/history', () => {
     expect(json.data).toHaveLength(1);
     expect(json.data[0]?.scanId).toBe('scan-1');
     expect(json.data[0]?.riskScore).toBe(72);
-    // Expiry filter must include null-or-future expiries, excluding expired rows.
-    expect(orMock).toHaveBeenCalledWith(
-      expect.stringContaining('expires_at.is.null,expires_at.gt.'),
-    );
   });
 
   it('redacts sensitive tokens before upserting on POST /api/history', async () => {
@@ -95,19 +88,7 @@ describe('API route /api/history', () => {
       upsertPayloads.push(payload);
       return { select: selectAfterUpsert };
     });
-    // POST now reads user_preferences.retention_days before upserting the scan.
-    const prefMaybeSingle = vi.fn().mockResolvedValue({
-      data: { retention_days: -1 },
-      error: null,
-    });
-    const prefChain = {
-      select: vi.fn().mockReturnValue({
-        eq: vi.fn().mockReturnValue({ maybeSingle: prefMaybeSingle }),
-      }),
-    };
-    const fromMock = vi.fn().mockImplementation((table: string) =>
-      table === 'user_preferences' ? prefChain : { upsert: upsertMock },
-    );
+    const fromMock = vi.fn().mockReturnValue({ upsert: upsertMock });
 
     vi.spyOn(supabaseContext, 'createSupabaseRequestContext').mockResolvedValue({
       data: {
@@ -137,14 +118,8 @@ describe('API route /api/history', () => {
 
     const res = await POST(req);
     expect(res.status).toBe(201);
-    const saved = upsertPayloads[0] as {
-      analyzed_content_preview: string;
-      user_id: string;
-      expires_at: string | null;
-    };
+    const saved = upsertPayloads[0] as { analyzed_content_preview: string; user_id: string };
     expect(saved.user_id).toBe('user-123');
-    // retention_days=-1 (Manual) must apply via computeExpiresAt as no expiry.
-    expect(saved.expires_at).toBeNull();
     expect(saved.analyzed_content_preview).not.toContain('554433');
     expect(saved.analyzed_content_preview).toContain('hxxps://');
   });

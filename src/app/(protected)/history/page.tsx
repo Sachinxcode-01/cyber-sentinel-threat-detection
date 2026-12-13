@@ -1,16 +1,16 @@
 import type { Metadata } from 'next';
+import { HistoryView } from '@/components/history/HistoryView';
 import { requireAuth } from '@/core/auth/require-auth';
-import { HistoryWorkspace } from '@/features/scan-history/components/HistoryWorkspace';
 
 export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
-  title: 'Assessment History',
+  title: 'Synced Scan History',
   description:
-    'Review, organize and manage your previous cybersecurity assessments with search, filters, bookmarks and export.',
+    'Inspect sanitized threat assessment summaries synced privately to your CyberSentinel account.',
 };
 
-export default async function HistoryPage() {
+export default async function ProtectedHistoryPage() {
   await requireAuth('/history');
-  return <HistoryWorkspace />;
+  return <HistoryView />;
 }

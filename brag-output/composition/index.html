@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en" data-resolution="landscape" data-composition-variables='[
+    {"id":"color-ground","type":"color","label":"Background","default":"#020607"},
+    {"id":"color-ink","type":"color","label":"Primary Text","default":"#FBFBFB"},
+    {"id":"color-accent","type":"color","label":"Primary Accent","default":"#19C0BA"},
+    {"id":"color-accent-bright","type":"color","label":"Bright Accent","default":"#37E5DB"},
+    {"id":"font-display","type":"string","label":"Display Font","default":"Geist"}
+  ]'>
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1920, height=1080" />
+  <title>CyberSentinel — Detect. Defend. Empower.</title>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+  <script src="assets/telemetry-data.js"></script>
+  <script src="assets/globe-renderer.js"></script>
+  <style>
+    @font-face {
+      font-family: "Geist";
+      src: url("assets/fonts/Geist-Regular.woff2") format("woff2");
+      font-weight: 400;
+      font-style: normal;
+      font-display: swap;
+    }
+
+    @font-face {
+      font-family: "Geist";
+      src: url("assets/fonts/Geist-Medium.woff2") format("woff2");
+      font-weight: 500;
+      font-style: normal;
+      font-display: swap;
+    }
+
+    @font-face {
+      font-family: "Geist";
+      src: url("assets/fonts/Geist-SemiBold.woff2") format("woff2");
+      font-weight: 600;
+      font-style: normal;
+      font-display: swap;
+    }
+
+    @font-face {
+      font-family: "Geist";
+      src: url("assets/fonts/Geist-Bold.woff2") format("woff2");
+      font-weight: 700;
+      font-style: normal;
+      font-display: swap;
+    }
+
+    @font-face {
+      font-family: "Geist Mono";
+      src: url("assets/fonts/GeistMono-Regular.woff2") format("woff2");
+      font-weight: 400;
+      font-style: normal;
+      font-display: swap;
+    }
+
+    @font-face {
+      font-family: "Geist Mono";
+      src: url("assets/fonts/GeistMono-Medium.woff2") format("woff2");
+      font-weight: 500;
+      font-style: normal;
+      font-display: swap;
+    }
+
+    @font-face {
+      font-family: "Geist Mono";
+      src: url("assets/fonts/GeistMono-Bold.woff2") format("woff2");
+      font-weight: 700;
+      font-style: normal;
+      font-display: swap;
+    }
+
+    :root {
+      --color-ground: #020607;
+      --color-ink: #fbfbfb;
+      --color-accent: #19c0ba;
+      --color-accent-bright: #37e5db;
+      --font-display: "Geist", sans-serif;
+      --font-mono: "Geist Mono", monospace;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      width: 1920px;
+      height: 1080px;
+      overflow: hidden;
+      background: var(--color-ground);
+      color: var(--color-ink);
+      font-family: var(--font-display);
+    }
+
+    #root {
+      position: relative;
+      width: 1920px;
+      height: 1080px;
+      overflow: hidden;
+      background: var(--color-ground);
+    }
+
+
+      #bg-canvas {
+        position: absolute;
+        inset: 0;
+        width: 1920px;
+        height: 1080px;
+        background: radial-gradient(circle at 50% 45%,
+            rgba(18, 57, 70, 0.32) 0%,
+            rgba(6, 17, 20, 0.25) 45%,
+            rgba(2, 6, 7, 1) 82%);
+        z-index: 0;
+      }
+  </style>
+</head>
+
+<body>
+  <div id="root" data-composition-id="main" data-start="0" data-duration="30" data-width="1920"
+    data-height="1080">
+    <div id="bg-canvas" aria-hidden="true"></div>
+
+    <!-- Track 1: Back-to-back scenes aligned to strong cues (109.96 BPM) -->
+    <div id="scene-1-hook" data-composition-id="scene-1-hook" data-composition-src="compositions/scene-1-hook.html"
+      data-start="0" data-duration="4.39" data-track-index="1" data-track-kind="graphics" data-width="1920"
+      data-height="1080" style="z-index: 2"></div>
+
+    <div id="scene-2-scanner" data-composition-id="scene-2-scanner"
+      data-composition-src="compositions/scene-2-scanner.html" data-start="4.39" data-duration="4.35"
+      data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080" style="z-index: 3"></div>
+
+    <div id="scene-3-evidence" data-composition-id="scene-3-evidence"
+      data-composition-src="compositions/scene-3-evidence.html" data-start="8.74" data-duration="4.37"
+      data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080" style="z-index: 4"></div>
+
+    <div id="scene-4-verdict" data-composition-id="scene-4-verdict"
+      data-composition-src="compositions/scene-4-verdict.html" data-start="13.11" data-duration="5.45"
+      data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080" style="z-index: 5"></div>
+
+    <div id="scene-5-matrix" data-composition-id="scene-5-matrix"
+      data-composition-src="compositions/scene-5-matrix.html" data-start="18.56" data-duration="6.00"
+      data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080" style="z-index: 6"></div>
+
+    <div id="scene-6-outro" data-composition-id="scene-6-outro" data-composition-src="compositions/scene-6-outro.html"
+      data-start="24.56" data-duration="5.44" data-track-index="1" data-track-kind="graphics" data-width="1920"
+      data-height="1080" style="z-index: 7"></div>
+
+    <!-- Track 2: Driving tech music bed -->
+    <audio id="bgm-main" class="clip" data-start="0" data-duration="30" data-track-index="2" data-volume="0.78"
+      data-fade-in="0.35" data-fade-out="1.4"
+      src="assets/music/happy-beats-business-moves-vol-12-by-ende-dot-app.mp3"></audio>
+
+    <!-- Track 3: Non-overlapping low/medium HF-risk UI & impact SFX -->
+    <audio id="sfx-open-hit" class="clip" data-start="0.56" data-duration="0.4" data-track-index="3" data-volume="0.38"
+      src="assets/sfx/impact/impactSoft_medium_001.ogg"></audio>
+    <audio id="sfx-slot-1" class="clip" data-start="1.64" data-duration="0.2" data-track-index="3" data-volume="0.28"
+      src="assets/sfx/interface/click_003.ogg"></audio>
+    <audio id="sfx-slot-2" class="clip" data-start="2.73" data-duration="0.2" data-track-index="3" data-volume="0.28"
+      src="assets/sfx/interface/click_003.ogg"></audio>
+    <audio id="sfx-type-1" class="clip" data-start="5.34" data-duration="0.15" data-track-index="3" data-volume="0.22"
+      src="assets/sfx/keyboard/keypress-001.wav"></audio>
+    <audio id="sfx-type-2" class="clip" data-start="5.62" data-duration="0.15" data-track-index="3" data-volume="0.22"
+      src="assets/sfx/keyboard/keypress-002.wav"></audio>
+    <audio id="sfx-type-3" class="clip" data-start="5.90" data-duration="0.15" data-track-index="3" data-volume="0.22"
+      src="assets/sfx/keyboard/keypress-003.wav"></audio>
+    <audio id="sfx-type-4" class="clip" data-start="6.20" data-duration="0.15" data-track-index="3" data-volume="0.22"
+      src="assets/sfx/keyboard/keypress-004.wav"></audio>
+    <audio id="sfx-scan-click" class="clip" data-start="7.09" data-duration="0.2" data-track-index="3"
+      data-volume="0.42" src="assets/sfx/interface/click_003.ogg"></audio>
+    <audio id="sfx-evidence-reveal" class="clip" data-start="8.74" data-duration="0.35" data-track-index="3"
+      data-volume="0.42" src="assets/sfx/impact/impactSoft_medium_004.ogg"></audio>
+    <audio id="sfx-glitch-typosquat" class="clip" data-start="9.83" data-duration="0.2" data-track-index="3"
+      data-volume="0.26" src="assets/sfx/interface/glitch_002.ogg"></audio>
+    <audio id="sfx-evidence-lock" class="clip" data-start="10.93" data-duration="0.3" data-track-index="3"
+      data-volume="0.34" src="assets/sfx/interface/switch_007.ogg"></audio>
+    <audio id="sfx-verdict-impact" class="clip" data-start="13.11" data-duration="0.4" data-track-index="3"
+      data-volume="0.44" src="assets/sfx/impact/impactSoft_medium_001.ogg"></audio>
+    <audio id="sfx-gauge-bell" class="clip" data-start="17.47" data-duration="0.85" data-track-index="3"
+      data-volume="0.42" src="assets/sfx/impact/impactBell_heavy_000.ogg"></audio>
+    <audio id="sfx-matrix-in" class="clip" data-start="18.56" data-duration="0.35" data-track-index="3"
+      data-volume="0.38" src="assets/sfx/impact/impactSoft_medium_004.ogg"></audio>
+    <audio id="sfx-matrix-1" class="clip" data-start="19.10" data-duration="0.25" data-track-index="3"
+      data-volume="0.28" src="assets/sfx/interface/switch_007.ogg"></audio>
+    <audio id="sfx-matrix-2" class="clip" data-start="20.19" data-duration="0.25" data-track-index="3"
+      data-volume="0.28" src="assets/sfx/interface/switch_007.ogg"></audio>
+    <audio id="sfx-matrix-3" class="clip" data-start="21.28" data-duration="0.25" data-track-index="3"
+      data-volume="0.28" src="assets/sfx/interface/switch_007.ogg"></audio>
+    <audio id="sfx-matrix-4" class="clip" data-start="22.37" data-duration="0.25" data-track-index="3"
+      data-volume="0.28" src="assets/sfx/interface/switch_007.ogg"></audio>
+    <audio id="sfx-outro-hit" class="clip" data-start="24.56" data-duration="0.4" data-track-index="3"
+      data-volume="0.36" src="assets/sfx/impact/impactSoft_medium_001.ogg"></audio>
+    <audio id="sfx-outro-bell" class="clip" data-start="27.30" data-duration="1.5" data-track-index="3"
+      data-volume="0.46" src="assets/sfx/impact/impactBell_heavy_000.ogg"></audio>
+  </div>
+  <script>
+    window.__timelines = window.__timelines || {};
+    window.__timelines["main"] = gsap.timeline({ paused: true });
+  </script>
+</body>
+
+</html>

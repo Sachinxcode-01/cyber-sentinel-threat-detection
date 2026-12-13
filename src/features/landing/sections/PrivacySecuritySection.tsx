@@ -117,7 +117,10 @@ export function PrivacySecuritySection() {
           </div>
 
           {/* Right: Boundary Details & Legal Links */}
-          <div className="cs-card flex flex-col justify-between gap-4 p-5 lg:col-span-5">
+          <div
+            key={selected.id}
+            className="cs-card cs-tab-panel-enter flex flex-col justify-between gap-4 p-5 lg:col-span-5"
+          >
             <div className="space-y-3">
               <span className="cs-mono-meta text-[10.5px] uppercase tracking-wider text-[#19C0BA]">
                 Selected Privacy Boundary

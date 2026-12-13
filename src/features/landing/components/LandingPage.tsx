@@ -4,7 +4,6 @@ import { useEffect } from 'react';
 import dynamic from 'next/dynamic';
 import type { User } from '@supabase/supabase-js';
 import { CookieConsentBanner } from '@/features/legal/components/CookieConsentBanner';
-import { CyberMeshBackdrop } from '@/features/landing/animations/CyberMeshBackdrop';
 import { ScrollProgress } from '@/features/landing/animations/ScrollProgress';
 import { LandingFooter } from '@/features/landing/components/LandingFooter';
 import { LandingNavbar } from '@/features/landing/components/LandingNavbar';
@@ -22,6 +21,7 @@ import { HeroSection } from '@/features/landing/sections/HeroSection';
 import { HowItWorksSection } from '@/features/landing/sections/HowItWorksSection';
 import { InteractiveDemoSection } from '@/features/landing/sections/InteractiveDemoSection';
 import { MethodologySection } from '@/features/landing/sections/MethodologySection';
+import { PlatformShowcaseSection } from '@/features/landing/sections/PlatformShowcaseSection';
 import { PrivacySecuritySection } from '@/features/landing/sections/PrivacySecuritySection';
 import { ProblemSection } from '@/features/landing/sections/ProblemSection';
 import { ProjectOverviewSection } from '@/features/landing/sections/ProjectOverviewSection';
@@ -58,8 +58,6 @@ export function LandingPage({ initialUser = null }: LandingPageProps) {
     <SupabaseAuthProvider initialUser={initialUser}>
       <DashboardDataProvider>
         <div className="relative min-h-dvh overflow-x-clip bg-[#020607] text-[#FBFBFB]">
-          <CyberMeshBackdrop />
-
           <a
             href="#main-content"
             className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-lg focus:bg-[#19C0BA] focus:px-4 focus:py-2 focus:text-[13px] focus:font-medium focus:text-[#020607]"
@@ -75,6 +73,7 @@ export function LandingPage({ initialUser = null }: LandingPageProps) {
             <ThreatOverviewSection />
             <ProblemSection />
             <ProjectOverviewSection />
+            <PlatformShowcaseSection />
             <InteractiveDemoSection />
             <HowItWorksSection />
             <FeaturesSection />

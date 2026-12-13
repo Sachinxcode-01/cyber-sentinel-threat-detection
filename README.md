@@ -1,4 +1,3 @@
-<!-- markdownlint-disable MD033 MD041 -->
 <p align="center">
   <img src="public/branding/banner.png" alt="CyberSentinel — Cyber Security Operations Center Banner" width="100%" />
 </p>
@@ -26,7 +25,20 @@
     <a href="#documentation">Documentation</a>
   </p>
 </div>
-<!-- markdownlint-enable MD033 MD041 -->
+
+---
+
+## Product Walkthrough
+
+<p align="center">
+  <a href="public/videos/cybersentinel-showcase.mp4" title="Watch full 1080p MP4 walkthrough with audio">
+    <img src="public/videos/cybersentinel-showcase.gif" alt="CyberSentinel — Continuous 30-second threat detection walkthrough" width="100%" />
+  </a>
+</p>
+
+<p align="center">
+  <sub>Continuous 30-second loop &bull; Click the preview above for the full <code>1920&times;1080</code> MP4 with audio (<code>public/videos/cybersentinel-showcase.mp4</code>)</sub>
+</p>
 
 ---
 
@@ -56,24 +68,6 @@ Online scams—including credential phishing, lookalike domains, fraudulent law-
   - Secure `POST /api/reputation` endpoint with explicit per-lookup consent enforcement, SSRF & sensitive-URL filtering, bounded HMAC-SHA256 TTL caching, rate limiting, and zero direct fetching of user-submitted URLs.
   - Live telemetry feed integration (`GET /api/telemetry`), emergency helpline guidance (`1930` / `cybercrime.gov.in`), and dedicated `/legal`, `/privacy`, `/terms`, and `/contact` pages.
 
-## Phase 09 Capabilities — Personal Cybersecurity Workspace
-
-- **Personal Scan History (`/history`):** Authenticated users save assessment summaries to a cloud-synced PostgreSQL history store. Supports filter by scanner type, risk level, assessment status, and bookmark state; full-text search; bulk delete and delete-all; inline rename; bookmark toggle; collection assignment; and paginated sorted views. Cloud sync is opt-in via the Privacy Centre — guests cannot accidentally save data.
-- **Threat Collections (`/collections`):** Organize related assessments into named collections. Create, rename, delete, and browse collection detail pages. Add individual assessments to collections directly from the history row. Cross-user scan references are blocked at the RLS policy level.
-- **Personal Analytics (`/personal-analytics`):** Date-ranged analytics derived exclusively from the authenticated user's saved assessments: total count, high-risk and critical counts, average heuristic score, most common threat category, activity area chart, risk distribution doughnut, threat category bar chart, and scanner type breakdown.
-- **Assessment Comparison (`/history/compare`):** Side-by-side comparison of 2–3 saved assessments, accessible from individual scan detail pages or by selecting history rows.
-- **Privacy Centre (`/settings/privacy`):** Data overview (total saved assessments, bookmarks, collections), cloud history opt-in toggle, configurable retention period (7 / 30 / 90 / 365 days / until manually deleted), account data export, and delete-all history with confirmation.
-- **Database Migration `006`:** Extends `scan_history` with `scanner_type`, `title`, `assessment_status`, `is_bookmarked`, `expires_at`, and `updated_at`; adds performance indexes; extends `user_preferences` with retention/history columns; creates `threat_collections` and `collection_items` tables with full RLS; adds retention cleanup function.
-
----
-
-## Phase 08 Capabilities — Visual Security (OCR, QR & Camera)
-
-- **Visual Threat Scanner (`/scan/image`):** Select screenshots (drag-and-drop, browse, or clipboard paste) and extract text with browser-local **Tesseract.js OCR** (English, Hindi, Kannada — self-hosted under `/ocr`). Extracted text is reviewable/correctable, then analyzed by the same centralized detection and scoring engine; matched evidence highlights on the image where OCR regions map reliably. Manual brightness/contrast/rotation/threshold enhancement with exact coordinate transforms; failed recognition is reported as **inconclusive**, never as a low-risk score.
-- **Multi-Image Incident Analysis:** Several related screenshots are processed sequentially with per-image provenance; duplicate findings are deduplicated before scoring so repeats cannot inflate risk.
-- **QR Security Inspector (`/scan/qr`):** Decode QR codes from images, pasted images, live camera frames (explicit Start Camera only; microphone disabled; route-scoped `Permissions-Policy`), or manual content using ZXing (+ native BarcodeDetector where supported). Payloads are classified (URL, UPI payment, Wi-Fi, contact, email, telephone, SMS, deep link) and **remain inert** — nothing auto-opens, launches, dials, messages, joins, or pays. Website payloads run through the Phase 03 structural analyzer; UPI payloads get inert, unverified-payee inspection with refund-scam warnings; dangerous schemes (`javascript:`, `data:`, `intent:`…) are flagged.
-- **Privacy:** Images, OCR text, and camera frames never leave the browser. Sanitized JSON exports exclude raw images and unredacted payloads; URLs are defanged. See `docs/VISUAL_SECURITY.md`, `docs/OCR_ENGINE.md`, `docs/QR_SECURITY.md`, `docs/IMAGE_PRIVACY.md`, `docs/CAMERA_SECURITY.md`.
-
 ---
 
 ## Workspace Routes
@@ -93,17 +87,9 @@ Navigating to `/` automatically redirects to `/dashboard`.
 | `/scan/application` | **Application Security Inspector** | Local APK static & AXML inspection, permission combos, certificate metadata, SHA-256 & optional hash reputation |
 | `/scan/application/permissions` | **Permission Explorer** | Searchable Android `Manifest.permission` reference with sensitivity tiers & assessment selection |
 | `/scan/application/compare` | **APK Comparison** | Side-by-side browser-local APK metadata, permission, component, and certificate diff |
-| `/scan/image` | **Visual Threat Scanner** | Browser-local screenshot OCR (EN/HI/KA), text correction, evidence highlighting, multi-image analysis |
-| `/scan/qr` | **QR Security Inspector** | Inert QR decoding from image/paste/camera/manual, UPI inspection, dangerous-scheme flagging |
 | `/intelligence` | **Threat Intelligence** | Provider configuration status, consented reputation lookups, and telemetry insights |
 | `/analytics` | **Analytics** | Trend, radar, and detection-sequence analytics |
-| `/history` | **Scan History (Protected)** | Authenticated synced scan summaries with filter, search, bookmark, rename, bulk-delete, and collection assignment |
-| `/history/[scanId]` | **Assessment Detail (Protected)** | Full saved assessment snapshot with explanations, extracted URLs, and engine metadata |
-| `/history/compare` | **Compare Assessments (Protected)** | Side-by-side comparison of 2–3 saved assessments |
-| `/collections` | **Threat Collections (Protected)** | Organize related assessments into named collections |
-| `/collections/[collectionId]` | **Collection Detail (Protected)** | Browse and manage assessments within a specific collection |
-| `/personal-analytics` | **Personal Analytics (Protected)** | Date-ranged analytics derived from the user's own saved assessments |
-| `/reports` | **Saved Reports (Protected)** | Bookmarked assessments (redirects to `/history?isBookmarked=true`) |
+| `/history` | **Scan History (Protected)** | Authenticated synced scan summaries protected by RLS (redirects to `/login?next=/history` for guests) |
 | `/profile` | **My Profile (Protected)** | Authenticated identity summary, connected providers, and display name management |
 | `/settings/*` | **Settings (Protected)** | Account, Security, Privacy, and Workspace Preferences routes |
 | `/login`, `/register` | **Authentication** | Email/password and Supabase Google OAuth sign-in and registration |
@@ -133,12 +119,6 @@ Local heuristic and URL structural analysis run client-side by default with zero
 | `POST /api/contact` | Validated support/security contact form submission | `application/json`, Zod schema, `10 req / 60s` per-IP rate limit |
 | `GET / POST / DELETE /api/history` | Authenticated synced scan summary history | JWKS / `@supabase/ssr` verification, RLS-scoped queries, redaction, CSRF & `no-store` |
 | `POST /api/account/delete` | Authorized permanent account deletion | Verified session, `DELETE MY ACCOUNT` confirmation, reauth check, `SUPABASE_SECRET_KEY` admin delete |
-| `GET / PATCH /api/account/preferences` | User preference read and update (retention period, history toggle, export flag) | Verified session, Zod-validated PATCH body, `no-store` |
-| `GET /api/account/export` | Authenticated personal data export (scan history + collections as JSON) | Verified session, bounded query, sensitive fields redacted, `no-store` |
-| `GET / POST /api/collections` | List and create threat collections | Verified session, RLS-scoped, name/description length-bounded |
-| `GET / PATCH / DELETE /api/collections/[collectionId]` | Single collection read, rename, and delete | Verified session, ownership check, RLS |
-| `POST / DELETE /api/collections/[collectionId]/items` | Add or remove a scan from a collection | Verified session, UUID validation, cross-user ownership check, 409 on duplicate |
-| `GET /api/personal-analytics` | Date-ranged personal analytics summary | Verified session, `dateRange` query param, aggregate SQL, `no-store` |
 
 ---
 
@@ -248,8 +228,12 @@ cyber-sentinel/
 │   ├── geo/
 │   │   └── world-land-dots.json      # Geographic coordinates for 3D dot-matrix globe
 │   ├── icons/                        # Favicon & PWA PNG icon sizes
-│   └── manifest/
-│       └── site.webmanifest          # PWA manifest
+│   ├── manifest/
+│   │   └── site.webmanifest          # PWA manifest
+│   └── videos/
+│       ├── cybersentinel-showcase.mp4  # 30s 1080p CyberSentinel walkthrough video
+│       ├── cybersentinel-showcase.gif  # Continuous-loop GIF for GitHub README playback
+│       └── cybersentinel-poster.jpg    # Frame-0 poster image for web video playback
 ├── src/
 │   ├── app/                          # App Router pages, (workspace) shell, OG/Twitter metadata & API routes
 │   ├── components/                   # Branding, charts, dashboard, 3D globe, layout, navigation, risk, scanner, telemetry & UI
