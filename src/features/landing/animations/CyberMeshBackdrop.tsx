@@ -68,7 +68,7 @@ export function CyberMeshBackdrop() {
     let height = 0;
     let dpr = 1;
     let rafId = 0;
-    let tick = 0;
+    let animationTick = 0;
 
     let nodes = createCyberTopology(window.innerWidth < 768 ? 22 : 42);
     const pulses: CyberPulseRing[] = [
@@ -98,7 +98,7 @@ export function CyberMeshBackdrop() {
       ctx.clearRect(0, 0, width, height);
 
       if (animate) {
-        tick += 1;
+        animationTick += 1;
         for (const node of nodes) {
           node.nx += node.vx;
           node.ny += node.vy;
@@ -139,7 +139,7 @@ export function CyberMeshBackdrop() {
 
           // Travel a telemetry packet pulse along select active links
           if ((i + j) % 7 === 0 && ratio > 0.32) {
-            const t = animate ? ((tick * 0.008 + i * 0.17) % 1) : 0.45;
+            const t = animate ? ((animationTick * 0.008 + i * 0.17) % 1) : 0.45;
             const px = ax + dx * t;
             const py = ay + dy * t;
             ctx.beginPath();
