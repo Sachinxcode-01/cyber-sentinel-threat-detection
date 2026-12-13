@@ -1,0 +1,330 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Scene 5 — Six-Surface Defense Matrix</title>
+  </head>
+  <body>
+    <template>
+      <style>
+        @font-face {
+          font-family: "Geist";
+          src: url("assets/fonts/Geist-Regular.woff2") format("woff2");
+          font-weight: 400;
+        }
+        @font-face {
+          font-family: "Geist";
+          src: url("assets/fonts/Geist-Medium.woff2") format("woff2");
+          font-weight: 500;
+        }
+        @font-face {
+          font-family: "Geist";
+          src: url("assets/fonts/Geist-SemiBold.woff2") format("woff2");
+          font-weight: 600;
+        }
+        @font-face {
+          font-family: "Geist Mono";
+          src: url("assets/fonts/GeistMono-Medium.woff2") format("woff2");
+          font-weight: 500;
+        }
+
+        * {
+          box-sizing: border-box;
+          margin: 0;
+          padding: 0;
+        }
+
+        #root {
+          position: absolute;
+          inset: 0;
+          overflow: hidden;
+          font-family: "Geist", sans-serif;
+          color: #fbfbfb;
+          background: transparent;
+        }
+
+        .s5-clip {
+          position: absolute;
+          inset: 0;
+          overflow: hidden;
+        }
+
+        .s5-stage {
+          position: absolute;
+          inset: 0;
+          padding: 72px 92px;
+          display: flex;
+          flex-direction: column;
+          justify-content: center;
+          gap: 36px;
+        }
+
+        .s5-header {
+          display: flex;
+          align-items: flex-end;
+          justify-content: space-between;
+        }
+
+        .s5-kicker {
+          font-family: "Geist Mono", monospace;
+          font-size: 16px;
+          font-weight: 500;
+          letter-spacing: 0.1em;
+          color: #37e5db;
+          text-transform: uppercase;
+        }
+
+        .s5-title {
+          margin-top: 8px;
+          font-size: 56px;
+          font-weight: 600;
+          letter-spacing: -0.03em;
+          color: #fbfbfb;
+        }
+
+        .s5-title-accent {
+          color: #37e5db;
+        }
+
+        .s5-route-count {
+          padding: 10px 18px;
+          border-radius: 8px;
+          border: 1px solid #1e3b3e;
+          background: #0b1618;
+          font-family: "Geist Mono", monospace;
+          font-size: 15px;
+          color: #37e5db;
+        }
+
+        .s5-grid {
+          display: grid;
+          grid-template-columns: repeat(3, 1fr);
+          gap: 24px;
+        }
+
+        .s5-card {
+          border-radius: 14px;
+          border: 1px solid #1c292b;
+          background: linear-gradient(180deg, rgba(15, 25, 28, 0.96) 0%, rgba(9, 14, 16, 0.98) 100%);
+          padding: 30px;
+          display: flex;
+          flex-direction: column;
+          justify-content: space-between;
+          gap: 18px;
+          min-height: 252px;
+        }
+
+        .s5-card-top {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+        }
+
+        .s5-route {
+          font-family: "Geist Mono", monospace;
+          font-size: 14px;
+          color: #37e5db;
+          padding: 4px 10px;
+          border-radius: 5px;
+          border: 1px solid #1d3639;
+          background: #0a1719;
+        }
+
+        .s5-num {
+          font-family: "Geist Mono", monospace;
+          font-size: 14px;
+          color: #9fb0b2;
+        }
+
+        .s5-card-title {
+          font-size: 26px;
+          font-weight: 600;
+          letter-spacing: -0.02em;
+          color: #fbfbfb;
+        }
+
+        .s5-card-desc {
+          margin-top: 8px;
+          font-size: 16.5px;
+          line-height: 1.48;
+          color: #b4c1c3;
+        }
+
+        .s5-card-spec {
+          font-family: "Geist Mono", monospace;
+          font-size: 13.5px;
+          color: #93e7e1;
+          border-top: 1px solid #162426;
+          padding-top: 14px;
+        }
+      </style>
+
+      <div id="root" data-composition-id="scene-5-matrix" data-width="1920" data-height="1080">
+        <div
+          id="s5-clip"
+          class="s5-clip clip"
+          data-start="0"
+          data-duration="6.00"
+          data-track-index="0"
+        >
+          <div id="s5-stage" class="s5-stage">
+            <div class="s5-header">
+              <div>
+                <p class="s5-kicker">Full-Spectrum Workspace Architecture</p>
+                <h2 class="s5-title">
+                  Six Threat Surfaces. <span class="s5-title-accent">One Local Engine.</span>
+                </h2>
+              </div>
+              <span class="s5-route-count">PUBLIC GUEST MODE · ZERO LOGIN REQUIRED</span>
+            </div>
+
+            <div class="s5-grid">
+              <article id="s5-c1" class="s5-card">
+                <div>
+                  <div class="s5-card-top">
+                    <span class="s5-route">/scan/email</span>
+                    <span class="s5-num">01</span>
+                  </div>
+                  <h3 class="s5-card-title" style="margin-top: 16px">Phishing &amp; Email Security</h3>
+                  <p class="s5-card-desc">
+                    Parses RFC 5322 headers, Reply-To mismatches, reported SPF/DKIM/DMARC status,
+                    and attachment metadata locally.
+                  </p>
+                </div>
+                <div class="s5-card-spec">Zero remote pixel loading</div>
+              </article>
+
+              <article id="s5-c2" class="s5-card">
+                <div>
+                  <div class="s5-card-top">
+                    <span class="s5-route">/scan/sms · /whatsapp</span>
+                    <span class="s5-num">02</span>
+                  </div>
+                  <h3 class="s5-card-title" style="margin-top: 16px">SMS &amp; Messaging Fraud</h3>
+                  <p class="s5-card-desc">
+                    Detects KYC suspension lures, utility cut threats, task scams, and protective
+                    advisory false positives.
+                  </p>
+                </div>
+                <div class="s5-card-spec">10-dimension manipulation radar</div>
+              </article>
+
+              <article id="s5-c3" class="s5-card">
+                <div>
+                  <div class="s5-card-top">
+                    <span class="s5-route">/scan/digital-arrest</span>
+                    <span class="s5-num">03</span>
+                  </div>
+                  <h3 class="s5-card-title" style="margin-top: 16px">Digital Arrest Analyzer</h3>
+                  <p class="s5-card-desc">
+                    Flags fake CBI, police, TRAI, or customs coercion, video-call isolation, and
+                    escrow UPI demands.
+                  </p>
+                </div>
+                <div class="s5-card-spec">Instant 1930 escalation workflow</div>
+              </article>
+
+              <article id="s5-c4" class="s5-card">
+                <div>
+                  <div class="s5-card-top">
+                    <span class="s5-route">/scan/application</span>
+                    <span class="s5-num">04</span>
+                  </div>
+                  <h3 class="s5-card-title" style="margin-top: 16px">APK Static Inspector</h3>
+                  <p class="s5-card-desc">
+                    Web Worker inspects AndroidManifest.xml, spyware permission combos, certificates,
+                    and local SHA-256.
+                  </p>
+                </div>
+                <div class="s5-card-spec">Metadata only · Never executes binaries</div>
+              </article>
+
+              <article id="s5-c5" class="s5-card">
+                <div>
+                  <div class="s5-card-top">
+                    <span class="s5-route">/intelligence</span>
+                    <span class="s5-num">05</span>
+                  </div>
+                  <h3 class="s5-card-title" style="margin-top: 16px">Consent-Gated Intel</h3>
+                  <p class="s5-card-desc">
+                    Optional Google Safe Browsing v5 4-byte hash prefixes, URLhaus, and hash-only
+                    VirusTotal lookups.
+                  </p>
+                </div>
+                <div class="s5-card-spec">SSRF-filtered · Off by default</div>
+              </article>
+
+              <article id="s5-c6" class="s5-card">
+                <div>
+                  <div class="s5-card-top">
+                    <span class="s5-route">/privacy · /history</span>
+                    <span class="s5-num">06</span>
+                  </div>
+                  <h3 class="s5-card-title" style="margin-top: 16px">Privacy-First Architecture</h3>
+                  <p class="s5-card-desc">
+                    Volatile Zustand browser state resets on refresh; optional Supabase sync stores
+                    redacted summaries only.
+                  </p>
+                </div>
+                <div class="s5-card-spec">Supabase Auth + PostgreSQL RLS</div>
+              </article>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <script>
+        (function () {
+          "use strict";
+          window.__timelines = window.__timelines || {};
+          var tl = gsap.timeline({ paused: true });
+
+          tl.fromTo(
+            "#s5-stage",
+            { opacity: 0, filter: "blur(8px)" },
+            { opacity: 1, filter: "blur(0px)", duration: 0.28, ease: "power3.out" },
+            0
+          );
+
+          // beat-grid: 6 cards cascade rapidly so all 6 are readable together for >4.3s
+          var cardTimes = [0.22, 0.44, 0.66, 0.88, 1.10, 1.32];
+          for (var i = 0; i < 6; i++) {
+            tl.fromTo(
+              "#s5-c" + (i + 1),
+              { opacity: 0, y: 20, scale: 0.97 },
+              { opacity: 1, y: 0, scale: 1, duration: 0.34, ease: "power3.out" },
+              cardTimes[i]
+            );
+          }
+
+          // Audio-reactive border glow accent around strong cue 4.37s local (22.93s global)
+          var cards = ["#s5-c1", "#s5-c2", "#s5-c3", "#s5-c4", "#s5-c5", "#s5-c6"];
+          var audioPeak = window.__csSampleAudio ? window.__csSampleAudio(22.93).rms : 0.8;
+          var glowAlpha = (0.28 + audioPeak * 0.25).toFixed(2);
+          tl.fromTo(
+            cards,
+            { borderColor: "#1C292B", boxShadow: "none" },
+            {
+              borderColor: "#19C0BA",
+              boxShadow: "0 0 28px rgba(25, 192, 186, " + glowAlpha + ")",
+              duration: 0.35,
+              stagger: 0.06,
+              ease: "power2.out",
+            },
+            4.22
+          );
+
+          // Clean exit at 6.00s local (24.56s global strong cue)
+          tl.fromTo(
+            "#s5-stage",
+            { opacity: 1, scale: 1, filter: "blur(0px)" },
+            { opacity: 0, scale: 0.96, filter: "blur(10px)", duration: 0.26, ease: "power3.in", immediateRender: false },
+            5.72
+          );
+
+          window.__timelines["scene-5-matrix"] = tl;
+        })();
+      </script>
+    </template>
+  </body>
+</html>

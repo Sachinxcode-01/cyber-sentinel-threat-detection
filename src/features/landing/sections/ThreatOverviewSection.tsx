@@ -11,7 +11,7 @@ export function ThreatOverviewSection() {
     <section
       id="threat-overview"
       aria-label="Supported threat categories"
-      className="border-b border-[#111E20] bg-[#04090B]/45 py-8"
+      className="border-b border-[#111E20] bg-[#04090B]/74 py-8"
     >
       <div className="mx-auto max-w-340 px-4 md:px-8">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
@@ -38,7 +38,7 @@ export function ThreatOverviewSection() {
               onClick={() =>
                 trackLandingInteraction('feature_opened', { feature: item.id, source: 'threat_strip' })
               }
-              className="group flex flex-col justify-between rounded-lg border border-[#172629] bg-[#091012] p-3.5 transition-colors hover:border-[#19C0BA]/70 hover:bg-[#0C1719] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#19C0BA]"
+              className="cs-threat-card group flex flex-col justify-between rounded-lg border border-[#172629] bg-[#091012] p-3.5 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#19C0BA]"
             >
               <div className="flex items-center justify-between gap-2">
                 <h2 className="text-[13px] font-medium text-[#FBFBFB] group-hover:text-[#37E5DB]">

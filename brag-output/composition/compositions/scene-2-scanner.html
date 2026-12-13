@@ -1,0 +1,412 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Scene 2 — Operations Center & Unified Scanner</title>
+  </head>
+  <body>
+    <template>
+      <style>
+        @font-face {
+          font-family: "Geist";
+          src: url("assets/fonts/Geist-Regular.woff2") format("woff2");
+          font-weight: 400;
+        }
+        @font-face {
+          font-family: "Geist";
+          src: url("assets/fonts/Geist-Medium.woff2") format("woff2");
+          font-weight: 500;
+        }
+        @font-face {
+          font-family: "Geist";
+          src: url("assets/fonts/Geist-SemiBold.woff2") format("woff2");
+          font-weight: 600;
+        }
+        @font-face {
+          font-family: "Geist Mono";
+          src: url("assets/fonts/GeistMono-Regular.woff2") format("woff2");
+          font-weight: 400;
+        }
+        @font-face {
+          font-family: "Geist Mono";
+          src: url("assets/fonts/GeistMono-Medium.woff2") format("woff2");
+          font-weight: 500;
+        }
+
+        * {
+          box-sizing: border-box;
+          margin: 0;
+          padding: 0;
+        }
+
+        #root {
+          position: absolute;
+          inset: 0;
+          overflow: hidden;
+          font-family: "Geist", sans-serif;
+          color: #fbfbfb;
+          background: transparent;
+        }
+
+        .s2-clip {
+          position: absolute;
+          inset: 0;
+          overflow: hidden;
+        }
+
+        .s2-stage {
+          position: absolute;
+          inset: 0;
+          padding: 72px 96px;
+          display: flex;
+          flex-direction: column;
+          justify-content: center;
+          gap: 32px;
+        }
+
+        .s2-topbar {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+        }
+
+        .s2-brand-row {
+          display: flex;
+          align-items: center;
+          gap: 16px;
+        }
+
+        .s2-logo {
+          width: 44px;
+          height: 44px;
+        }
+
+        .s2-heading {
+          font-size: 40px;
+          font-weight: 600;
+          letter-spacing: -0.025em;
+          color: #fbfbfb;
+        }
+
+        .s2-subhead {
+          font-size: 18px;
+          color: #a6b4b6;
+          margin-top: 4px;
+        }
+
+        .s2-status-pill {
+          display: inline-flex;
+          align-items: center;
+          gap: 10px;
+          padding: 10px 18px;
+          border-radius: 8px;
+          border: 1px solid #1e3b3e;
+          background: #0b1618;
+          font-family: "Geist Mono", monospace;
+          font-size: 15px;
+          color: #37e5db;
+          letter-spacing: 0.05em;
+        }
+
+        /* Operations Center Scanner Card */
+        .s2-scanner-card {
+          position: relative;
+          border-radius: 16px;
+          border: 1.5px solid #1e3b40;
+          background: linear-gradient(180deg, rgba(14, 24, 27, 0.96) 0%, rgba(8, 14, 16, 0.98) 100%);
+          padding: 36px;
+          box-shadow: 0 24px 60px rgba(0, 0, 0, 0.72);
+        }
+
+        .s2-mode-tabs {
+          display: flex;
+          align-items: center;
+          gap: 12px;
+          margin-bottom: 24px;
+        }
+
+        .s2-tab {
+          padding: 8px 16px;
+          border-radius: 7px;
+          border: 1px solid #1c292b;
+          background: #081012;
+          font-size: 15px;
+          font-weight: 500;
+          color: #a6b4b6;
+        }
+
+        .s2-tab-active {
+          border-color: #19c0ba;
+          background: #132728;
+          color: #37e5db;
+        }
+
+        .s2-input-box {
+          min-height: 230px;
+          border-radius: 12px;
+          border: 1.5px solid #19c0ba;
+          background: #050a0c;
+          padding: 28px;
+          font-family: "Geist Mono", monospace;
+          font-size: 23px;
+          line-height: 1.55;
+          color: #e6ebeb;
+        }
+
+        .s2-caret {
+          display: inline-block;
+          width: 12px;
+          height: 26px;
+          background: #37e5db;
+          vertical-align: middle;
+          margin-left: 4px;
+        }
+
+        .s2-footer-bar {
+          margin-top: 26px;
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 24px;
+        }
+
+        .s2-privacy-note {
+          font-family: "Geist Mono", monospace;
+          font-size: 15px;
+          color: #9fb0b2;
+        }
+
+        .s2-analyze-btn {
+          position: relative;
+          display: inline-flex;
+          align-items: center;
+          gap: 12px;
+          padding: 16px 32px;
+          border-radius: 10px;
+          background: #19c0ba;
+          color: #020607;
+          font-size: 20px;
+          font-weight: 600;
+          letter-spacing: -0.01em;
+        }
+
+        /* Pipeline progress strip */
+        .s2-pipeline {
+          display: grid;
+          grid-template-columns: repeat(4, 1fr);
+          gap: 18px;
+        }
+
+        .s2-step {
+          border-radius: 10px;
+          border: 1px solid #1c292b;
+          background: #091113;
+          padding: 18px 22px;
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+        }
+
+        .s2-step-label {
+          font-family: "Geist Mono", monospace;
+          font-size: 16px;
+          font-weight: 500;
+          color: #b4c1c3;
+        }
+
+        .s2-step-badge {
+          font-family: "Geist Mono", monospace;
+          font-size: 13px;
+          padding: 4px 10px;
+          border-radius: 5px;
+          border: 1px solid #1e3b3e;
+          background: #0d1d1f;
+          color: #37e5db;
+        }
+
+        /* Synthetic cursor */
+        .s2-cursor {
+          position: absolute;
+          right: 170px;
+          bottom: 130px;
+          width: 30px;
+          height: 30px;
+          pointer-events: none;
+          z-index: 20;
+        }
+      </style>
+
+      <div id="root" data-composition-id="scene-2-scanner" data-width="1920" data-height="1080">
+        <div
+          id="s2-clip"
+          class="s2-clip clip"
+          data-start="0"
+          data-duration="4.35"
+          data-track-index="0"
+        >
+          <div id="s2-stage" class="s2-stage">
+            <div id="s2-topbar" class="s2-topbar">
+              <div class="s2-brand-row">
+                <img class="s2-logo" src="assets/brand/logo-mark.svg" alt="CyberSentinel" />
+                <div>
+                  <h1 class="s2-heading">Cyber Security Operations Center</h1>
+                  <p class="s2-subhead">
+                    Unified Threat Scanner · Pure-TypeScript Deterministic Pipeline
+                  </p>
+                </div>
+              </div>
+              <div class="s2-status-pill">
+                <span>LOCAL TRANSIENT MEMORY · ZERO UPLOAD</span>
+              </div>
+            </div>
+
+            <div id="s2-card" class="s2-scanner-card">
+              <div class="s2-mode-tabs">
+                <span class="s2-tab s2-tab-active">Auto-Detect</span>
+                <span class="s2-tab">Phishing &amp; Email</span>
+                <span class="s2-tab">URL Anatomy</span>
+                <span class="s2-tab">Digital Arrest</span>
+                <span class="s2-tab">APK Inspector</span>
+              </div>
+
+              <div class="s2-input-box">
+                <span id="s2-typed-text"></span><span id="s2-caret" class="s2-caret"></span>
+              </div>
+
+              <div class="s2-footer-bar">
+                <span class="s2-privacy-note">
+                  Fictional sample preset · URLs are defanged and never fetched
+                </span>
+                <div id="s2-btn" class="s2-analyze-btn">
+                  <span>Analyze Threat</span>
+                  <span>→</span>
+                </div>
+              </div>
+
+              <svg
+                id="s2-cursor"
+                class="s2-cursor"
+                viewBox="0 0 28 28"
+                aria-hidden="true"
+                data-layout-ignore
+              >
+                <path
+                  d="M4 3L22 12L14 14.5L11.5 22.5L4 3Z"
+                  fill="#FBFBFB"
+                  stroke="#020607"
+                  stroke-width="2"
+                  stroke-linejoin="round"
+                />
+              </svg>
+            </div>
+
+            <div class="s2-pipeline">
+              <div id="s2-p1" class="s2-step">
+                <span class="s2-step-label">01 · Input Validation</span>
+                <span class="s2-step-badge">PASS</span>
+              </div>
+              <div id="s2-p2" class="s2-step">
+                <span class="s2-step-label">02 · Channel &amp; Rules</span>
+                <span class="s2-step-badge">40+ GROUPS</span>
+              </div>
+              <div id="s2-p3" class="s2-step">
+                <span class="s2-step-label">03 · URL &amp; IoC Parser</span>
+                <span class="s2-step-badge">DEFANGED</span>
+              </div>
+              <div id="s2-p4" class="s2-step">
+                <span class="s2-step-label">04 · Deduplicated Score</span>
+                <span class="s2-step-badge">0–100 INDEX</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <script>
+        (function () {
+          "use strict";
+          window.__timelines = window.__timelines || {};
+          var tl = gsap.timeline({ paused: true });
+
+          var FULL_TEXT =
+            "URGENT TRAI & CBI Notice: Case #CBI-2026-8472. Stay on video call and transfer Rs. 25,000 to UPI cbi.escrow-verify@ybl via https://sbi-kyc.paypa1-verify.xyz/auth/login immediately.";
+          var typedEl = document.getElementById("s2-typed-text");
+          var typeState = { len: 0 };
+
+          function renderTyped() {
+            if (typedEl) {
+              typedEl.textContent = FULL_TEXT.slice(0, Math.round(typeState.len));
+            }
+          }
+          renderTyped();
+
+          // Whip-in arrival matching Scene 1 exit
+          tl.fromTo(
+            "#s2-stage",
+            { opacity: 0, x: 70, filter: "blur(8px)" },
+            { opacity: 1, x: 0, filter: "blur(0px)", duration: 0.28, ease: "power3.out" },
+            0
+          );
+
+          // Live typing stream (0.45s -> 2.30s local; matches keypress SFX 0.95s-1.81s)
+          tl.to(
+            typeState,
+            {
+              len: FULL_TEXT.length,
+              duration: 1.85,
+              ease: "none",
+              onUpdate: renderTyped,
+            },
+            0.45
+          );
+
+          // Cursor glides onto "Analyze Threat" button and clicks at 2.70s local (7.09s global)
+          tl.fromTo(
+            "#s2-cursor",
+            { opacity: 0, x: -240, y: -120 },
+            { opacity: 1, x: 0, y: 80, duration: 0.45, ease: "power2.inOut" },
+            2.2
+          );
+          tl.fromTo(
+            "#s2-btn",
+            { scale: 1 },
+            { scale: 0.95, duration: 0.08, ease: "power2.in" },
+            2.68
+          );
+          tl.fromTo(
+            "#s2-btn",
+            { scale: 0.95 },
+            { scale: 1, duration: 0.14, ease: "power3.out", immediateRender: false },
+            2.76
+          );
+
+          // Pipeline stages illuminate sequentially after click
+          var steps = ["#s2-p1", "#s2-p2", "#s2-p3", "#s2-p4"];
+          for (var i = 0; i < steps.length; i++) {
+            tl.fromTo(
+              steps[i],
+              { opacity: 0.38, borderColor: "#1C292B" },
+              {
+                opacity: 1,
+                borderColor: "#19C0BA",
+                duration: 0.2,
+                ease: "power2.out",
+              },
+              2.84 + i * 0.24
+            );
+          }
+
+          // Zoom-blur transition into Evidence Inspector at 4.35s local (8.74s global strong cue)
+          tl.fromTo(
+            "#s2-stage",
+            { opacity: 1, scale: 1, filter: "blur(0px)" },
+            { opacity: 0, scale: 1.06, filter: "blur(10px)", duration: 0.26, ease: "power3.in", immediateRender: false },
+            4.08
+          );
+
+          window.__timelines["scene-2-scanner"] = tl;
+        })();
+      </script>
+    </template>
+  </body>
+</html>

@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Scene 6 — Brand Outro & Stack Signature</title>
+  </head>
+  <body>
+    <template>
+      <style>
+        @font-face {
+          font-family: "Geist";
+          src: url("assets/fonts/Geist-Regular.woff2") format("woff2");
+          font-weight: 400;
+        }
+        @font-face {
+          font-family: "Geist";
+          src: url("assets/fonts/Geist-Medium.woff2") format("woff2");
+          font-weight: 500;
+        }
+        @font-face {
+          font-family: "Geist";
+          src: url("assets/fonts/Geist-SemiBold.woff2") format("woff2");
+          font-weight: 600;
+        }
+        @font-face {
+          font-family: "Geist";
+          src: url("assets/fonts/Geist-Bold.woff2") format("woff2");
+          font-weight: 700;
+        }
+        @font-face {
+          font-family: "Geist Mono";
+          src: url("assets/fonts/GeistMono-Medium.woff2") format("woff2");
+          font-weight: 500;
+        }
+
+        * {
+          box-sizing: border-box;
+          margin: 0;
+          padding: 0;
+        }
+
+        #root {
+          position: absolute;
+          inset: 0;
+          overflow: hidden;
+          font-family: "Geist", sans-serif;
+          color: #fbfbfb;
+          background: transparent;
+        }
+
+        .s6-clip {
+          position: absolute;
+          inset: 0;
+          overflow: hidden;
+        }
+
+        .s6-stage {
+          position: absolute;
+          inset: 0;
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          justify-content: center;
+        }
+
+        .s6-globe-bg {
+          position: absolute;
+          inset: 0;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          opacity: 0.42;
+          pointer-events: none;
+        }
+
+        .s6-center {
+          position: relative;
+          z-index: 2;
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          text-align: center;
+          padding: 48px 72px;
+          border-radius: 20px;
+          border: 1px solid rgba(28, 41, 43, 0.85);
+          background: radial-gradient(
+            circle at 50% 30%,
+            rgba(11, 23, 25, 0.92) 0%,
+            rgba(3, 8, 10, 0.96) 100%
+          );
+          box-shadow: 0 30px 80px rgba(0, 0, 0, 0.78);
+        }
+
+        .s6-logo {
+          width: 108px;
+          height: 108px;
+        }
+
+        .s6-wordmark {
+          margin-top: 26px;
+          font-size: 92px;
+          font-weight: 600;
+          letter-spacing: -0.035em;
+          line-height: 1.04;
+          color: #fbfbfb;
+          display: flex;
+        }
+
+        .s6-char {
+          display: inline-block;
+        }
+
+        .s6-tagline {
+          margin-top: 22px;
+          display: flex;
+          align-items: center;
+          gap: 18px;
+          font-size: 36px;
+          font-weight: 500;
+          letter-spacing: -0.015em;
+          color: #37e5db;
+        }
+
+        .s6-tag-word {
+          display: inline-block;
+        }
+
+        .s6-stack {
+          margin-top: 34px;
+          padding: 12px 24px;
+          border-radius: 9px;
+          border: 1px solid #1e3b3e;
+          background: #081315;
+          font-family: "Geist Mono", monospace;
+          font-size: 16px;
+          letter-spacing: 0.06em;
+          color: #b4c1c3;
+          text-transform: uppercase;
+        }
+      </style>
+
+      <div id="root" data-composition-id="scene-6-outro" data-width="1920" data-height="1080">
+        <div
+          id="s6-clip"
+          class="s6-clip clip"
+          data-start="0"
+          data-duration="5.44"
+          data-track-index="0"
+        >
+          <div id="s6-stage" class="s6-stage">
+            <div class="s6-globe-bg" data-layout-ignore>
+              <canvas id="s6-globe" width="900" height="900"></canvas>
+            </div>
+
+            <div id="s6-center" class="s6-center">
+              <img
+                id="s6-logo"
+                class="s6-logo"
+                src="assets/brand/logo-mark.svg"
+                alt="CyberSentinel emblem"
+              />
+
+              <h1 class="s6-wordmark" aria-label="CyberSentinel">
+                <span class="s6-char">C</span><span class="s6-char">y</span><span class="s6-char">b</span
+                ><span class="s6-char">e</span><span class="s6-char">r</span
+                ><span class="s6-char" style="color: #37e5db">S</span><span class="s6-char">e</span
+                ><span class="s6-char">n</span><span class="s6-char">t</span
+                ><span class="s6-char">i</span><span class="s6-char">n</span
+                ><span class="s6-char">e</span><span class="s6-char">l</span>
+              </h1>
+
+              <div class="s6-tagline">
+                <span id="s6-t1" class="s6-tag-word">Detect.</span>
+                <span id="s6-t2" class="s6-tag-word">Defend.</span>
+                <span id="s6-t3" class="s6-tag-word">Empower.</span>
+              </div>
+
+              <div id="s6-stack" class="s6-stack">
+                Next.js 16 · TypeScript · Pure-TS Detection Engine · Local-First
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <script>
+        (function () {
+          "use strict";
+          window.__timelines = window.__timelines || {};
+          var tl = gsap.timeline({ paused: true });
+          var globeCanvas = document.getElementById("s6-globe");
+          var globeState = { t: 0 };
+
+          function drawOutroGlobe(t) {
+            if (window.__csRenderGlobe && globeCanvas) {
+              window.__csRenderGlobe(globeCanvas, 6 + t, {
+                radius: 360,
+                dotSize: 1.7,
+                absTime: 24.56 + t,
+              });
+            }
+          }
+          drawOutroGlobe(0);
+
+          tl.to(
+            globeState,
+            {
+              t: 5.44,
+              duration: 5.44,
+              ease: "none",
+              onUpdate: function () {
+                drawOutroGlobe(globeState.t);
+              },
+            },
+            0
+          );
+
+          tl.fromTo(
+            "#s6-center",
+            { opacity: 0, scale: 0.94, filter: "blur(8px)" },
+            { opacity: 1, scale: 1, filter: "blur(0px)", duration: 0.45, ease: "expo.out" },
+            0.08
+          );
+
+          tl.fromTo(
+            "#s6-logo",
+            { opacity: 0, scale: 0.8 },
+            { opacity: 1, scale: 1, duration: 0.45, ease: "expo.out" },
+            0.22
+          );
+
+          // Per-letter reveal of CyberSentinel
+          tl.fromTo(
+            ".s6-char",
+            { opacity: 0.15, filter: "blur(6px)" },
+            { opacity: 1, filter: "blur(0px)", duration: 0.25, stagger: 0.055, ease: "power3.out" },
+            0.55
+          );
+
+          // Tagline locks on strong cue 2.74s local (27.30s global — beat-locked: 27.30s)
+          tl.fromTo(
+            "#s6-t1",
+            { opacity: 0, filter: "blur(6px)" },
+            { opacity: 1, filter: "blur(0px)", duration: 0.22, ease: "power4.out" },
+            1.75
+          );
+          tl.fromTo(
+            "#s6-t2",
+            { opacity: 0, filter: "blur(6px)" },
+            { opacity: 1, filter: "blur(0px)", duration: 0.22, ease: "power4.out" },
+            2.15
+          );
+          tl.fromTo(
+            "#s6-t3",
+            { opacity: 0, filter: "blur(6px)" },
+            { opacity: 1, filter: "blur(0px)", duration: 0.26, ease: "power4.out" },
+            2.74
+          );
+
+          tl.fromTo(
+            "#s6-stack",
+            { opacity: 0, y: 10 },
+            { opacity: 1, y: 0, duration: 0.3, ease: "power3.out" },
+            2.88
+          );
+
+          // Hold dead-still from 3.18s -> 5.44s local (27.74s -> 30.00s global)
+          window.__timelines["scene-6-outro"] = tl;
+        })();
+      </script>
+    </template>
+  </body>
+</html>

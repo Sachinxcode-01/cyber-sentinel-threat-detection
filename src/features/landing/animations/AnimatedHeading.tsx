@@ -34,31 +34,32 @@ export function AnimatedHeading({
       const mm = gsap.matchMedia();
       mm.add('(prefers-reduced-motion: no-preference)', () => {
         gsap.from(targets, {
-          y: 10,
-          opacity: 0.72,
-          duration: 0.38,
-          stagger: 0.05,
-          ease: 'power2.out',
+          y: 24,
+          opacity: 0,
+          duration: 0.6,
+          stagger: 0.07,
+          ease: 'power3.out',
           immediateRender: false,
           clearProps: 'transform,opacity',
           scrollTrigger: {
             trigger: el,
-            start: 'top 90%',
+            start: 'top 88%',
             once: true,
           },
         });
 
         if (line) {
           gsap.from(line, {
-            scaleX: 0.2,
+            scaleX: 0,
             transformOrigin: align === 'center' ? 'center center' : 'left center',
-            duration: 0.5,
-            ease: 'power2.out',
+            duration: 0.65,
+            delay: 0.15,
+            ease: 'power3.out',
             immediateRender: false,
             clearProps: 'transform',
             scrollTrigger: {
               trigger: el,
-              start: 'top 90%',
+              start: 'top 88%',
               once: true,
             },
           });

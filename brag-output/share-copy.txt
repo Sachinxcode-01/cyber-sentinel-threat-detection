@@ -1,0 +1,16 @@
+CyberSentinel — Detect. Defend. Empower.
+
+Explainable, local-first threat detection built in Next.js 16 and TypeScript.
+
+Paste any suspicious message, email, UPI coercion notice, lookalike URL, or APK metadata to see every indicator isolated, explained, and scored on a deduplicated 0–100 Risk Index — without uploading private content or following live malicious links.
+
+What runs locally in your browser:
+- Interactive URL Anatomy (WHATWG URL + tldts + Unicode UTS #39 deception checks)
+- Digital Arrest & Escrow UPI Coercion Detection + 1930 Cybercrime Helpline escalation
+- Phishing & Email Header Inspector (RFC 5322, Reply-To, reported SPF/DKIM/DMARC)
+- SMS & Messaging Fraud Detector + 6-axis threat radar
+- Web Worker APK Static Inspector (permissions, certificates, local SHA-256 — zero execution)
+- Optional consent-gated threat intel (Google Safe Browsing v5 4-byte hash prefixes, URLhaus, hash-only VirusTotal)
+- Ephemeral guest sessions with zero login required, plus optional Supabase Auth + PostgreSQL RLS for redacted history
+
+Built with CyberSentinel · Open workspace architecture

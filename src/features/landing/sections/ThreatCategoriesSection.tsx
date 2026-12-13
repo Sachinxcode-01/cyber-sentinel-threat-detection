@@ -40,10 +40,10 @@ export function ThreatCategoriesSection() {
                 aria-controls={`category-panel-${tab.id}`}
                 onClick={() => setActiveId(tab.id)}
                 className={cn(
-                  'rounded-lg border px-3.5 py-2 text-[12px] font-medium transition-colors focus-visible:ring-1 focus-visible:ring-[#19C0BA] focus-visible:outline-none',
+                  'rounded-lg border px-3.5 py-2 text-[12px] font-medium transition-all duration-200 focus-visible:ring-1 focus-visible:ring-[#19C0BA] focus-visible:outline-none',
                   active
-                    ? 'border-[#19C0BA] bg-[#132728] text-[#37E5DB]'
-                    : 'border-[#1C292B] bg-[#0A1113] text-[#9A9E9F] hover:border-[#244347] hover:text-[#FBFBFB]',
+                    ? 'border-[#19C0BA] bg-[#132728] text-[#37E5DB] shadow-[0_0_12px_rgba(25,192,186,0.2)]'
+                    : 'border-[#1C292B] bg-[#0A1113] text-[#9A9E9F] hover:border-[#244347] hover:text-[#FBFBFB] hover:shadow-[0_0_8px_rgba(25,192,186,0.08)]',
                 )}
               >
                 {tab.label}
@@ -54,10 +54,11 @@ export function ThreatCategoriesSection() {
 
         {/* Active Category Details + Radar */}
         <div
+          key={activeTab.id}
           id={`category-panel-${activeTab.id}`}
           role="tabpanel"
           aria-label={activeTab.label}
-          className="cs-card grid grid-cols-1 gap-6 p-5 md:p-6 lg:grid-cols-12"
+          className="cs-card cs-tab-panel-enter grid grid-cols-1 gap-6 p-5 md:p-6 lg:grid-cols-12"
         >
           <div className="space-y-5 lg:col-span-8">
             <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[#142225] pb-4">

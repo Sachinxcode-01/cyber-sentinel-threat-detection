@@ -1,0 +1,391 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Scene 1 — Hook & CyberGlobe</title>
+  </head>
+  <body>
+    <template>
+      <style>
+        @font-face {
+          font-family: "Geist";
+          src: url("assets/fonts/Geist-Regular.woff2") format("woff2");
+          font-weight: 400;
+        }
+        @font-face {
+          font-family: "Geist";
+          src: url("assets/fonts/Geist-Medium.woff2") format("woff2");
+          font-weight: 500;
+        }
+        @font-face {
+          font-family: "Geist";
+          src: url("assets/fonts/Geist-SemiBold.woff2") format("woff2");
+          font-weight: 600;
+        }
+        @font-face {
+          font-family: "Geist";
+          src: url("assets/fonts/Geist-Bold.woff2") format("woff2");
+          font-weight: 700;
+        }
+        @font-face {
+          font-family: "Geist Mono";
+          src: url("assets/fonts/GeistMono-Medium.woff2") format("woff2");
+          font-weight: 500;
+        }
+
+        * {
+          box-sizing: border-box;
+          margin: 0;
+          padding: 0;
+        }
+
+        #root {
+          position: absolute;
+          inset: 0;
+          overflow: hidden;
+          font-family: "Geist", sans-serif;
+          color: #fbfbfb;
+          background: transparent;
+        }
+
+        .s1-clip {
+          position: absolute;
+          inset: 0;
+          overflow: hidden;
+        }
+
+        .s1-stage {
+          position: absolute;
+          inset: 0;
+          padding: 96px 110px;
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 48px;
+        }
+
+        /* Subtle HUD corner reticles */
+        .s1-reticle {
+          position: absolute;
+          width: 28px;
+          height: 28px;
+          border-color: rgba(25, 192, 186, 0.45);
+          border-style: solid;
+          pointer-events: none;
+        }
+        .s1-r-tl { top: 48px; left: 56px; border-width: 2px 0 0 2px; }
+        .s1-r-tr { top: 48px; right: 56px; border-width: 2px 2px 0 0; }
+        .s1-r-bl { bottom: 48px; left: 56px; border-width: 0 0 2px 2px; }
+        .s1-r-br { bottom: 48px; right: 56px; border-width: 0 2px 2px 0; }
+
+        .s1-left {
+          width: 920px;
+          z-index: 2;
+        }
+
+        .s1-eyebrow {
+          display: inline-flex;
+          align-items: center;
+          gap: 12px;
+          padding: 10px 18px;
+          border-radius: 8px;
+          border: 1px solid #1b3538;
+          background: #081315;
+          font-family: "Geist Mono", monospace;
+          font-size: 16px;
+          font-weight: 500;
+          letter-spacing: 0.08em;
+          color: #37e5db;
+          text-transform: uppercase;
+        }
+
+        .s1-eyebrow-dot {
+          width: 8px;
+          height: 8px;
+          border-radius: 999px;
+          background: #37e5db;
+        }
+
+        .s1-hero-lines {
+          margin-top: 34px;
+          display: flex;
+          flex-direction: column;
+          gap: 4px;
+        }
+
+        .s1-hero-line {
+          font-size: 96px;
+          font-weight: 600;
+          line-height: 1.04;
+          letter-spacing: -0.035em;
+          color: #fbfbfb;
+          display: flex;
+          gap: 22px;
+        }
+
+        .s1-hero-line-accent {
+          color: #37e5db;
+        }
+
+        .s1-word {
+          display: inline-block;
+        }
+
+        /* Kinetic slot-swap sentence (zero reflow via grid cell stacking) */
+        .s1-swap-row {
+          margin-top: 36px;
+          display: flex;
+          align-items: baseline;
+          gap: 12px;
+          font-size: 34px;
+          font-weight: 500;
+          letter-spacing: -0.02em;
+          color: #c8d4d6;
+        }
+
+        .s1-swap-slot {
+          display: inline-grid;
+          overflow: hidden;
+          vertical-align: baseline;
+          padding: 2px 14px 4px;
+          border-radius: 8px;
+          border: 1px solid #1e3b3e;
+          background: #0b181a;
+          color: #37e5db;
+        }
+
+        .s1-swap-word {
+          grid-area: 1 / 1;
+          width: max-content;
+          justify-self: center;
+          font-family: "Geist Mono", monospace;
+          font-size: 28px;
+          font-weight: 500;
+        }
+
+        .s1-sub {
+          margin-top: 28px;
+          font-size: 22px;
+          line-height: 1.45;
+          color: #a6b4b6;
+          max-width: 760px;
+        }
+
+        .s1-right {
+          position: relative;
+          width: 760px;
+          height: 760px;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          flex-shrink: 0;
+        }
+
+        .s1-orbit-svg {
+          position: absolute;
+          inset: 0;
+          width: 760px;
+          height: 760px;
+          pointer-events: none;
+        }
+
+        #s1-globe {
+          width: 720px;
+          height: 720px;
+          display: block;
+        }
+      </style>
+
+      <div id="root" data-composition-id="scene-1-hook" data-width="1920" data-height="1080">
+        <div
+          id="s1-clip"
+          class="s1-clip clip"
+          data-start="0"
+          data-duration="4.39"
+          data-track-index="0"
+        >
+          <div id="s1-stage" class="s1-stage">
+            <div class="s1-reticle s1-r-tl" data-layout-ignore></div>
+            <div class="s1-reticle s1-r-tr" data-layout-ignore></div>
+            <div class="s1-reticle s1-r-bl" data-layout-ignore></div>
+            <div class="s1-reticle s1-r-br" data-layout-ignore></div>
+
+            <div class="s1-left">
+              <div id="s1-eyebrow" class="s1-eyebrow">
+                <span class="s1-eyebrow-dot"></span>
+                <span>CyberSentinel · Explainable Threat Intelligence</span>
+              </div>
+
+              <div class="s1-hero-lines">
+                <div class="s1-hero-line">
+                  <span class="s1-word" id="s1-w1">Detect</span>
+                  <span class="s1-word" id="s1-w2">Threats.</span>
+                </div>
+                <div class="s1-hero-line">
+                  <span class="s1-word" id="s1-w3">Prevent</span>
+                  <span class="s1-word" id="s1-w4">Scams.</span>
+                </div>
+                <div class="s1-hero-line s1-hero-line-accent">
+                  <span class="s1-word" id="s1-w5">Stay</span>
+                  <span class="s1-word" id="s1-w6">Secure.</span>
+                </div>
+              </div>
+
+              <div id="s1-swap-row" class="s1-swap-row">
+                <span>Inspect</span>
+                <span class="s1-swap-slot">
+                  <span id="s1-opt-0" class="s1-swap-word">Phishing</span>
+                  <span id="s1-opt-1" class="s1-swap-word">Lookalike URLs</span>
+                  <span id="s1-opt-2" class="s1-swap-word">Digital Arrest</span>
+                  <span id="s1-opt-3" class="s1-swap-word">Risky APKs</span>
+                </span>
+                <span>locally in your browser.</span>
+              </div>
+
+              <p id="s1-sub" class="s1-sub">
+                Your intelligent first line of defense against digital fraud. Zero forced uploads.
+              </p>
+            </div>
+
+            <div id="s1-right" class="s1-right">
+              <svg viewBox="0 0 760 760" class="s1-orbit-svg" aria-hidden="true">
+                <g id="s1-ring-cw">
+                  <circle
+                    cx="380"
+                    cy="380"
+                    r="322"
+                    fill="none"
+                    stroke="#19C0BA"
+                    stroke-opacity="0.34"
+                    stroke-width="1.5"
+                    stroke-dasharray="8 12"
+                  />
+                  <circle cx="380" cy="58" r="4" fill="#37E5DB" />
+                  <circle cx="380" cy="702" r="3" fill="#19C0BA" />
+                </g>
+                <g id="s1-ring-ccw">
+                  <circle
+                    cx="380"
+                    cy="380"
+                    r="356"
+                    fill="none"
+                    stroke="#37E5DB"
+                    stroke-opacity="0.2"
+                    stroke-width="1.2"
+                    stroke-dasharray="3 14"
+                  />
+                </g>
+              </svg>
+              <canvas id="s1-globe" width="720" height="720"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <script>
+        (function () {
+          "use strict";
+          window.__timelines = window.__timelines || {};
+          var tl = gsap.timeline({ paused: true });
+          var globeCanvas = document.getElementById("s1-globe");
+          var globeState = { t: 0 };
+
+          function drawGlobeAt(t) {
+            if (window.__csRenderGlobe && globeCanvas) {
+              window.__csRenderGlobe(globeCanvas, t, { radius: 268, dotSize: 1.9, absTime: t });
+            }
+          }
+          drawGlobeAt(0);
+
+          tl.to(
+            globeState,
+            {
+              t: 4.39,
+              duration: 4.39,
+              ease: "none",
+              onUpdate: function () {
+                drawGlobeAt(globeState.t);
+              },
+            },
+            0
+          );
+
+          // Continuous slow orbital ring rotations (linear, non-infinite)
+          tl.fromTo("#s1-ring-cw", { rotation: 0, svgOrigin: "380 380" }, { rotation: 24, svgOrigin: "380 380", duration: 4.39, ease: "none" }, 0);
+          tl.fromTo("#s1-ring-ccw", { rotation: 0, svgOrigin: "380 380" }, { rotation: -18, svgOrigin: "380 380", duration: 4.39, ease: "none" }, 0);
+
+          // Globe already present on frame 0 (hero thumbnail posture)
+          tl.fromTo(
+            "#s1-right",
+            { opacity: 1, scale: 0.96 },
+            { opacity: 1, scale: 1, duration: 0.65, ease: "expo.out" },
+            0
+          );
+
+          // Eyebrow & first headline line anchored on frame 0
+          tl.fromTo(
+            "#s1-eyebrow",
+            { opacity: 1 },
+            { opacity: 1, duration: 0.01 },
+            0
+          );
+          tl.fromTo(
+            ["#s1-w1", "#s1-w2"],
+            { opacity: 1 },
+            { opacity: 1, duration: 0.01 },
+            0
+          );
+
+          // Kinetic per-word blur-in reveal for remaining lines
+          var words = ["#s1-w3", "#s1-w4", "#s1-w5", "#s1-w6"];
+          for (var i = 0; i < words.length; i++) {
+            tl.fromTo(
+              words[i],
+              { opacity: 0, filter: "blur(10px)" },
+              { opacity: 1, filter: "blur(0px)", duration: 0.22, ease: "power4.out" },
+              0.28 + i * 0.14
+            );
+          }
+
+          // Slot-swap capability ticker
+          tl.fromTo(
+            "#s1-swap-row",
+            { opacity: 0, y: 12 },
+            { opacity: 1, y: 0, duration: 0.32, ease: "power3.out" },
+            1.15
+          );
+
+          tl.fromTo("#s1-opt-0", { opacity: 1, y: 0 }, { opacity: 1, y: 0, duration: 0.01 }, 0);
+
+          // beat-grid: swaps at 1.64s, 2.19s, 2.73s, 3.27s
+          tl.fromTo("#s1-opt-0", { opacity: 1, y: 0 }, { opacity: 0, y: -26, duration: 0.18, ease: "power2.in", immediateRender: false }, 1.56);
+          tl.fromTo("#s1-opt-1", { opacity: 0, y: 26 }, { opacity: 1, y: 0, duration: 0.22, ease: "power3.out" }, 1.64);
+
+          tl.fromTo("#s1-opt-1", { opacity: 1, y: 0 }, { opacity: 0, y: -26, duration: 0.18, ease: "power2.in", immediateRender: false }, 2.11);
+          tl.fromTo("#s1-opt-2", { opacity: 0, y: 26 }, { opacity: 1, y: 0, duration: 0.22, ease: "power3.out" }, 2.19);
+
+          tl.fromTo("#s1-opt-2", { opacity: 1, y: 0 }, { opacity: 0, y: -26, duration: 0.18, ease: "power2.in", immediateRender: false }, 2.65);
+          tl.fromTo("#s1-opt-3", { opacity: 0, y: 26 }, { opacity: 1, y: 0, duration: 0.22, ease: "power3.out" }, 2.73);
+
+          // Subtitle reveal
+          tl.fromTo(
+            "#s1-sub",
+            { opacity: 0, filter: "blur(6px)" },
+            { opacity: 1, filter: "blur(0px)", duration: 0.3, ease: "power3.out" },
+            1.45
+          );
+
+          // Whip smear exit into Scene 2 (ends before 4.39)
+          tl.fromTo(
+            "#s1-stage",
+            { opacity: 1, x: 0, filter: "blur(0px)" },
+            { opacity: 0, x: -70, filter: "blur(10px)", duration: 0.24, ease: "power3.in" },
+            4.12
+          );
+
+          window.__timelines["scene-1-hook"] = tl;
+        })();
+      </script>
+    </template>
+  </body>
+</html>
