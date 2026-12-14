@@ -27,7 +27,7 @@ test.describe('Phase 06.2 Landing Page E2E, Accessibility, Security & Responsive
     });
 
     await page.setViewportSize({ width: 1440, height: 929 });
-    await page.goto('/', { waitUntil: 'domcontentloaded' });
+    await page.goto('/', { waitUntil: 'networkidle' });
 
     // Hero & primary CTAs
     await expect(
@@ -36,7 +36,7 @@ test.describe('Phase 06.2 Landing Page E2E, Accessibility, Security & Responsive
         name: /Detect Threats\.\s*Prevent Scams\.\s*Stay Secure\./i,
       }),
     ).toBeVisible();
-    await expect(page.getByRole('link', { name: 'Scan a Threat' })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Start Security Scan' })).toBeVisible();
     await expect(page.getByRole('link', { name: 'Explore Dashboard' })).toBeVisible();
 
     // Interactive Demo runs real detection engine cleanly
@@ -50,9 +50,12 @@ test.describe('Phase 06.2 Landing Page E2E, Accessibility, Security & Responsive
     await expect(demoOutput.getByText(/Detected Warning Indicators/i)).toBeVisible();
     expect(await demoOutput.locator('a[href*="paypa1-verify.example"]').count()).toBe(0);
 
-    // Risk Score Explainer interactive band switching
+    // Risk Score Explainer interactive band switching (inside consolidated Architecture & Analytics tabs)
+    const techSection = page.locator('#technology-stack');
+    await techSection.scrollIntoViewIfNeeded();
+    await techSection.getByRole('tab', { name: 'Risk Scoring Scale' }).click();
     const riskSection = page.locator('#risk-explainer');
-    await riskSection.scrollIntoViewIfNeeded();
+    await expect(riskSection).toBeVisible();
     await riskSection.getByRole('tab', { name: /Critical risk/i }).click();
     await expect(riskSection.getByText(/Illustrative Example \(80–100\)/i)).toBeVisible();
 
@@ -88,7 +91,7 @@ test.describe('Phase 06.2 Landing Page E2E, Accessibility, Security & Responsive
   }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.setViewportSize({ width: 390, height: 844 });
-    await page.goto('/', { waitUntil: 'domcontentloaded' });
+    await page.goto('/', { waitUntil: 'networkidle' });
 
     await expect(
       page.getByRole('heading', {
@@ -115,7 +118,7 @@ test.describe('Phase 06.2 Landing Page E2E, Accessibility, Security & Responsive
     test.setTimeout(120000);
     for (const vp of REQUIRED_VIEWPORTS) {
       await page.setViewportSize(vp);
-      await page.goto('/', { waitUntil: 'domcontentloaded' });
+      await page.goto('/', { waitUntil: 'networkidle' });
       const overflow = await page.evaluate(
         () => document.documentElement.scrollWidth > window.innerWidth,
       );

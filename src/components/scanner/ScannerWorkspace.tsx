@@ -1,5 +1,6 @@
 'use client';
 
+import { useState } from 'react';
 import Link from 'next/link';
 import { ArrowLeft, ShieldAlert } from 'lucide-react';
 import { ThreatScannerBar } from '@/components/scanner/ThreatScannerBar';
@@ -85,6 +86,7 @@ export function ScannerWorkspace({ mode }: { mode: ScannerMode }) {
   const scans = useSessionScanStore((s) => s.scans);
   const latestScanId = useSessionScanStore((s) => s.latestScanId);
   const clearActiveReport = useSessionScanStore((s) => s.clearActiveReport);
+  const [detailMode, setDetailMode] = useState<'simple' | 'advanced'>('advanced');
 
   const activeEntry = scans.find((s) => s.result.scanId === latestScanId) ?? null;
 
@@ -98,9 +100,42 @@ export function ScannerWorkspace({ mode }: { mode: ScannerMode }) {
         <span>Back to Operations Center</span>
       </Link>
 
-      <div className="mb-5">
-        <h1 className="cs-title-page">{meta.title}</h1>
-        <p className="cs-subtitle-page mt-1">{meta.subtitle}</p>
+      <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h1 className="cs-title-page">{meta.title}</h1>
+          <p className="cs-subtitle-page mt-1">{meta.subtitle}</p>
+        </div>
+
+        <div
+          role="group"
+          aria-label="Report detail view"
+          className="inline-flex items-center rounded-lg border border-[#18282A] bg-[#070E10] p-0.5 text-[11px]"
+        >
+          <button
+            type="button"
+            onClick={() => setDetailMode('simple')}
+            aria-pressed={detailMode === 'simple'}
+            className={`rounded-md px-2.5 py-1 font-medium transition-colors focus-visible:ring-1 focus-visible:ring-[#19C0BA] focus-visible:outline-none ${
+              detailMode === 'simple'
+                ? 'bg-[#123946] text-[#37E5DB]'
+                : 'text-[#8A9496] hover:text-[#E6EBEB]'
+            }`}
+          >
+            Simple View
+          </button>
+          <button
+            type="button"
+            onClick={() => setDetailMode('advanced')}
+            aria-pressed={detailMode === 'advanced'}
+            className={`rounded-md px-2.5 py-1 font-medium transition-colors focus-visible:ring-1 focus-visible:ring-[#19C0BA] focus-visible:outline-none ${
+              detailMode === 'advanced'
+                ? 'bg-[#123946] text-[#37E5DB]'
+                : 'text-[#8A9496] hover:text-[#E6EBEB]'
+            }`}
+          >
+            Advanced View
+          </button>
+        </div>
       </div>
 
       <ThreatScannerBar mode={mode} compact={false} showInlineVerdict={false} className="mb-5" />
@@ -110,12 +145,13 @@ export function ScannerWorkspace({ mode }: { mode: ScannerMode }) {
           result={activeEntry.result}
           originalText={activeEntry.transientOriginalText}
           onReset={clearActiveReport}
+          detailMode={detailMode}
         />
       ) : (
         <section className="cs-card p-4">
           <div className="mb-2.5 flex items-center gap-2 text-[12.5px] font-medium text-[#E6EBEB]">
             <ShieldAlert className="h-4 w-4 text-[#19C0BA]" aria-hidden="true" />
-            <span>Safety &amp; Phase 02 Analysis Notes</span>
+            <span>Safety &amp; Analysis Guidance</span>
           </div>
           <ul className="space-y-2 text-[12px] text-[#9A9E9F]">
             {meta.guidance.map((line) => (

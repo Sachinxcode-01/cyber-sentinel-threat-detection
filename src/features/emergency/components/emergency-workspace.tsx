@@ -26,18 +26,18 @@ const SITUATION_LABELS: Record<EmergencySituationId, string> = {
 };
 
 export function EmergencyWorkspace({
-  initialSituations = ['ongoing-communication'],
+  initialSituations = [],
 }: {
   initialSituations?: EmergencySituationId[];
 }) {
   const [selectedSituations, setSelectedSituations] = useState<EmergencySituationId[]>(
-    initialSituations.length > 0 ? initialSituations : ['ongoing-communication'],
+    initialSituations,
   );
 
   const toggleSituation = (id: EmergencySituationId) => {
     setSelectedSituations((prev) => {
       if (prev.includes(id)) {
-        return prev.length > 1 ? prev.filter((item) => item !== id) : prev;
+        return prev.filter((item) => item !== id);
       }
       return [...prev, id];
     });

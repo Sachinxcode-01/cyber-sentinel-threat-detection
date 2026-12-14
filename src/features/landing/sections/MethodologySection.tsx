@@ -85,7 +85,7 @@ export function MethodologySection() {
               </div>
 
               <h3 className="text-[16px] font-medium text-[#FBFBFB]">
-                Measured Phase 04 Benchmark
+                Synthetic Development Benchmark
               </h3>
 
               <div className="grid grid-cols-2 gap-2.5">

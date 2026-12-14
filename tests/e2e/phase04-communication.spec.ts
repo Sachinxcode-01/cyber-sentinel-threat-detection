@@ -15,7 +15,7 @@ test.describe('Phase 04 Communication Security E2E & Responsive Verification', (
     await page.setViewportSize({ width: 1440, height: 929 });
 
     // 1. Phishing workspace
-    await page.goto('/scan/phishing', { waitUntil: 'domcontentloaded' });
+    await page.goto('/scan/phishing', { waitUntil: 'networkidle' });
     await expect(page.getByRole('heading', { name: 'Phishing Security Scanner' })).toBeVisible();
     await page.getByRole('button', { name: 'Bank KYC Phish' }).click();
     await page.getByRole('button', { name: /analyze communication/i }).click();
@@ -24,7 +24,7 @@ test.describe('Phase 04 Communication Security E2E & Responsive Verification', (
     await expect(page.getByRole('heading', { name: 'Safety Recommendations' })).toBeVisible();
 
     // 2. Email workspace
-    await page.goto('/scan/email', { waitUntil: 'domcontentloaded' });
+    await page.goto('/scan/email', { waitUntil: 'networkidle' });
     await expect(page.getByRole('heading', { name: 'Email Security Scanner' })).toBeVisible();
     await page.getByRole('button', { name: 'Spoofed Bank + Auth Fail' }).click();
     await page.getByRole('button', { name: /analyze email/i }).click();
@@ -37,14 +37,14 @@ test.describe('Phase 04 Communication Security E2E & Responsive Verification', (
     await expect(page.getByText('Safe Local Email & Header Inspection')).toBeVisible();
 
     // 3. SMS workspace
-    await page.goto('/scan/sms', { waitUntil: 'domcontentloaded' });
+    await page.goto('/scan/sms', { waitUntil: 'networkidle' });
     await expect(page.getByRole('heading', { name: /SMS Fraud/i })).toBeVisible();
     await page.getByRole('button', { name: 'Electricity Disconnection' }).click();
     await page.getByRole('button', { name: /analyze sms/i }).click();
     await expect(page.getByRole('heading', { name: 'Communication Risk Assessment' })).toBeVisible();
 
     // 4. WhatsApp workspace
-    await page.goto('/scan/whatsapp', { waitUntil: 'domcontentloaded' });
+    await page.goto('/scan/whatsapp', { waitUntil: 'networkidle' });
     await expect(page.getByRole('heading', { name: /WhatsApp/i })).toBeVisible();
     await page.getByRole('button', { name: 'Task / Job Scam' }).click();
     await page.getByRole('button', { name: /analyze message/i }).click();

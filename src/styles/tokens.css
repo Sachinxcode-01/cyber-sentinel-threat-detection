@@ -10,6 +10,7 @@
   --surface: #0b1113;
   --surface-card: #0b1214;
   --surface-elevated: #10191b;
+  --surface-interactive: #132124;
   --surface-scanner: #0d1a1e;
   --surface-pill: #0f1819;
   --surface-active-nav: #132728;
@@ -26,17 +27,30 @@
   --text-secondary: #9a9e9f;
   --text-muted: #8a9496;
 
-  /* Borders */
+  /* Borders & Focus */
   --border: #1c292b;
   --border-subtle: rgba(28, 41, 43, 0.65);
   --border-strong: #233b3e;
   --border-focus: #19c0ba;
+  --focus-ring: 0 0 0 2px rgba(25, 192, 186, 0.55);
 
-  /* Risk Semantics */
+  /* Risk & Status Semantics */
   --risk-low: #19c0ba;
   --risk-caution: #eab308;
   --risk-high: #f97316;
   --risk-critical: #ef4444;
+  --status-success: #19c0ba;
+  --status-caution: #eab308;
+  --status-high: #f97316;
+  --status-critical: #ef4444;
+
+  /* Typography Scale */
+  --text-xs: 0.75rem;
+  --text-sm: 0.8125rem;
+  --text-base: 0.875rem;
+  --text-md: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.375rem;
 
   /* Layout Dimensions */
   --sidebar-width: 68px;

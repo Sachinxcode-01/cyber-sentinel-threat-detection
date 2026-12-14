@@ -13,13 +13,18 @@ import { GoogleSignInButton } from '@/features/auth/components/google-sign-in-bu
 import { PasswordInput } from '@/features/auth/components/password-input';
 import { PasswordStrength } from '@/features/auth/components/password-strength';
 import { registerSchema, type RegisterInput } from '@/features/auth/schemas/register.schema';
+import type { EnabledOAuthProviders } from '@/lib/supabase/env';
 import { cn } from '@/lib/utils';
 
 interface RegisterFormProps {
   supabaseConfigured?: boolean;
+  oauthProviders?: EnabledOAuthProviders;
 }
 
-export function RegisterForm({ supabaseConfigured = true }: RegisterFormProps) {
+export function RegisterForm({
+  supabaseConfigured = true,
+  oauthProviders = { google: true, github: false },
+}: RegisterFormProps) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const nextPath = sanitizeRedirectPath(searchParams.get('next'));
@@ -111,21 +116,25 @@ export function RegisterForm({ supabaseConfigured = true }: RegisterFormProps) {
         </div>
       )}
 
-      <GoogleSignInButton
-        nextPath={nextPath}
-        disabled={!supabaseConfigured || isSubmitting}
-        onError={(msg) => {
-          setServerError(msg);
-        }}
-      />
+      {oauthProviders.google && (
+        <>
+          <GoogleSignInButton
+            nextPath={nextPath}
+            disabled={!supabaseConfigured || isSubmitting}
+            onError={(msg) => {
+              setServerError(msg);
+            }}
+          />
 
-      <div className="my-4 flex items-center gap-3">
-        <div className="h-px flex-1 bg-[#182628]" />
-        <span className="text-[10.5px] tracking-wider text-[#7D8587] uppercase">
-          or register with email
-        </span>
-        <div className="h-px flex-1 bg-[#182628]" />
-      </div>
+          <div className="my-4 flex items-center gap-3">
+            <div className="h-px flex-1 bg-[#182628]" />
+            <span className="text-[10.5px] tracking-wider text-[#7D8587] uppercase">
+              or register with email
+            </span>
+            <div className="h-px flex-1 bg-[#182628]" />
+          </div>
+        </>
+      )}
 
       {serverError && (
         <div

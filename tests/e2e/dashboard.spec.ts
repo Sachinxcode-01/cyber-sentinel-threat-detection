@@ -35,7 +35,7 @@ test.describe('CyberSentinel Phase 02 E2E & Responsive Checks', () => {
       page.getByRole('heading', { name: 'Cyber Security Operations Center' }),
     ).toBeVisible();
     await expect(
-      page.getByRole('heading', { name: 'Live Attack Telemetry Feed' }),
+      page.getByRole('heading', { name: 'Threat Indicator Telemetry Feed' }),
     ).toBeVisible();
 
     // Verify all desktop sidebar icon links have accessible names
@@ -63,14 +63,14 @@ test.describe('CyberSentinel Phase 02 E2E & Responsive Checks', () => {
 
     // Clear assessment
     await page.getByRole('button', { name: /clear assessment/i }).click();
-    await expect(page.getByText('Safety & Phase 02 Analysis Notes')).toBeVisible();
+    await expect(page.getByText('Safety & Analysis Guidance')).toBeVisible();
 
     // Verify Sample Data toggle on dashboard
     await page.goto('/dashboard', { waitUntil: 'networkidle' });
     await page
       .getByRole('button', { name: /toggle between live session data and illustrative sample data/i })
       .click();
-    await expect(page.getByText('Illustrative geographic telemetry (simulated)')).toBeVisible();
+    await expect(page.getByText('Illustrative geographic arcs (simulated)')).toBeVisible();
 
     expect(errors).toEqual([]);
   });

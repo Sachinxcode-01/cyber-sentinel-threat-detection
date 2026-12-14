@@ -9,6 +9,7 @@ import type { DashboardDataset } from '@/types/dashboard';
 const DashboardDataContext = createContext<DashboardDataset | null>(null);
 
 export function DashboardDataProvider({ children }: { children: ReactNode }) {
+  const existing = useContext(DashboardDataContext);
   const dataMode = useWorkspaceStore((s) => s.dataMode);
   const region = useWorkspaceStore((s) => s.region);
   const category = useWorkspaceStore((s) => s.category);
@@ -18,6 +19,7 @@ export function DashboardDataProvider({ children }: { children: ReactNode }) {
 
   const dataset = useMemo(
     () =>
+      existing ??
       getDashboardDataset({
         mode: dataMode,
         region,
@@ -26,8 +28,12 @@ export function DashboardDataProvider({ children }: { children: ReactNode }) {
         sessionScans,
         selectedScanId: latestScanId,
       }),
-    [dataMode, region, category, timeRange, sessionScans, latestScanId],
+    [existing, dataMode, region, category, timeRange, sessionScans, latestScanId],
   );
+
+  if (existing) {
+    return <>{children}</>;
+  }
 
   return <DashboardDataContext.Provider value={dataset}>{children}</DashboardDataContext.Provider>;
 }

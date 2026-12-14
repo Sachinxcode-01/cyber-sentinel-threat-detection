@@ -12,8 +12,6 @@ import {
   type PendingCookie,
 } from '@/lib/supabase/server';
 
-export { sanitizeRedirectPath };
-
 function redirectWithNoStore(
   url: string,
   pendingCookies: readonly PendingCookie[] = [],

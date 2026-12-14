@@ -8,8 +8,8 @@ const eslintConfig = [
     ignores: [
       '.agents/**',
       '.next/**',
+      '.next-*/**',
       '.next-e2e/**',
-      '.next-phase03/**',
       '.next-phase03/**',
       'out/**',
       'build/**',

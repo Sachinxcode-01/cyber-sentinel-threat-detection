@@ -17,3 +17,10 @@
 - `AnimatedCounter`: Numeric tweening reserved strictly for verified synthetic evaluation metrics (`docs/EVALUATION.md`).
 - `MagneticButton`: Subtle pointer translation (`strength = 0.18`) without layout-bound shifts.
 - `AnimatedConnection`: SVG dashed connector with moving turquoise pulse dot (`data-pulse-dot`).
+
+
+## Phase 09.1 Globe & Viewport Lifecycle Additions
+
+- **Offscreen Viewport Pause (`CyberGlobeScene.tsx`)**: Added `IntersectionObserver` detection (`isInViewport`) alongside `document.visibilityState` so offscreen Three.js frames pause outside the viewport.
+- **Interactive Globe Controls (`CyberGlobe.tsx`, `CyberGlobeCanvas.tsx`)**: Added accessible pause/resume, zoom in/out, camera reset, and illustrative arc toggle buttons.
+- **Zero-Block Hero & Report Animations**: `HeroSection` preserves initial `opacity: 0.72` visibility without hiding primary CTAs behind reveal delays.

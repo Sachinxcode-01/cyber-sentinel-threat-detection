@@ -5,7 +5,7 @@ import { getCurrentUser } from '@/core/auth/get-current-user';
 import { sanitizeRedirectPath } from '@/core/auth/redirect-policy';
 import { AuthLoading } from '@/features/auth/components/auth-loading';
 import { LoginForm } from '@/features/auth/components/login-form';
-import { isSupabasePublicConfigured } from '@/lib/supabase/env';
+import { getEnabledOAuthProviders, isSupabasePublicConfigured } from '@/lib/supabase/env';
 
 export const dynamic = 'force-dynamic';
 
@@ -26,9 +26,14 @@ export default async function LoginPage({
     redirect(sanitizeRedirectPath(next));
   }
 
+  const oauthProviders = await getEnabledOAuthProviders();
+
   return (
     <Suspense fallback={<AuthLoading />}>
-      <LoginForm supabaseConfigured={isSupabasePublicConfigured()} />
+      <LoginForm
+        supabaseConfigured={isSupabasePublicConfigured()}
+        oauthProviders={oauthProviders}
+      />
     </Suspense>
   );
 }

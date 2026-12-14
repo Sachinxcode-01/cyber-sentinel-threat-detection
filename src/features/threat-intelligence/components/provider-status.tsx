@@ -55,7 +55,21 @@ export function ProviderStatusCards({
   return (
     <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
       {providers.map((provider) => {
-        const meta = STATE_BADGE[provider.availabilityState];
+        const isConfiguredUntested =
+          provider.availabilityState === 'configured' && !provider.lastSuccessfulCheckAt;
+        const meta = isConfiguredUntested
+          ? {
+              label: 'Configured (Untested)',
+              className: 'border-[#1B4A4A] bg-[#0B2324] text-[#9AC8C9]',
+              icon: Clock,
+            }
+          : provider.availabilityState === 'configured'
+            ? {
+                label: 'Operational & Verified',
+                className: STATE_BADGE.configured.className,
+                icon: STATE_BADGE.configured.icon,
+              }
+            : STATE_BADGE[provider.availabilityState];
         const Icon = meta.icon;
         const lastCheck = provider.lastSuccessfulCheckAt
           ? new Date(provider.lastSuccessfulCheckAt).toLocaleTimeString([], {
@@ -63,7 +77,7 @@ export function ProviderStatusCards({
               minute: '2-digit',
               second: '2-digit',
             })
-          : 'No checks in current runtime';
+          : 'No verified check yet';
 
         return (
           <article key={provider.providerId} className="cs-card flex flex-col justify-between p-4">

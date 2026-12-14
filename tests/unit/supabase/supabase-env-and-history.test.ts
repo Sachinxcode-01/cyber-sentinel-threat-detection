@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { sanitizeRedirectPath } from '@/app/auth/callback/route';
+import { sanitizeRedirectPath } from '@/core/auth/redirect-policy';
 import type { ScanResult } from '@/core/detection/types';
 import {
   buildSupabaseServerEnv,

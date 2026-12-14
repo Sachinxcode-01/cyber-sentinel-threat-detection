@@ -108,7 +108,7 @@ export function OperationsCenterDashboard() {
             {/* Bottom Stage Overlay: Floating Scam Detection Activity (left) + Scanner Input (center) */}
             <div className="relative z-10 mt-auto flex flex-col gap-3 pt-2 lg:flex-row lg:items-end">
               {/* Scanner prioritized above secondary cards on narrow mobile viewports */}
-              <div className="order-1 min-w-0 flex-1 lg:order-2">
+              <div className="order-1 min-w-0 flex-1 rounded-xl border border-[#1B3B3E]/90 bg-[#050B0D]/80 p-1 shadow-[0_8px_24px_rgba(0,0,0,0.45)] lg:order-2">
                 <ThreatScannerBar mode="unified" compact />
               </div>
 
@@ -174,8 +174,11 @@ export function OperationsCenterDashboard() {
           aria-label="Threat Analytics Summary"
           className="flex w-full shrink-0 flex-col gap-3 lg:w-72 xl:w-76.5"
         >
-          {/* Top Right: Latest Risk Assessment Radar */}
-          <section aria-label="Latest Risk Assessment" className="cs-card p-3.5">
+          {/* Top Right: Latest Risk Assessment Radar (Secondary priority highlight) */}
+          <section
+            aria-label="Latest Risk Assessment"
+            className="cs-card border-[#1C383B]! p-3.5"
+          >
             <DashboardCardHeader
               title="Latest Risk Assessment"
               href="/scan"
@@ -336,7 +339,7 @@ export function OperationsCenterDashboard() {
         </aside>
       </div>
 
-      {/* Live Attack Telemetry Feed (URLhaus / AlienVault OTX / Curated Fallback + Local Session) */}
+      {/* Threat Indicator Telemetry Feed (Configured Providers / Curated Offline + Local Session) */}
       <LiveTelemetryFeed onTelemetryLoaded={handleTelemetryLoaded} />
 
       {/* Live Session Recent Indicators Strip (renders below fold when session scans exist) */}

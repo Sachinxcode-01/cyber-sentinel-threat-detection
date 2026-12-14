@@ -3,11 +3,95 @@ import { readOptionalEnvValue } from '@/config/env-utils';
 export type AssistantProviderId = 'gemini' | 'openai' | 'openrouter' | 'ollama';
 export type AssistantProviderPreference = 'auto' | AssistantProviderId | 'local';
 
+export interface AssistantModelOption {
+  id: string;
+  label: string;
+  provider: AssistantProviderId | 'local';
+  supportsVision?: boolean;
+  description: string;
+}
+
+export const ASSISTANT_MODEL_CATALOG: readonly AssistantModelOption[] = [
+  {
+    id: 'gemini-flash-latest',
+    label: 'Gemini Flash (Fast)',
+    provider: 'gemini',
+    supportsVision: true,
+    description: 'Low-latency multimodal security guidance',
+  },
+  {
+    id: 'gemini-2.5-flash',
+    label: 'Gemini 2.5 Flash',
+    provider: 'gemini',
+    supportsVision: true,
+    description: 'Balanced reasoning and fast triage',
+  },
+  {
+    id: 'gemini-2.5-pro',
+    label: 'Gemini 2.5 Pro',
+    provider: 'gemini',
+    supportsVision: true,
+    description: 'Deep threat analysis and header correlation',
+  },
+  {
+    id: 'openrouter/auto',
+    label: 'OpenRouter Auto',
+    provider: 'openrouter',
+    supportsVision: false,
+    description: 'Automatic multi-model routing via OpenRouter',
+  },
+  {
+    id: 'anthropic/claude-3.5-sonnet',
+    label: 'Claude 3.5 Sonnet (OR)',
+    provider: 'openrouter',
+    supportsVision: false,
+    description: 'Structured incident analysis via OpenRouter',
+  },
+  {
+    id: 'gpt-4o-mini',
+    label: 'GPT-4o Mini',
+    provider: 'openai',
+    supportsVision: true,
+    description: 'Fast OpenAI triage model',
+  },
+  {
+    id: 'gpt-4o',
+    label: 'GPT-4o',
+    provider: 'openai',
+    supportsVision: true,
+    description: 'High-capability OpenAI security analyst',
+  },
+  {
+    id: 'llama3.2',
+    label: 'Llama 3.2 (Ollama)',
+    provider: 'ollama',
+    supportsVision: false,
+    description: 'Self-hosted or Ollama Cloud local model',
+  },
+  {
+    id: 'qwen2.5',
+    label: 'Qwen 2.5 (Ollama)',
+    provider: 'ollama',
+    supportsVision: false,
+    description: 'Code & URL inspection local model',
+  },
+  {
+    id: 'deterministic-rules',
+    label: 'Deterministic Local Engine',
+    provider: 'local',
+    supportsVision: false,
+    description: '100% offline rule-based CyberSentinel guidance',
+  },
+] as const;
+
 export const ASSISTANT_LIMITS = {
   maxMessageLength: 2000,
   maxMessagesPerRequest: 12,
-  maxBodyBytes: 24 * 1024,
-  providerTimeoutMs: 15_000,
+  maxBodyBytes: 512 * 1024,
+  maxAttachmentsPerRequest: 3,
+  maxTextAttachmentLength: 4000,
+  maxImageAttachmentDataUrlLength: 320 * 1024,
+  providerTimeoutMs: 18_000,
 } as const;
 
 export interface AssistantServerConfig {

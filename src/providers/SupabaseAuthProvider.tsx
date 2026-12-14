@@ -17,6 +17,8 @@ interface SupabaseAuthContextValue {
   user: User | null;
   isLoading: boolean;
   isConfigured: boolean;
+  hasRootProvider: boolean;
+  syncInitialUser: (nextUser: User | null) => void;
   refreshUser: () => Promise<void>;
   signOut: () => Promise<void>;
 }
@@ -25,9 +27,29 @@ const SupabaseAuthContext = createContext<SupabaseAuthContextValue>({
   user: null,
   isLoading: false,
   isConfigured: false,
+  hasRootProvider: false,
+  syncInitialUser: () => {},
   refreshUser: async () => {},
   signOut: async () => {},
 });
+
+function NestedAuthSync({
+  initialUser,
+  children,
+}: {
+  initialUser: User | null;
+  children: ReactNode;
+}) {
+  const { syncInitialUser } = useContext(SupabaseAuthContext);
+
+  useEffect(() => {
+    if (initialUser) {
+      syncInitialUser(initialUser);
+    }
+  }, [initialUser, syncInitialUser]);
+
+  return <>{children}</>;
+}
 
 export function SupabaseAuthProvider({
   children,
@@ -36,9 +58,16 @@ export function SupabaseAuthProvider({
   children: ReactNode;
   initialUser?: User | null;
 }) {
+  const parentCtx = useContext(SupabaseAuthContext);
   const supabase = useMemo(() => createClient(), []);
   const [user, setUser] = useState<User | null>(initialUser);
-  const [isLoading, setIsLoading] = useState<boolean>(!initialUser && Boolean(supabase));
+  // Server layouts resolve initialUser upfront; avoid hiding GuestActions behind a skeleton box.
+  const [isLoading, setIsLoading] = useState<boolean>(false);
+
+  const syncInitialUser = useCallback((nextUser: User | null) => {
+    if (!nextUser) return;
+    setUser((prev) => (prev?.id === nextUser.id ? prev : nextUser));
+  }, []);
 
   const refreshUser = useCallback(async () => {
     if (!supabase) {
@@ -61,7 +90,7 @@ export function SupabaseAuthProvider({
   }, [supabase]);
 
   useEffect(() => {
-    if (!supabase) {
+    if (parentCtx.hasRootProvider || !supabase) {
       return;
     }
 
@@ -118,7 +147,7 @@ export function SupabaseAuthProvider({
       cancelled = true;
       subscription.unsubscribe();
     };
-  }, [supabase]);
+  }, [parentCtx.hasRootProvider, supabase]);
 
   const signOut = useCallback(async () => {
     useSessionScanStore.getState().resetSession();
@@ -132,11 +161,17 @@ export function SupabaseAuthProvider({
       user,
       isLoading,
       isConfigured: Boolean(supabase),
+      hasRootProvider: true,
+      syncInitialUser,
       refreshUser,
       signOut,
     }),
-    [user, isLoading, supabase, refreshUser, signOut],
+    [user, isLoading, supabase, syncInitialUser, refreshUser, signOut],
   );
+
+  if (parentCtx.hasRootProvider) {
+    return <NestedAuthSync initialUser={initialUser}>{children}</NestedAuthSync>;
+  }
 
   return <SupabaseAuthContext.Provider value={value}>{children}</SupabaseAuthContext.Provider>;
 }

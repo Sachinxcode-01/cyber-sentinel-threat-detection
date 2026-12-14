@@ -1,8 +1,10 @@
 import {
+  ASSISTANT_MODEL_CATALOG,
   getAssistantServerConfig,
   type AssistantProviderId,
   type AssistantProviderPreference,
 } from '@/config/assistant.config';
+import type { RiskLevel } from '@/core/detection/types';
 import { redactSensitiveText } from '@/core/security/redaction';
 import { defangPreviewText } from '@/core/security/safe-url';
 import type { AssistantRequest } from '@/features/assistant/schemas/assistant.schema';
@@ -11,7 +13,39 @@ import {
   callOllamaProvider,
   callOpenAIProvider,
   callOpenRouterProvider,
+  type ProviderImageAttachment,
 } from '@/services/assistant/providers.server';
+import { executeLocalScan } from '@/services/scan/scan.service';
+
+export interface AssistantToolCallRecord {
+  id: string;
+  toolName:
+    | 'threat_scanner'
+    | 'page_context_inspector'
+    | 'authorized_history_reader'
+    | 'emergency_protocol_lookup';
+  status: 'completed' | 'skipped';
+  summary: string;
+}
+
+export interface AssistantCitation {
+  id: string;
+  label: string;
+  source: string;
+  href?: string;
+}
+
+export interface AssistantAssessmentCard {
+  scanId: string;
+  riskScore: number;
+  riskLevel: RiskLevel;
+  categories: string[];
+  findingsCount: number;
+  topIndicators: string[];
+  defangedUrls: string[];
+  recommendations: string[];
+  targetRoute: string;
+}
 
 export interface AssistantResponsePayload {
   reply: string;
@@ -19,6 +53,9 @@ export interface AssistantResponsePayload {
   model: string;
   fallbackUsed: boolean;
   redactedApplied: boolean;
+  toolCalls: AssistantToolCallRecord[];
+  citations: AssistantCitation[];
+  assessmentCards: AssistantAssessmentCard[];
 }
 
 function sanitizeConversation(messages: AssistantRequest['messages']) {
@@ -28,56 +65,319 @@ function sanitizeConversation(messages: AssistantRequest['messages']) {
   }));
 }
 
-function buildScanSystemContext(scanContext: AssistantRequest['scanContext']): string {
-  if (!scanContext) {
-    return 'No active scan summary attached.';
-  }
-  const categories = scanContext.categories.slice(0, 6).join(', ') || 'none';
-  return `Attached redacted scan summary: riskScore=${scanContext.riskScore}/100, riskLevel=${scanContext.riskLevel}, categories=[${categories}], findingsCount=${scanContext.findingsCount}.`;
+function resolveScannerRoute(categories: string[], inputType: string): string {
+  if (categories.includes('digital-arrest')) return '/scan/digital-arrest';
+  if (inputType === 'apk') return '/scan/application';
+  if (inputType === 'url') return '/scan/url';
+  if (categories.includes('phishing')) return '/scan/phishing';
+  return '/scan';
 }
 
-function buildLocalDeterministicGuidance(userPrompt: string): string {
-  const lower = userPrompt.toLowerCase();
+function runAssistantSecurityTools(
+  rawLatestPrompt: string,
+  input: AssistantRequest,
+): {
+  toolCalls: AssistantToolCallRecord[];
+  citations: AssistantCitation[];
+  assessmentCards: AssistantAssessmentCard[];
+  toolContextText: string;
+} {
+  const toolCalls: AssistantToolCallRecord[] = [];
+  const citations: AssistantCitation[] = [];
+  const assessmentCards: AssistantAssessmentCard[] = [];
+  const contextLines: string[] = [];
 
-  if (lower.includes('digital arrest') || lower.includes('police') || lower.includes('cbi') || lower.includes('customs')) {
-    return [
-      'Digital Arrest / Authority Impersonation Guidance (Local Mode):',
+  const lower = rawLatestPrompt.toLowerCase();
+  const hasUrl = /https?:\/\/|hxxps?:\/\/|\b[a-z0-9-]+\.(?:com|in|org|net|xyz|top|tk|click|link|apk)\b/i.test(
+    rawLatestPrompt,
+  );
+  const looksScannableText =
+    hasUrl ||
+    /\b(otp|kyc|anydesk|teamviewer|apk|arrest|warrant|cbi|customs|parcel|upi|verify|suspended|blocked|phish|scan|analyze|check this)\b/i.test(
+      lower,
+    );
+
+  // 1. Deterministic Security Scanner Tool Call
+  const docExcerpts = (input.attachments ?? [])
+    .map((a) => a.textExcerpt?.trim())
+    .filter((v): v is string => Boolean(v))
+    .join('\n');
+  const candidateForScan = [rawLatestPrompt, docExcerpts].filter(Boolean).join('\n').trim();
+
+  if (looksScannableText && candidateForScan.length >= 8) {
+    const scanOutcome = executeLocalScan({
+      content: candidateForScan.slice(0, 4000),
+      mode: 'unified',
+      inputType: 'auto',
+    });
+
+    if (scanOutcome.status === 'success') {
+      const r = scanOutcome.result;
+      const topIndicators = r.findings.slice(0, 4).map((f) => `${f.title}: ${defangPreviewText(f.description)}`);
+      const defangedUrls = r.urlDetails.slice(0, 4).map((u) => u.rawDefanged);
+      const recommendations = r.recommendations.slice(0, 3).map((rec) => rec.title);
+      const targetRoute = resolveScannerRoute(r.categories, r.inputType);
+
+      assessmentCards.push({
+        scanId: r.scanId,
+        riskScore: Math.round(r.riskScore),
+        riskLevel: r.riskLevel,
+        categories: r.categories,
+        findingsCount: r.findings.length,
+        topIndicators,
+        defangedUrls,
+        recommendations,
+        targetRoute,
+      });
+
+      toolCalls.push({
+        id: `tool-scan-${r.scanId}`,
+        toolName: 'threat_scanner',
+        status: 'completed',
+        summary: `Deterministic scan scored ${Math.round(r.riskScore)}/100 (${r.riskLevel}) with ${r.findings.length} indicator(s).`,
+      });
+
+      citations.push({
+        id: 'cit-cs-engine',
+        label: `CyberSentinel Rule Engine v${r.rulesVersion}`,
+        source: 'Local Deterministic Detection Pipeline',
+        href: targetRoute,
+      });
+
+      contextLines.push(
+        `Tool threat_scanner result: riskScore=${Math.round(r.riskScore)}/100, riskLevel=${r.riskLevel}, categories=[${r.categories.join(', ')}], findings=${r.findings.length}, indicators=[${topIndicators.join(' | ')}].`,
+      );
+    }
+  }
+
+  // 2. Page Context Inspector Tool
+  if (input.contextScope !== 'general' && input.pageContext) {
+    const safePath = defangPreviewText(redactSensitiveText(input.pageContext.pathname));
+    const safeTitle = defangPreviewText(redactSensitiveText(input.pageContext.pageTitle));
+    const safeSummary = input.pageContext.summary
+      ? defangPreviewText(redactSensitiveText(input.pageContext.summary))
+      : '';
+    toolCalls.push({
+      id: 'tool-page-context',
+      toolName: 'page_context_inspector',
+      status: 'completed',
+      summary: `Scoped to ${safeTitle} (${safePath}).`,
+    });
+    contextLines.push(
+      `Active page context: route=${safePath}, title="${safeTitle}"${safeSummary ? `, summary="${safeSummary}"` : ''}.`,
+    );
+  }
+
+  // 3. Current Assessment / History / Analytics Scopes
+  if (input.scanContext && (input.contextScope === 'current-assessment' || input.contextScope === 'current-page')) {
+    const categories = input.scanContext.categories.slice(0, 6).join(', ') || 'none';
+    const indicators = (input.scanContext.topIndicators ?? [])
+      .map((i) => defangPreviewText(redactSensitiveText(i)))
+      .join(' | ');
+    contextLines.push(
+      `Attached redacted scan summary: riskScore=${input.scanContext.riskScore}/100, riskLevel=${input.scanContext.riskLevel}, categories=[${categories}], findingsCount=${input.scanContext.findingsCount}${indicators ? `, topIndicators=[${indicators}]` : ''}.`,
+    );
+  }
+
+  if (
+    (input.contextScope === 'scan-history' || input.contextScope === 'saved-reports') &&
+    input.historySummaries?.length
+  ) {
+    const summaryText = input.historySummaries
+      .slice(0, 6)
+      .map(
+        (item) =>
+          `${item.inputType}:${item.riskScore}/100(${item.riskLevel}) [${item.categories.join(',')}] "${defangPreviewText(redactSensitiveText(item.preview))}"`,
+      )
+      .join(' ; ');
+    toolCalls.push({
+      id: 'tool-history-reader',
+      toolName: 'authorized_history_reader',
+      status: 'completed',
+      summary: `Loaded ${input.historySummaries.length} redacted assessment summary record(s).`,
+    });
+    contextLines.push(`Authorized redacted history summaries: ${summaryText}`);
+  }
+
+  if (input.contextScope === 'personal-analytics' && input.analyticsSummary) {
+    const a = input.analyticsSummary;
+    contextLines.push(
+      `Authorized analytics summary: mode=${a.dataMode}, totalScans=${a.totalScans}, highRiskCount=${a.highRiskCount}, averageRiskScore=${Math.round(a.averageRiskScore)}/100.`,
+    );
+  }
+
+  // 4. Document attachments (redacted)
+  const docNotes = (input.attachments ?? [])
+    .filter((a) => a.kind === 'document' && a.textExcerpt)
+    .map(
+      (a) =>
+        `Attachment "${defangPreviewText(redactSensitiveText(a.name))}" (${a.mimeType}): ${defangPreviewText(redactSensitiveText(a.textExcerpt ?? '')).slice(0, 1200)}`,
+    );
+  if (docNotes.length > 0) {
+    contextLines.push(`Redacted document attachment excerpts:\n${docNotes.join('\n')}`);
+  }
+
+  // 5. Emergency citations if coercion / fraud / emergency page
+  if (
+    lower.includes('digital arrest') ||
+    lower.includes('police') ||
+    lower.includes('cbi') ||
+    lower.includes('customs') ||
+    lower.includes('1930') ||
+    lower.includes('fraud') ||
+    input.pageContext?.pathname === '/emergency'
+  ) {
+    toolCalls.push({
+      id: 'tool-emergency-lookup',
+      toolName: 'emergency_protocol_lookup',
+      status: 'completed',
+      summary: 'Attached official India Cybercrime Helpline 1930 & cybercrime.gov.in protocol.',
+    });
+    citations.push(
+      {
+        id: 'cit-1930',
+        label: 'India National Cybercrime Helpline (1930)',
+        source: 'I4C / Ministry of Home Affairs',
+        href: '/emergency',
+      },
+      {
+        id: 'cit-awareness',
+        label: 'CyberSentinel Awareness & Defense Guides',
+        source: 'CyberSentinel Knowledge Base',
+        href: '/awareness',
+      },
+    );
+  }
+
+  return {
+    toolCalls,
+    citations,
+    assessmentCards,
+    toolContextText: contextLines.join('\n') || 'No additional workspace context attached.',
+  };
+}
+
+function buildLocalDeterministicGuidance(
+  userPrompt: string,
+  input: AssistantRequest,
+  assessmentCards: AssistantAssessmentCard[],
+): string {
+  const lower = userPrompt.toLowerCase();
+  const lines: string[] = [];
+
+  const card = assessmentCards[0];
+  if (card) {
+    lines.push(
+      `### CyberSentinel Local Assessment (${card.riskScore}/100 · ${card.riskLevel.toUpperCase()})`,
+      '',
+      `- **Categories:** ${card.categories.join(', ') || 'general'}`,
+      `- **Indicators detected:** ${card.findingsCount}`,
+    );
+    if (card.defangedUrls.length > 0) {
+      lines.push(`- **Defanged URLs:** \`${card.defangedUrls.join('`, `')}\``);
+    }
+    if (card.topIndicators.length > 0) {
+      lines.push('', '**Key Findings:**', ...card.topIndicators.map((i) => `- ${i}`));
+    }
+    if (card.recommendations.length > 0) {
+      lines.push('', '**Recommended Actions:**', ...card.recommendations.map((r) => `- ${r}`));
+    }
+    lines.push('');
+  }
+
+  if (
+    lower.includes('digital arrest') ||
+    lower.includes('police') ||
+    lower.includes('cbi') ||
+    lower.includes('customs') ||
+    input.pageContext?.pathname === '/scan/digital-arrest'
+  ) {
+    lines.push(
+      '### Digital Arrest / Authority Impersonation Guidance (Local Mode)',
       '- Disconnect the call or video session immediately. Law enforcement agencies do not conduct arrests, issue warrants, or demand "verification transfers" over WhatsApp, Skype, or phone calls.',
       '- Do not transfer money, share Aadhaar/PAN photos, or install screen-sharing apps.',
-      '- Call India Cybercrime Helpline 1930 immediately if money or sensitive documents were shared, and file a report at cybercrime.gov.in.',
-      '- You can paste the message transcript into /scan/digital-arrest for offline indicator scoring.',
-    ].join('\n');
+      '- Call India Cybercrime Helpline **1930** immediately if money or sensitive documents were shared, and file a report at `cybercrime.gov.in`.',
+      '- Use `/scan/digital-arrest` for structured coercion indicator scoring.',
+    );
+    return lines.join('\n');
   }
 
-  if (lower.includes('apk') || lower.includes('app') || lower.includes('install') || lower.includes('anydesk')) {
-    return [
-      'Suspicious Application / APK Guidance (Local Mode):',
-      '- Do not install APK files sent over WhatsApp, Telegram, or SMS, and revoke "Install unknown apps" permission.',
-      '- Uninstall remote-access tools (AnyDesk, TeamViewer, QuickSupport) if an unknown caller asked you to install them.',
-      '- Inspect the APK metadata or lure text in /scan/application without executing the file.',
-    ].join('\n');
+  if (
+    lower.includes('apk') ||
+    lower.includes('permission') ||
+    lower.includes('android') ||
+    lower.includes('anydesk') ||
+    input.pageContext?.pathname.startsWith('/scan/application')
+  ) {
+    lines.push(
+      '### Suspicious Application / Android Permission Guidance (Local Mode)',
+      '- Do not install `.apk` files shared over WhatsApp, Telegram, or SMS, and disable "Install unknown apps".',
+      '- High-risk combinations include `BIND_ACCESSIBILITY_SERVICE`, `READ_SMS`, `RECEIVE_SMS`, `SYSTEM_ALERT_WINDOW`, and `REQUEST_INSTALL_PACKAGES`.',
+      '- Uninstall remote-access tools (AnyDesk, TeamViewer, QuickSupport) if an unknown caller requested them.',
+      '- Inspect APK manifests locally in `/scan/application` without executing the binary.',
+    );
+    return lines.join('\n');
   }
 
-  if (lower.includes('url') || lower.includes('link') || lower.includes('http') || lower.includes('kyc') || lower.includes('otp')) {
-    return [
-      'Suspicious Link / Phishing Guidance (Local Mode):',
-      '- Do not open the link, enter credentials, or share any OTP/PIN/UPI approval.',
-      '- Inspect the link structure safely without visiting it using the URL Scanner at /scan/url or the Phishing Scanner at /scan/phishing.',
-      '- Contact your bank or service provider directly using the official number on the back of your card or official app.',
-    ].join('\n');
+  if (
+    lower.includes('url') ||
+    lower.includes('link') ||
+    lower.includes('http') ||
+    lower.includes('kyc') ||
+    lower.includes('otp') ||
+    input.pageContext?.pathname === '/scan/url' ||
+    input.pageContext?.pathname === '/scan/phishing'
+  ) {
+    lines.push(
+      '### Suspicious Link / Phishing Guidance (Local Mode)',
+      '- Do not open the link, enter credentials, or share any OTP, PIN, or UPI approval.',
+      '- Check for lookalike domains, Punycode (`xn--`), shortened URLs, or urgent credential prompts.',
+      '- Inspect the link structure safely using `/scan/url` or `/scan/phishing` (links remain defanged and zero-fetch).',
+      '- Contact your bank directly through the official app or number on the back of your card.',
+    );
+    return lines.join('\n');
   }
 
-  return [
-    'CyberSentinel Local Guidance (No external AI provider active):',
+  if (input.contextScope === 'personal-analytics' && input.analyticsSummary) {
+    const a = input.analyticsSummary;
+    lines.push(
+      '### Personal Analytics Summary (Local Mode)',
+      `- **Data Mode:** ${a.dataMode === 'sample' ? 'Illustrative Sample Mode' : 'Live In-Memory Session'}`,
+      `- **Total Scans:** ${a.totalScans}`,
+      `- **High / Critical Findings:** ${a.highRiskCount}`,
+      `- **Average Risk Score:** ${Math.round(a.averageRiskScore)}/100`,
+    );
+    return lines.join('\n');
+  }
+
+  if (
+    (input.contextScope === 'scan-history' || input.contextScope === 'saved-reports') &&
+    input.historySummaries?.length
+  ) {
+    lines.push(
+      '### Authorized Scan History Overview (Local Mode)',
+      '| Type | Risk Score | Level | Categories |',
+      '| --- | --- | --- | --- |',
+      ...input.historySummaries
+        .slice(0, 6)
+        .map(
+          (h) =>
+            `| ${h.inputType.toUpperCase()} | ${Math.round(h.riskScore)}/100 | ${h.riskLevel} | ${h.categories.join(', ') || 'general'} |`,
+        ),
+    );
+    return lines.join('\n');
+  }
+
+  lines.push(
+    '### CyberSentinel Local Guidance (No external AI provider active)',
     '- Verify unexpected urgent requests independently using official apps or websites rather than links or numbers inside the message.',
     '- Never share OTPs, banking PINs, passwords, or remote screen control.',
-    '- Run suspicious messages or links through /scan for deterministic risk scoring, and report active financial fraud on Helpline 1930 or cybercrime.gov.in.',
-  ].join('\n');
+    '- Run suspicious messages, URLs, or APKs through `/scan` for deterministic risk scoring, and report active financial fraud on Helpline **1930** or `cybercrime.gov.in`.',
+  );
+  return lines.join('\n');
 }
 
-function resolveProviderOrder(
-  preference: AssistantProviderPreference,
-): AssistantProviderId[] {
+function resolveProviderOrder(preference: AssistantProviderPreference): AssistantProviderId[] {
   const cfg = getAssistantServerConfig();
   const ordered: AssistantProviderId[] = [];
 
@@ -94,16 +394,39 @@ function resolveProviderOrder(
   return ordered;
 }
 
+function extractImageAttachments(input: AssistantRequest): ProviderImageAttachment[] {
+  if (!input.attachments?.length) return [];
+  const images: ProviderImageAttachment[] = [];
+  for (const att of input.attachments) {
+    if (att.kind !== 'image' || !att.imageDataUrl) continue;
+    const commaIdx = att.imageDataUrl.indexOf(',');
+    if (commaIdx === -1) continue;
+    const base64Data = att.imageDataUrl.slice(commaIdx + 1);
+    if (
+      att.mimeType === 'image/png' ||
+      att.mimeType === 'image/jpeg' ||
+      att.mimeType === 'image/webp'
+    ) {
+      images.push({ mimeType: att.mimeType, base64Data });
+    }
+  }
+  return images;
+}
+
 async function invokeProvider(
   provider: AssistantProviderId,
   messages: AssistantRequest['messages'],
   systemContext: string,
   signal?: AbortSignal,
+  modelOverride?: string,
+  images?: ProviderImageAttachment[],
 ) {
-  if (provider === 'gemini') return callGeminiProvider(messages, systemContext, signal);
-  if (provider === 'openrouter') return callOpenRouterProvider(messages, systemContext, signal);
-  if (provider === 'openai') return callOpenAIProvider(messages, systemContext, signal);
-  return callOllamaProvider(messages, systemContext, signal);
+  const options = { modelOverride, images };
+  if (provider === 'gemini') return callGeminiProvider(messages, systemContext, signal, options);
+  if (provider === 'openrouter')
+    return callOpenRouterProvider(messages, systemContext, signal, options);
+  if (provider === 'openai') return callOpenAIProvider(messages, systemContext, signal, options);
+  return callOllamaProvider(messages, systemContext, signal, options);
 }
 
 export async function generateAssistantGuidance(
@@ -112,40 +435,69 @@ export async function generateAssistantGuidance(
 ): Promise<AssistantResponsePayload> {
   const sanitizedMessages = sanitizeConversation(input.messages);
   const latestUserText = sanitizedMessages[sanitizedMessages.length - 1]?.content ?? '';
-  const systemContext = buildScanSystemContext(input.scanContext);
+  const rawLatest = input.messages[input.messages.length - 1]?.content ?? latestUserText;
+
+  const toolBundle = runAssistantSecurityTools(rawLatest, input);
+  const systemContext = toolBundle.toolContextText;
 
   if (input.preferredProvider === 'local' || !input.consent) {
     return {
-      reply: buildLocalDeterministicGuidance(latestUserText),
+      reply: buildLocalDeterministicGuidance(latestUserText, input, toolBundle.assessmentCards),
       provider: 'local-guidance',
       model: 'deterministic-rules',
       fallbackUsed: false,
       redactedApplied: true,
+      toolCalls: toolBundle.toolCalls,
+      citations: toolBundle.citations,
+      assessmentCards: toolBundle.assessmentCards,
     };
   }
 
   const order = resolveProviderOrder(input.preferredProvider);
   if (order.length === 0) {
     return {
-      reply: buildLocalDeterministicGuidance(latestUserText),
+      reply: buildLocalDeterministicGuidance(latestUserText, input, toolBundle.assessmentCards),
       provider: 'local-guidance',
       model: 'deterministic-rules',
       fallbackUsed: true,
       redactedApplied: true,
+      toolCalls: toolBundle.toolCalls,
+      citations: toolBundle.citations,
+      assessmentCards: toolBundle.assessmentCards,
     };
   }
+
+  const images = extractImageAttachments(input);
 
   for (let i = 0; i < order.length; i += 1) {
     const provider = order[i];
     if (!provider) continue;
     try {
-      const result = await invokeProvider(provider, sanitizedMessages, systemContext, signal);
+      const catalogMatch =
+        i === 0 &&
+        input.preferredModel &&
+        ASSISTANT_MODEL_CATALOG.some(
+          (m) => m.provider === provider && m.id === input.preferredModel,
+        )
+          ? input.preferredModel
+          : undefined;
+      const result = await invokeProvider(
+        provider,
+        sanitizedMessages,
+        systemContext,
+        signal,
+        catalogMatch,
+        images,
+      );
       return {
-        reply: result.reply,
+        reply: defangPreviewText(result.reply),
         provider: result.provider,
         model: result.model,
         fallbackUsed: i > 0,
         redactedApplied: true,
+        toolCalls: toolBundle.toolCalls,
+        citations: toolBundle.citations,
+        assessmentCards: toolBundle.assessmentCards,
       };
     } catch {
       // Fall through cleanly to next configured provider or local deterministic guidance.
@@ -153,10 +505,13 @@ export async function generateAssistantGuidance(
   }
 
   return {
-    reply: buildLocalDeterministicGuidance(latestUserText),
+    reply: buildLocalDeterministicGuidance(latestUserText, input, toolBundle.assessmentCards),
     provider: 'local-guidance',
     model: 'deterministic-rules',
     fallbackUsed: true,
     redactedApplied: true,
+    toolCalls: toolBundle.toolCalls,
+    citations: toolBundle.citations,
+    assessmentCards: toolBundle.assessmentCards,
   };
 }

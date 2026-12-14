@@ -1,20 +1,48 @@
 'use client';
 
 import Link from 'next/link';
-import { WorkspacePlaceholder } from '@/components/layout/WorkspacePlaceholder';
+import { ScamActivityChart } from '@/components/charts/ScamActivityChart';
+import { ThreatDetectionTrendChart } from '@/components/charts/ThreatDetectionTrendChart';
+import { PageHeader } from '@/components/ui/page-header';
 import { useDashboardData } from '@/providers/DashboardDataProvider';
 
 export function AnalyticsView() {
   const dataset = useDashboardData();
   const categories = Object.entries(dataset.categoryCounts).filter(([, count]) => count > 0);
+  const totalCategorized = categories.reduce((sum, [, count]) => sum + count, 0);
 
   return (
-    <WorkspacePlaceholder
-      title="Threat Analytics"
-      description="Live session breakdown of completed scans and indicator categories."
-      phaseTarget={dataset.isIllustrative ? 'Sample Data (Demo)' : 'Live Session Telemetry'}
-    >
+    <div className="mx-auto w-full max-w-5xl space-y-4 px-4 py-6 md:px-6">
+      <PageHeader
+        eyebrow={dataset.isIllustrative ? 'Sample Data (Demo)' : 'Live Session Telemetry'}
+        title="Threat Analytics"
+        description="Session breakdown of completed scans, risk activity, and indicator categories."
+      />
       <div className="space-y-3">
+        <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+          <section aria-label="Scam Detection Activity" className="cs-card p-4">
+            <h2 className="cs-card-title mb-2.5">Scam Detection Activity</h2>
+            <ScamActivityChart
+              histogram={dataset.scamActivity.histogram}
+              rangeStart={dataset.scamActivity.rangeStart}
+              rangeEnd={dataset.scamActivity.rangeEnd}
+              waveMin={dataset.scamActivity.waveMin}
+              waveMid={dataset.scamActivity.waveMid}
+              waveMax={dataset.scamActivity.waveMax}
+              isIllustrative={dataset.isIllustrative}
+            />
+          </section>
+          <section aria-label="Threat Detection Trend" className="cs-card p-4">
+            <h2 className="cs-card-title mb-2.5">Threat Detection Trend</h2>
+            <ThreatDetectionTrendChart
+              totalLabel={dataset.detectionTrend.totalLabel}
+              unitLabel={dataset.detectionTrend.unitLabel}
+              bars={dataset.detectionTrend.bars}
+              isIllustrative={dataset.isIllustrative}
+            />
+          </section>
+        </div>
+
         <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
           {dataset.metrics.map((m) => (
             <section key={m.id} className="cs-card p-4">
@@ -119,19 +147,32 @@ export function AnalyticsView() {
             </p>
           ) : (
             <div className="space-y-2.5">
-              {categories.map(([cat, count]) => (
-                <div
-                  key={cat}
-                  className="flex items-center justify-between rounded-lg border border-[#182628] bg-[#081012] px-3 py-2 text-[12px]"
-                >
-                  <span className="uppercase tracking-wide text-[#E6EBEB]">{cat}</span>
-                  <span className="cs-mono-meta font-medium text-[#37E5DB]">{count}</span>
-                </div>
-              ))}
+              {categories.map(([cat, count]) => {
+                const pct = totalCategorized > 0 ? Math.round((count / totalCategorized) * 100) : 0;
+                return (
+                  <div
+                    key={cat}
+                    className="space-y-1.5 rounded-lg border border-[#182628] bg-[#081012] px-3 py-2 text-[12px]"
+                  >
+                    <div className="flex items-center justify-between">
+                      <span className="uppercase tracking-wide text-[#E6EBEB]">{cat}</span>
+                      <span className="cs-mono-meta font-medium text-[#37E5DB]">
+                        {count} ({pct}%)
+                      </span>
+                    </div>
+                    <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#111E20]">
+                      <div
+                        className="h-full rounded-full bg-[#19C0BA]"
+                        style={{ width: `${pct}%` }}
+                      />
+                    </div>
+                  </div>
+                );
+              })}
             </div>
           )}
         </section>
       </div>
-    </WorkspacePlaceholder>
+    </div>
   );
 }

@@ -11,13 +11,24 @@ export interface ProviderCompletionResult {
   reply: string;
 }
 
+export interface ProviderImageAttachment {
+  mimeType: 'image/png' | 'image/jpeg' | 'image/webp';
+  base64Data: string;
+}
+
+export interface ProviderCallOptions {
+  modelOverride?: string;
+  images?: ProviderImageAttachment[];
+}
+
 const SYSTEM_PROMPT = [
-  'You are CyberSentinel Assistant, a concise, practical cybersecurity advisor.',
-  'Help users verify suspicious messages, phishing links, digital arrest video-call scams, and malicious APK requests.',
+  'You are CyberSentinel Assistant, an authoritative, concise cybersecurity analyst and safety advisor.',
+  'Help users inspect suspicious messages, phishing links, email headers, digital arrest video-call scams, and malicious Android APK permissions.',
   'Never ask users to share real passwords, OTPs, PINs, Aadhaar/PAN numbers, or API keys.',
   'Never claim anything is 100% safe or guaranteed.',
+  'Always keep URLs defanged (hxxps://) in responses so users cannot accidentally click malicious links.',
   'When financial fraud, coercion, or digital arrest impersonation is described, explicitly advise disconnecting immediately, calling India Cybercrime Helpline 1930, and reporting at cybercrime.gov.in.',
-  'Keep responses structured with clear bullet steps.',
+  'Structure complex guidance clearly with Markdown headings, concise bullet points, and tables where helpful.',
 ].join(' ');
 
 function mergeTimeoutSignal(parentSignal?: AbortSignal): AbortSignal {
@@ -33,6 +44,7 @@ export async function callGeminiProvider(
   messages: AssistantChatMessage[],
   systemContext: string,
   signal?: AbortSignal,
+  options?: ProviderCallOptions,
 ): Promise<ProviderCompletionResult> {
   const cfg = getAssistantServerConfig().gemini;
   if (!cfg.configured || !cfg.apiKey) {
@@ -41,6 +53,7 @@ export async function callGeminiProvider(
 
   const requestGemini = async (model: string) => {
     const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
+    const lastIdx = messages.length - 1;
     return fetch(endpoint, {
       method: 'POST',
       headers: {
@@ -52,19 +65,31 @@ export async function callGeminiProvider(
         systemInstruction: {
           parts: [{ text: `${SYSTEM_PROMPT}\n${systemContext}` }],
         },
-        contents: messages.map((m) => ({
-          role: m.role === 'assistant' ? 'model' : 'user',
-          parts: [{ text: m.content }],
-        })),
+        contents: messages.map((m, idx) => {
+          const parts: Array<
+            { text: string } | { inlineData: { mimeType: string; data: string } }
+          > = [{ text: m.content }];
+          if (idx === lastIdx && m.role === 'user' && options?.images?.length) {
+            for (const img of options.images) {
+              parts.push({
+                inlineData: { mimeType: img.mimeType, data: img.base64Data },
+              });
+            }
+          }
+          return {
+            role: m.role === 'assistant' ? 'model' : 'user',
+            parts,
+          };
+        }),
         generationConfig: {
           temperature: 0.2,
-          maxOutputTokens: 700,
+          maxOutputTokens: 1024,
         },
       }),
     });
   };
 
-  let activeModel = cfg.model;
+  let activeModel = options?.modelOverride || cfg.model;
   let res = await requestGemini(activeModel);
   if (res.status === 404 && activeModel !== 'gemini-flash-latest') {
     activeModel = 'gemini-flash-latest';
@@ -94,11 +119,30 @@ export async function callOpenAIProvider(
   messages: AssistantChatMessage[],
   systemContext: string,
   signal?: AbortSignal,
+  options?: ProviderCallOptions,
 ): Promise<ProviderCompletionResult> {
   const cfg = getAssistantServerConfig().openai;
   if (!cfg.configured || !cfg.apiKey) {
     throw new Error('OPENAI_NOT_CONFIGURED');
   }
+
+  const activeModel = options?.modelOverride || cfg.model;
+  const lastIdx = messages.length - 1;
+  const formattedMessages = messages.map((m, idx) => {
+    if (idx === lastIdx && m.role === 'user' && options?.images?.length) {
+      return {
+        role: m.role,
+        content: [
+          { type: 'text', text: m.content },
+          ...options.images.map((img) => ({
+            type: 'image_url',
+            image_url: { url: `data:${img.mimeType};base64,${img.base64Data}` },
+          })),
+        ],
+      };
+    }
+    return { role: m.role, content: m.content };
+  });
 
   const res = await fetch('https://api.openai.com/v1/chat/completions', {
     method: 'POST',
@@ -108,13 +152,10 @@ export async function callOpenAIProvider(
     },
     signal: mergeTimeoutSignal(signal),
     body: JSON.stringify({
-      model: cfg.model,
+      model: activeModel,
       temperature: 0.2,
-      max_tokens: 700,
-      messages: [
-        { role: 'system', content: `${SYSTEM_PROMPT}\n${systemContext}` },
-        ...messages.map((m) => ({ role: m.role, content: m.content })),
-      ],
+      max_tokens: 1024,
+      messages: [{ role: 'system', content: `${SYSTEM_PROMPT}\n${systemContext}` }, ...formattedMessages],
     }),
   });
 
@@ -131,18 +172,21 @@ export async function callOpenAIProvider(
     throw new Error('OPENAI_EMPTY_RESPONSE');
   }
 
-  return { provider: 'openai', model: cfg.model, reply };
+  return { provider: 'openai', model: activeModel, reply };
 }
 
 export async function callOpenRouterProvider(
   messages: AssistantChatMessage[],
   systemContext: string,
   signal?: AbortSignal,
+  options?: ProviderCallOptions,
 ): Promise<ProviderCompletionResult> {
   const cfg = getAssistantServerConfig().openrouter;
   if (!cfg.configured || !cfg.apiKey) {
     throw new Error('OPENROUTER_NOT_CONFIGURED');
   }
+
+  const activeModel = options?.modelOverride || cfg.model;
 
   const res = await fetch('https://openrouter.ai/api/v1/chat/completions', {
     method: 'POST',
@@ -153,9 +197,9 @@ export async function callOpenRouterProvider(
     },
     signal: mergeTimeoutSignal(signal),
     body: JSON.stringify({
-      model: cfg.model,
+      model: activeModel,
       temperature: 0.2,
-      max_tokens: 700,
+      max_tokens: 1024,
       messages: [
         { role: 'system', content: `${SYSTEM_PROMPT}\n${systemContext}` },
         ...messages.map((m) => ({ role: m.role, content: m.content })),
@@ -176,19 +220,21 @@ export async function callOpenRouterProvider(
     throw new Error('OPENROUTER_EMPTY_RESPONSE');
   }
 
-  return { provider: 'openrouter', model: cfg.model, reply };
+  return { provider: 'openrouter', model: activeModel, reply };
 }
 
 export async function callOllamaProvider(
   messages: AssistantChatMessage[],
   systemContext: string,
   signal?: AbortSignal,
+  options?: ProviderCallOptions,
 ): Promise<ProviderCompletionResult> {
   const cfg = getAssistantServerConfig().ollama;
   if (!cfg.configured || !cfg.baseUrl) {
     throw new Error('OLLAMA_NOT_CONFIGURED');
   }
 
+  const activeModel = options?.modelOverride || cfg.model;
   const headers: Record<string, string> = {
     'Content-Type': 'application/json',
   };
@@ -201,7 +247,7 @@ export async function callOllamaProvider(
     headers,
     signal: mergeTimeoutSignal(signal),
     body: JSON.stringify({
-      model: cfg.model,
+      model: activeModel,
       stream: false,
       messages: [
         { role: 'system', content: `${SYSTEM_PROMPT}\n${systemContext}` },
@@ -223,5 +269,5 @@ export async function callOllamaProvider(
     throw new Error('OLLAMA_EMPTY_RESPONSE');
   }
 
-  return { provider: 'ollama', model: cfg.model, reply };
+  return { provider: 'ollama', model: activeModel, reply };
 }

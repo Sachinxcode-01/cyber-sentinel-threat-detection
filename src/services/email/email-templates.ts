@@ -290,7 +290,7 @@ export function renderCyberSentinelEmailLayout(input: CyberSentinelEmailLayoutIn
                   <a href="${escapeHtml(safeAppUrl)}/contact" style="color:#37E5DB;text-decoration:none;font-weight:600;">Contact Desk</a>
                 </p>
                 <p style="margin:0 0 4px 0;font-size:11px;line-height:1.5;color:#7D8587;">
-                  ${escapeHtml(SITE_CONFIG.contact.address)} &bull; ${escapeHtml(SITE_CONFIG.contact.hours)}
+                  ${escapeHtml(SITE_CONFIG.contact.projectAffiliation)} &bull; ${escapeHtml(SITE_CONFIG.contact.hours)}
                 </p>
                 <p style="margin:0;font-size:11px;color:#626C6E;">
                   Sent securely by ${escapeHtml(SITE_CONFIG.name)} (${escapeHtml(safeAppUrl)}). Zero tracking pixels.

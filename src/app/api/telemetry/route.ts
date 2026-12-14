@@ -49,7 +49,7 @@ export async function GET(request: Request) {
         success: false,
         error: {
           code: 'TELEMETRY_ERROR',
-          message: 'Unable to retrieve live attack telemetry.',
+          message: 'Unable to retrieve threat indicator telemetry.',
         },
       },
       {

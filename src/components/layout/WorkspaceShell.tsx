@@ -9,6 +9,7 @@ import { AccountDeletedBanner } from '@/components/navigation/account-deleted-ba
 import { AppSidebar } from '@/components/navigation/AppSidebar';
 import { PasswordSetupBanner } from '@/components/navigation/password-setup-banner';
 import { CloudHistorySync } from '@/components/history/CloudHistorySync';
+import { CommandPalette } from '@/components/ui/command-palette';
 import { CookieConsentBanner } from '@/features/legal/components/CookieConsentBanner';
 import { DashboardDataProvider } from '@/providers/DashboardDataProvider';
 import { SupabaseAuthProvider } from '@/providers/SupabaseAuthProvider';
@@ -39,6 +40,7 @@ export function WorkspaceShell({
           </div>
           <StickyMobileCta />
           <CookieConsentBanner />
+          <CommandPalette />
         </div>
       </DashboardDataProvider>
     </SupabaseAuthProvider>

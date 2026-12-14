@@ -12,10 +12,12 @@ import { GoogleSignInButton } from '@/features/auth/components/google-sign-in-bu
 import { GitHubSignInButton } from '@/features/auth/components/oauth-sign-in-button';
 import { PasswordInput } from '@/features/auth/components/password-input';
 import { loginSchema, type LoginInput } from '@/features/auth/schemas/login.schema';
+import type { EnabledOAuthProviders } from '@/lib/supabase/env';
 import { cn } from '@/lib/utils';
 
 interface LoginFormProps {
   supabaseConfigured?: boolean;
+  oauthProviders?: EnabledOAuthProviders;
 }
 
 const STATUS_NOTICES: Record<string, string> = {
@@ -25,7 +27,10 @@ const STATUS_NOTICES: Record<string, string> = {
   account_deleted: 'Your account and associated personal data have been permanently deleted.',
 };
 
-export function LoginForm({ supabaseConfigured = true }: LoginFormProps) {
+export function LoginForm({
+  supabaseConfigured = true,
+  oauthProviders = { google: true, github: true },
+}: LoginFormProps) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const nextRaw = searchParams.get('next');
@@ -134,30 +139,38 @@ export function LoginForm({ supabaseConfigured = true }: LoginFormProps) {
         </div>
       )}
 
-      <div className="space-y-2.5">
-        <GoogleSignInButton
-          nextPath={nextPath}
-          disabled={!supabaseConfigured || isSubmitting}
-          onError={(msg) => {
-            setServerError(msg);
-          }}
-        />
-        <GitHubSignInButton
-          nextPath={nextPath}
-          disabled={!supabaseConfigured || isSubmitting}
-          onError={(msg) => {
-            setServerError(msg);
-          }}
-        />
-      </div>
+      {(oauthProviders.google || oauthProviders.github) && (
+        <>
+          <div className="space-y-2.5">
+            {oauthProviders.google && (
+              <GoogleSignInButton
+                nextPath={nextPath}
+                disabled={!supabaseConfigured || isSubmitting}
+                onError={(msg) => {
+                  setServerError(msg);
+                }}
+              />
+            )}
+            {oauthProviders.github && (
+              <GitHubSignInButton
+                nextPath={nextPath}
+                disabled={!supabaseConfigured || isSubmitting}
+                onError={(msg) => {
+                  setServerError(msg);
+                }}
+              />
+            )}
+          </div>
 
-      <div className="my-4 flex items-center gap-3">
-        <div className="h-px flex-1 bg-[#182628]" />
-        <span className="text-[10.5px] tracking-wider text-[#7D8587] uppercase">
-          or sign in with email
-        </span>
-        <div className="h-px flex-1 bg-[#182628]" />
-      </div>
+          <div className="my-4 flex items-center gap-3">
+            <div className="h-px flex-1 bg-[#182628]" />
+            <span className="text-[10.5px] tracking-wider text-[#7D8587] uppercase">
+              or sign in with email
+            </span>
+            <div className="h-px flex-1 bg-[#182628]" />
+          </div>
+        </>
+      )}
 
       {serverError && (
         <div

@@ -1,8 +1,9 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { CheckCircle2, Download, Loader2, Upload } from 'lucide-react';
+import { CheckCircle2, Download, Loader2, RotateCcw, Upload } from 'lucide-react';
 import { updateUserPreferencesAction } from '@/features/account-settings/actions/settings.actions';
+import { useAssistantLayoutStore } from '@/features/ai-assistant/stores/assistant-layout.store';
 import type { UserProfileViewData } from '@/features/profile/types/profile.types';
 import {
   buildSessionBackupPayload,
@@ -135,6 +136,9 @@ export function PreferencesSettingsPanel({ profile }: PreferencesSettingsPanelPr
       setBackupNotice({ tone: 'error', text: 'Unable to read the selected backup file.' });
     }
   };
+
+  const resetChatbotLayout = useAssistantLayoutStore((s) => s.resetLayout);
+  const [chatbotLayoutResetDone, setChatbotLayoutResetDone] = useState(false);
 
   return (
     <div className="space-y-4">
@@ -296,6 +300,38 @@ export function PreferencesSettingsPanel({ profile }: PreferencesSettingsPanelPr
             {backupNotice.text}
           </p>
         )}
+      </section>
+
+      <section className="cs-card max-w-2xl p-5" aria-labelledby="pref-assistant-layout-heading">
+        <h2 id="pref-assistant-layout-heading" className="cs-card-title mb-2 text-[14px]">
+          Floating AI Assistant Layout
+        </h2>
+        <p className="mb-4 text-[12px] text-[#9A9E9F]">
+          Restore the floating CyberSentinel AI bubble position, window dimensions, and docking
+          preferences back to default viewport coordinates.
+        </p>
+        <div className="flex flex-wrap items-center gap-3">
+          <button
+            type="button"
+            onClick={() => {
+              const vp =
+                typeof window !== 'undefined'
+                  ? { width: window.innerWidth, height: window.innerHeight }
+                  : { width: 1280, height: 800 };
+              resetChatbotLayout(vp);
+              setChatbotLayoutResetDone(true);
+            }}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-[#1E3B3E] bg-[#132728] px-3.5 py-2 text-[12px] font-medium text-[#2FE3DA] transition-colors hover:bg-[#193537]"
+          >
+            <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>Reset Chatbot Layout</span>
+          </button>
+          {chatbotLayoutResetDone && (
+            <span role="status" className="text-[11.5px] text-[#37E5DB]">
+              Chatbot layout restored to defaults.
+            </span>
+          )}
+        </div>
       </section>
     </div>
   );

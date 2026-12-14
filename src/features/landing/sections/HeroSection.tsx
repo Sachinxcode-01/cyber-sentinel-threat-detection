@@ -122,7 +122,7 @@ export function HeroSection() {
           <div data-hero-copy className="mt-7 flex flex-wrap items-center gap-3">
             <LandingCTA
               href="/scan"
-              label="Scan a Threat"
+              label="Start Security Scan"
               variant="primary"
               event="hero_scan_clicked"
               eventMeta={{ source: 'hero_primary' }}
@@ -139,38 +139,38 @@ export function HeroSection() {
               className="px-5 py-2.5 text-[13.5px]"
             />
             <a
-              href="#interactive-demo"
-              onClick={() => trackLandingInteraction('demo_started', { source: 'hero_jump' })}
+              href="#how-it-works"
+              onClick={() => trackLandingInteraction('demo_started', { source: 'hero_how_it_works' })}
               className="inline-flex min-h-10 items-center gap-1.5 px-2 text-[13px] font-medium text-[#37E5DB] transition-colors hover:text-[#84FFF8] focus-visible:ring-1 focus-visible:ring-[#19C0BA] focus-visible:outline-none"
             >
-              <span>Try live demo below</span>
+              <span>See How It Works</span>
               <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
             </a>
           </div>
 
-          {/* Honest Supporting Microcopy */}
-          <p
-            data-hero-copy
-            className="mt-5 border-l-2 border-[#19C0BA]/60 pl-3 text-[12px] leading-relaxed text-[#8A9496]"
-          >
-            Privacy-first analysis. Explainable results. No mandatory account required for basic
-            scanning.
-          </p>
-
+          {/* Restrained Supporting Capability Indicators */}
           <div
             data-hero-copy
-            className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-[#142225] pt-4 text-[11.5px] text-[#9A9E9F]"
+            className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-[#142225] pt-4 text-[11.5px] text-[#9A9E9F]"
           >
-            <span>Local deterministic engine</span>
+            <span>Local-first analysis</span>
             <span aria-hidden="true" className="text-[#233B3E]">
               ·
             </span>
-            <span>Zero-fetch URL inspection</span>
+            <span>Explainable risk assessment</span>
+            <span aria-hidden="true" className="text-[#233B3E]">
+              ·
+            </span>
+            <span>Guest access</span>
+            <span aria-hidden="true" className="text-[#233B3E]">
+              ·
+            </span>
+            <span>Optional reputation intelligence</span>
             <span aria-hidden="true" className="text-[#233B3E]">
               ·
             </span>
             <Link href="/emergency" className="text-[#FCA5A5] hover:underline">
-              Emergency Help (India 1930)
+              Emergency Help (1930)
             </Link>
           </div>
         </div>

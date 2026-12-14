@@ -156,8 +156,8 @@ export const PIPELINE_STAGES: readonly PipelineStage[] = [
     title: 'User Submission',
     groupLabel: 'Submit',
     summary: 'Paste suspicious text, email headers, messaging alerts, or a website URL.',
-    technicalDetail: 'Input enters transient client state or POST /api/scan with zero persistent raw payload logging.',
-    modulePath: 'src/components/scanner/ThreatScannerBar.tsx',
+    technicalDetail: 'Input enters transient client state or the validation API with zero persistent raw payload logging.',
+    modulePath: 'Client Scanner Workspace',
   },
   {
     id: 'validation',
@@ -165,8 +165,8 @@ export const PIPELINE_STAGES: readonly PipelineStage[] = [
     title: 'Input Validation',
     groupLabel: 'Submit',
     summary: 'Enforce length boundaries, control-character hygiene, and schema constraints.',
-    technicalDetail: 'Zod schemas and processing limits reject malformed, empty, or oversized inputs cleanly.',
-    modulePath: 'src/core/security/input-validation.ts',
+    technicalDetail: 'Strict schema and processing limits reject malformed, empty, or oversized inputs cleanly.',
+    modulePath: 'Input Validation Policy',
   },
   {
     id: 'classification',
@@ -175,7 +175,7 @@ export const PIPELINE_STAGES: readonly PipelineStage[] = [
     groupLabel: 'Understand',
     summary: 'Identify whether the input is a URL, email, SMS, chat message, or APK prompt.',
     technicalDetail: 'Normalizes Unicode text with offset maps and checks protective or educational context.',
-    modulePath: 'src/core/detection/classifier.ts',
+    modulePath: 'Content Classifier',
   },
   {
     id: 'detection',
@@ -184,7 +184,7 @@ export const PIPELINE_STAGES: readonly PipelineStage[] = [
     groupLabel: 'Analyse',
     summary: 'Evaluate phishing, digital arrest, smishing, app-risk, and social engineering rules.',
     technicalDetail: 'Specialized pure-TypeScript detectors match structured rules and extract financial/coercion IoCs.',
-    modulePath: 'src/core/detection/engine.ts',
+    modulePath: 'Deterministic Rule Engine',
   },
   {
     id: 'url-context',
@@ -192,8 +192,8 @@ export const PIPELINE_STAGES: readonly PipelineStage[] = [
     title: 'URL & Contextual Analysis',
     groupLabel: 'Analyse',
     summary: 'Inspect domain authority, IP representations, Punycode homographs, and email headers.',
-    technicalDetail: 'Uses WHATWG URL + tldts parsing, UTS #39 homograph heuristics, and safe non-clickable defanging.',
-    modulePath: 'src/core/url/structural-analyzer.ts',
+    technicalDetail: 'Uses WHATWG URL + public-suffix parsing, UTS #39 homograph heuristics, and non-clickable defanging.',
+    modulePath: 'Structural URL & Email Inspector',
   },
   {
     id: 'reputation',
@@ -201,8 +201,8 @@ export const PIPELINE_STAGES: readonly PipelineStage[] = [
     title: 'Optional Reputation Intelligence',
     groupLabel: 'Analyse',
     summary: 'Run external reputation checks only when explicitly consented by the user.',
-    technicalDetail: 'POST /api/reputation enforces SSRF/private-IP blocking, sensitive query filtering, and HMAC caching.',
-    modulePath: 'src/services/intelligence/reputation-aggregator.ts',
+    technicalDetail: 'Enforces SSRF/private-IP blocking, sensitive query filtering, and HMAC-keyed short-TTL caching.',
+    modulePath: 'Consent-Gated Reputation Aggregator',
   },
   {
     id: 'aggregation',
@@ -211,7 +211,7 @@ export const PIPELINE_STAGES: readonly PipelineStage[] = [
     groupLabel: 'Assess',
     summary: 'Group findings by signal family and cap duplicate triggers.',
     technicalDetail: 'Deduplication prevents repeated keywords from artificially inflating the final indicator score.',
-    modulePath: 'src/core/scoring/deduplication.ts',
+    modulePath: 'Signal Deduplication Engine',
   },
   {
     id: 'scoring',
@@ -219,8 +219,8 @@ export const PIPELINE_STAGES: readonly PipelineStage[] = [
     title: 'Risk Scoring',
     groupLabel: 'Assess',
     summary: 'Compute a bounded 0–100 indicator score and classify risk level.',
-    technicalDetail: 'Applies centralized SIGNAL_WEIGHTS and contextual modifiers mapped to 5 risk bands.',
-    modulePath: 'src/core/scoring/scoring-engine.ts',
+    technicalDetail: 'Applies centralized signal weights and contextual modifiers mapped to 5 risk bands.',
+    modulePath: 'Explainable Scoring Engine',
   },
   {
     id: 'report',
@@ -228,8 +228,8 @@ export const PIPELINE_STAGES: readonly PipelineStage[] = [
     title: 'Explainable Report',
     groupLabel: 'Explain',
     summary: 'Present risk gauge, vector radar, coverage status, and plain-English findings.',
-    technicalDetail: 'Renders sanitized, redacted evidence snippets without dangerouslySetInnerHTML.',
-    modulePath: 'src/features/scan-report/components/scan-report-view.tsx',
+    technicalDetail: 'Renders sanitized, redacted evidence snippets strictly as inert React text nodes.',
+    modulePath: 'Standardized Report Presenter',
   },
   {
     id: 'recommendations',
@@ -238,7 +238,7 @@ export const PIPELINE_STAGES: readonly PipelineStage[] = [
     groupLabel: 'Act',
     summary: 'Provide prioritized protective steps and official reporting options.',
     technicalDetail: 'Matches detected threat categories to immediate, high-priority, and recommended safety guidance.',
-    modulePath: 'src/core/scoring/recommendations.ts',
+    modulePath: 'Protective Guidance Engine',
   },
 ];
 
@@ -254,7 +254,7 @@ export const ENGINE_ARCHITECTURE_LAYERS: readonly EngineLayerNode[] = [
       'Rejects oversized payloads and strips unsafe control characters.',
       'Detects protective advisories (e.g., "Never share your OTP") to reduce false positives.',
     ],
-    sourceFiles: ['src/core/detection/normalizer.ts', 'src/core/detection/classifier.ts'],
+    sourceFiles: ['Text Normalizer', 'Channel Classifier'],
   },
   {
     id: 'text-engine',
@@ -267,7 +267,7 @@ export const ENGINE_ARCHITECTURE_LAYERS: readonly EngineLayerNode[] = [
       'Pure TypeScript pattern rules with required/exclusion context checks.',
       'Extracts masked UPI handles, IFSC/bank patterns, phone numbers, and claimed agencies.',
     ],
-    sourceFiles: ['src/core/detection/rules/registry.ts', 'src/core/detection/detectors/digital-arrest.detector.ts'],
+    sourceFiles: ['Rule Registry', 'Digital Arrest & Coercion Detector'],
   },
   {
     id: 'url-engine',
@@ -275,12 +275,12 @@ export const ENGINE_ARCHITECTURE_LAYERS: readonly EngineLayerNode[] = [
     title: 'Structural Domain, IP, Punycode & Brand Inspection',
     classification: 'Deterministic Rules',
     summary:
-      'Parses URLs via WHATWG + tldts, identifies decimal/hex/octal IP hosts, checks UTS #39 confusable scripts, and compares domains against trusted brand catalogs.',
+      'Parses URLs via WHATWG + public-suffix boundaries, identifies decimal/hex/octal IP hosts, checks UTS #39 confusable scripts, and compares domains against trusted brand catalogs.',
     technicalNotes: [
       'Never visits, crawls, or resolves submitted suspicious URLs automatically.',
       'Masks sensitive query tokens (otp, token, password, aadhaar) as [REDACTED].',
     ],
-    sourceFiles: ['src/core/detection/detectors/url.detector.ts', 'src/core/url/unicode-inspector.ts'],
+    sourceFiles: ['URL Structural Analyzer', 'Unicode Homograph Inspector'],
   },
   {
     id: 'app-indicators',
@@ -288,12 +288,12 @@ export const ENGINE_ARCHITECTURE_LAYERS: readonly EngineLayerNode[] = [
     title: 'APK Lure Indicators & Email Header Inspection',
     classification: 'Deterministic Rules',
     summary:
-      'Inspects pasted APK sideloading instructions, risky Android permission combinations, remote-access lures, and RFC 5322 email sender/auth headers.',
+      'Inspects locally selected APK manifests/permissions, sideloading instructions, remote-access lures, and RFC 5322 email sender/auth headers.',
     technicalNotes: [
       'Inspects metadata and reported SPF/DKIM/DMARC headers only; does not execute binaries or perform live DNS checks.',
-      'Optional SHA-256 MalwareBazaar hash lookup available in deep-scan server path when configured.',
+      'Optional SHA-256 hash reputation lookup is strictly consent-gated when configured.',
     ],
-    sourceFiles: ['src/core/detection/detectors/application.detector.ts', 'src/core/email/authentication-analyzer.ts'],
+    sourceFiles: ['APK Manifest & Permission Inspector', 'Email Auth Header Analyzer'],
   },
   {
     id: 'contextual-analysis',
@@ -306,7 +306,7 @@ export const ENGINE_ARCHITECTURE_LAYERS: readonly EngineLayerNode[] = [
       'Checks negation and quotation boundaries around flagged terms.',
       'Classifies sensitive credential mentions into informational vs. coercive intent.',
     ],
-    sourceFiles: ['src/core/detection/context/negation-handler.ts', 'src/core/security/redaction.ts'],
+    sourceFiles: ['Negation & Context Guard', 'Sensitive Token Redactor'],
   },
   {
     id: 'threat-intel',
@@ -318,9 +318,9 @@ export const ENGINE_ARCHITECTURE_LAYERS: readonly EngineLayerNode[] = [
     technicalNotes: [
       'Google Safe Browsing v5 sends 4-byte SHA-256 hash prefixes only.',
       'abuse.ch URLhaus receives sanitized public URLs with private/local IP exclusion.',
-      'AI Security Assistant (/assistant) supports optional configured LLM guidance only with explicit consent, falling back to deterministic local rules.',
+      'The Security Assistant supports optional configured LLM guidance only with explicit consent, falling back to deterministic local rules.',
     ],
-    sourceFiles: ['src/services/intelligence/provider-registry.ts', 'src/services/assistant/assistant.service.ts'],
+    sourceFiles: ['Provider Registry', 'Consent-Gated Assistant Service'],
   },
   {
     id: 'scoring-output',
@@ -330,10 +330,10 @@ export const ENGINE_ARCHITECTURE_LAYERS: readonly EngineLayerNode[] = [
     summary:
       'Caps repeated signal-group triggers, computes a 0–100 indicator score, builds 6-axis vector profiles, and attaches prioritized safety actions.',
     technicalNotes: [
-      'Centralized thresholds in src/core/scoring/risk-levels.ts (0–19, 20–39, 40–59, 60–79, 80–100).',
+      'Centralized thresholds map 0–100 scores across five clear risk bands (0–19, 20–39, 40–59, 60–79, 80–100).',
       'Explains assessment coverage and explicit detection limitations on every report.',
     ],
-    sourceFiles: ['src/core/scoring/scoring-engine.ts', 'src/core/scoring/recommendations.ts'],
+    sourceFiles: ['Explainable Scoring Engine', 'Safety Recommendations'],
   },
 ];
 
@@ -442,8 +442,8 @@ export const PRIVACY_ARCHITECTURE_NODES: readonly PrivacyArchitectureNode[] = [
     summary: 'Primary detection, URL parsing, and session state execute locally in your browser.',
     controls: [
       'Pure-TypeScript rule matching and URL anatomy inspection run client-side by default.',
-      'Active scan results live in volatile Zustand memory (session-scan.store.ts) and clear on refresh.',
-      'Cookie consent (cs_cookie_consent) defaults to essential-only until you opt in.',
+      'Active scan results live in volatile browser memory and reset automatically on page refresh.',
+      'Cookie consent defaults to essential-only storage until you explicitly opt in.',
     ],
     dataBoundary: 'Raw submitted text stays in transient browser memory unless you explicitly trigger an optional server action.',
   },
@@ -455,13 +455,13 @@ export const PRIVACY_ARCHITECTURE_NODES: readonly PrivacyArchitectureNode[] = [
     controls: [
       'URLs are rendered defanged (hxxps://) as non-clickable text—never auto-opened or crawled.',
       'Sensitive tokens (otp, password, token, aadhaar, pan, upi) are masked as [REDACTED].',
-      'User text is rendered strictly as React text nodes without dangerouslySetInnerHTML.',
+      'User text is rendered strictly as inert text nodes without HTML execution.',
     ],
     dataBoundary: 'Telemetry and optional analytics never transmit message bodies, private URLs, OTPs, or credentials.',
   },
   {
     id: 'optional-reputation',
-    title: 'Optional Reputation Providers (/api/reputation)',
+    title: 'Optional Reputation Providers',
     zone: 'server-optional',
     summary: 'External threat feeds run only after explicit per-lookup user consent.',
     controls: [
@@ -473,13 +473,13 @@ export const PRIVACY_ARCHITECTURE_NODES: readonly PrivacyArchitectureNode[] = [
   },
   {
     id: 'supabase-account',
-    title: 'Supabase Account Services (Authenticated Only)',
+    title: 'Account Services (Authenticated Only)',
     zone: 'supabase',
     summary: 'Optional sign-in provides user-isolated history and account lifecycle controls.',
     controls: [
-      'Supports Email/Password and Google/GitHub OAuth PKCE via @supabase/ssr.',
+      'Supports Email/Password and OAuth PKCE authentication.',
       'PostgreSQL Row Level Security (RLS) isolates synced scan summaries per authenticated user ID.',
-      'Supports one-click session clearing, GDPR JSON export, and permanent account deletion (/api/account/delete).',
+      'Supports one-click session clearing, JSON data export, and permanent account deletion.',
     ],
     dataBoundary: 'Guests can run local scans without authentication; synced summaries apply redaction before storage.',
   },
@@ -491,14 +491,14 @@ export const METHODOLOGY_STAGES: readonly MethodologyStage[] = [
     phase: '01 · Discovery',
     title: 'Problem Identification & Threat Taxonomy',
     summary: 'Cataloged high-impact citizen-facing digital scams across phishing, deceptive links, digital arrest coercion, and malicious APK lures.',
-    implementationNote: 'Defined canonical ThreatCategory and CommunicationThreatCategory taxonomies in src/core/detection/types.ts.',
+    implementationNote: 'Defined canonical threat and communication category taxonomies across the detection engine.',
   },
   {
     id: 'm2',
     phase: '02 · Rule Engineering',
     title: 'Deterministic Rules & Contextual Guards',
     summary: 'Authored modular rule groups paired with negation, quotation, and protective-language exclusions to reduce false alerts on educational text.',
-    implementationNote: 'Versioned rule registry (2026.12.0-phase04) validated at startup for duplicate IDs.',
+    implementationNote: 'Versioned rule registry validated at startup for duplicate rule identifiers.',
   },
   {
     id: 'm3',
@@ -512,21 +512,21 @@ export const METHODOLOGY_STAGES: readonly MethodologyStage[] = [
     phase: '04 · Scoring',
     title: 'Deduplicated Evidence & Explainable Scoring',
     summary: 'Grouped findings with per-category caps and contextual bonuses mapped to transparent 0–100 thresholds.',
-    implementationNote: 'Scoring engine 4.0.0-phase04 outputs per-signal contributions and plain-English explanations.',
+    implementationNote: 'Explainable scoring outputs per-signal contributions and plain-English reasoning.',
   },
   {
     id: 'm5',
     phase: '05 · Verification',
     title: 'Synthetic Evaluation & Security Regression Testing',
     summary: 'Benchmarked on isolated synthetic fixtures and audited across XSS, SSRF, open-redirect, CSRF, and RLS boundaries.',
-    implementationNote: 'Continuous Vitest + Playwright verification suite prevents rule regressions and false-positive spikes.',
+    implementationNote: 'Automated unit, integration, security, and end-to-end verification suites prevent rule regressions.',
   },
 ];
 
 export const SYNTHETIC_EVALUATION_METRICS = {
   evaluationDate: '2026-12-08',
-  engineVersion: '4.0.0-phase04',
-  rulesVersion: '2026.12.0-phase04',
+  engineVersion: '4.0.0',
+  rulesVersion: '2026.12.0',
   datasetSize: 24,
   threatSamples: 12,
   benignSamples: 12,
@@ -537,5 +537,5 @@ export const SYNTHETIC_EVALUATION_METRICS = {
   falseNegativeRate: '0.0833',
   thresholdRule: 'riskScore >= 40 (Suspicious or higher)',
   datasetScopeNote:
-    'Measured on a 24-sample synthetic Phase 04 development evaluation dataset using reserved .example domains and RFC 5737 test IPs. Does not represent real-world detection accuracy.',
+    'Measured on a small 24-sample synthetic development evaluation dataset using reserved .example domains and RFC 5737 test IPs. Does not represent real-world detection accuracy.',
 } as const;

@@ -45,3 +45,9 @@ Centralized design tokens live in `src/styles/tokens.css`, `src/styles/typograph
 - `@media (prefers-reduced-motion: reduce)` disables continuous animations and reduces transition durations.
 - Three.js rendering pauses automatically when `document.hidden` is `true`.
 - Every icon-only navigation link and action button provides an explicit `aria-label` and visible focus ring (`#19C0BA`).
+
+
+## Phase 09.1 Semantic Tokens & Shared Primitives
+
+- **Added Semantic Tokens (`src/styles/tokens.css`, `src/styles/typography.css`)**: `--surface-interactive`, `--focus-ring`, `--status-*` risk/caution/success badges, `--text-xs`..`--text-xl`, and `.cs-section-eyebrow-text`.
+- **Added Reusable Primitives (`src/components/ui/`)**: `PageHeader` (`page-header.tsx`), `EmptyState` / `ErrorState` / `LoadingSkeleton` (`empty-state.tsx`), and `CommandPalette` (`command-palette.tsx`).

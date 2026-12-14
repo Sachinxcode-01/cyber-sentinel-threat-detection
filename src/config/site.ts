@@ -11,18 +11,16 @@ export const SITE_CONFIG = {
       : '') ||
     'https://cyber-sentinel-threat-detection.vercel.app'
   ).replace(/\/+$/, ''),
-  phase: 'Phase 03 — Intelligent Threat Detection & URL Security Platform',
-  version: '0.3.0',
+  edition: 'Cybersecurity Awareness & Threat Assessment Platform',
+  version: '0.9.1',
   repository: 'cyber-sentinel-threat-detection',
   contact: {
     securityEmail: 'security@cybersentinel.in',
     supportEmail: 'support@cybersentinel.in',
     privacyEmail: 'privacy@cybersentinel.in',
-    phoneDisplay: '+91 (080) 4568-1930',
-    phoneHref: 'tel:+918045681930',
     emergencyHelpline: '1930',
     emergencyPortalUrl: 'https://cybercrime.gov.in',
-    address: 'CyberSentinel Trust & Safety Desk, Indiranagar, Bengaluru 560038, India',
-    hours: 'Mon–Sat, 09:00–19:00 IST (Automated scanner available 24×7)',
+    projectAffiliation: 'Independent Academic Computer-Based Project (CBP) · Bengaluru, India',
+    hours: 'Automated local threat scanners available 24×7 · Desk reviews Mon–Sat (IST)',
   },
 } as const;

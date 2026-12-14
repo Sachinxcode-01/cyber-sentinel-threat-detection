@@ -161,3 +161,54 @@ body {
 .cs-input-error:focus {
   border-color: #ef4444;
 }
+
+.cs-command-input::placeholder {
+  color: #7d8587;
+}
+
+.cs-composer-form {
+  border-color: #1c2e31;
+}
+
+.cs-composer-form:focus-within {
+  border-color: #19c0ba;
+}
+
+.cs-composer-input::placeholder {
+  color: #727d7f;
+}
+
+.cs-thread-filter::placeholder {
+  color: #6b7476;
+}
+
+.cs-send-btn {
+  cursor: pointer;
+}
+
+.cs-send-btn:disabled {
+  cursor: not-allowed;
+}
+
+.cs-grab-surface {
+  cursor: grab;
+}
+
+.cs-grab-surface:active {
+  cursor: grabbing;
+}
+
+.cs-drag-handle {
+  border-color: transparent;
+  color: #6b7678;
+}
+
+.cs-drag-handle:hover {
+  border-color: #1b2c2f;
+  color: #37e5db;
+}
+
+.cs-drag-handle:focus-visible {
+  border-color: #19c0ba;
+  color: #37e5db;
+}

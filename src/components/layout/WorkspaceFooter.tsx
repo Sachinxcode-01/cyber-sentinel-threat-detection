@@ -37,22 +37,27 @@ export function WorkspaceFooter() {
           />
           <div>
             <p className="text-[#9A9E9F]">
-              {SITE_CONFIG.name} · {user ? 'Authenticated Workspace · Redacted Sync Only' : 'Public Guest Mode · Local-first analysis with zero persistent user tracking.'}
+              {SITE_CONFIG.name} ·{' '}
+              {user
+                ? 'Authenticated Workspace · Redacted Sync Only'
+                : 'Public Guest Mode · Local-first analysis with zero persistent user tracking.'}
             </p>
             <p className="mt-0.5 text-[10.5px] text-[#8A9496]">
-              Security Desk:{' '}
+              Project Security Desk:{' '}
               <a
                 href={`mailto:${contact.securityEmail}`}
                 className="cs-mono-meta text-[#9A9E9F] transition-colors hover:text-[#37E5DB]"
               >
                 {contact.securityEmail}
               </a>{' '}
-              · Support:{' '}
+              · Official Cybercrime Portal:{' '}
               <a
-                href={contact.phoneHref}
+                href={contact.emergencyPortalUrl}
+                target="_blank"
+                rel="noopener noreferrer"
                 className="cs-mono-meta text-[#9A9E9F] transition-colors hover:text-[#37E5DB]"
               >
-                {contact.phoneDisplay}
+                cybercrime.gov.in
               </a>
             </p>
           </div>

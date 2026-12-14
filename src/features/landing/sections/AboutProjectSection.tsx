@@ -50,7 +50,7 @@ export function AboutProjectSection() {
             </span>
             <span className="inline-flex items-center gap-1.5">
               <Layers className="h-4 w-4 text-[#19C0BA]" aria-hidden="true" />
-              <span>Phase 06.2 Public Platform</span>
+              <span>Public Cybersecurity Awareness Platform</span>
             </span>
           </div>
 

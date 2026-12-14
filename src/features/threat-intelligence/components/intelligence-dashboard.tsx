@@ -127,7 +127,8 @@ export function IntelligenceDashboard() {
           </p>
         </div>
         <span className="cs-mono-meta rounded-[7px] border border-[#193335] bg-[#0B1618] px-2.5 py-1 text-[10.5px] text-[#37E5DB]">
-          Engine v{SCORING_ENGINE_VERSION} · Rules {RULES_VERSION}
+          Engine v{SCORING_ENGINE_VERSION.replace(/-phase\d+/i, '')} · Rules{' '}
+          {RULES_VERSION.replace(/-phase\d+/i, '')}
         </span>
       </header>
 
@@ -191,6 +192,36 @@ export function IntelligenceDashboard() {
               <span className="cs-mono-meta ml-2 shrink-0 text-[#37E5DB]">cap +{meta.cap}</span>
             </div>
           ))}
+        </div>
+      </section>
+
+      <section aria-label="External Reputation Provider Setup" className="cs-card p-4">
+        <h2 className="cs-card-title mb-2">Optional Provider Configuration</h2>
+        <p className="mb-3 text-[12px] leading-relaxed text-[#9A9E9F]">
+          External threat reputation checks are strictly optional and opt-in per scan. Local
+          deterministic analysis works even when 0 external providers are configured. To enable
+          live external reputation checks in self-hosted environments, configure server-only
+          environment variables (never prefix API keys with <code className="cs-mono-meta">NEXT_PUBLIC_</code>):
+        </p>
+        <div className="grid grid-cols-1 gap-2 sm:grid-cols-3 text-[11px]">
+          <div className="rounded-[7px] border border-[#182628] bg-[#081012] p-2.5">
+            <p className="font-medium text-[#E6EBEB]">Google Safe Browsing v5</p>
+            <p className="cs-mono-meta mt-1 text-[#7D8587]">
+              GOOGLE_SAFE_BROWSING_ENABLED=true + GOOGLE_SAFE_BROWSING_API_KEY
+            </p>
+          </div>
+          <div className="rounded-[7px] border border-[#182628] bg-[#081012] p-2.5">
+            <p className="font-medium text-[#E6EBEB]">abuse.ch URLhaus</p>
+            <p className="cs-mono-meta mt-1 text-[#7D8587]">
+              URLHAUS_ENABLED=true + URLHAUS_AUTH_KEY
+            </p>
+          </div>
+          <div className="rounded-[7px] border border-[#182628] bg-[#081012] p-2.5">
+            <p className="font-medium text-[#E6EBEB]">VirusTotal File Hash</p>
+            <p className="cs-mono-meta mt-1 text-[#7D8587]">
+              FILE_REPUTATION_ENABLED=true + VIRUSTOTAL_API_KEY
+            </p>
+          </div>
         </div>
       </section>
 

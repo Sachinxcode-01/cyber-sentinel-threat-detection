@@ -57,6 +57,22 @@ export function ScamActivityChart({
       : '';
 
   const hoveredPoint = hoveredIdx !== null ? histogram[hoveredIdx] : null;
+  const isEmpty = !isIllustrative && histogram.every((pt) => pt.value === 0 && pt.wave === 0);
+
+  if (isEmpty) {
+    return (
+      <div
+        role="img"
+        aria-label="Scam detection activity empty state"
+        className="flex h-44 flex-col items-center justify-center rounded-lg border border-dashed border-[#19282B] bg-[#070E10]/70 px-3 text-center"
+      >
+        <p className="text-[11.5px] font-medium text-[#C5CDCE]">No session activity yet</p>
+        <p className="mt-1 text-[10.5px] leading-relaxed text-[#7D8587]">
+          Run a scan below to populate real-time activity histograms, or preview Sample Data.
+        </p>
+      </div>
+    );
+  }
 
   return (
     <div className="relative flex flex-col gap-3">

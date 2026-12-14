@@ -111,7 +111,7 @@ test.describe('Phase 03 URL Security Scanner E2E', () => {
     ).toBeVisible();
 
     // 6. Return to URL scanner via sidebar and clear report
-    await page.getByRole('link', { name: 'URL Scanner' }).click();
+    await page.getByRole('link', { name: 'URL Security' }).click();
     await page.waitForURL('**/scan/url');
     await page.getByRole('button', { name: /clear assessment/i }).click();
     await expect(page.getByText('Zero-Fetch URL Security Inspection')).toBeVisible();

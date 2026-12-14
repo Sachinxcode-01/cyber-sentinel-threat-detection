@@ -1,17 +1,29 @@
 'use client';
 
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { AlertTriangle, ArrowRight, Lock, RotateCcw, ScanSearch, ShieldCheck } from 'lucide-react';
+import {
+  AlertTriangle,
+  ArrowRight,
+  CheckCircle2,
+  Lock,
+  RotateCcw,
+  ScanSearch,
+  ShieldCheck,
+} from 'lucide-react';
 import { RiskBadge } from '@/components/risk/risk-badge';
 import { RiskGauge } from '@/components/risk/risk-gauge';
+import { classifyInputType } from '@/core/detection/classifier';
 import type { ScanResult } from '@/core/detection/types';
+import { extractUrlsWithSpans } from '@/core/detection/url-extractor';
 import { SCANNER_MAX_LENGTH } from '@/core/security/input-validation';
 import { SectionHeading } from '@/features/landing/components/SectionHeading';
 import { landingDemoInputSchema } from '@/features/landing/schemas';
 import { trackLandingInteraction } from '@/features/landing/services/landing-analytics.service';
 import type { DemoScenarioPreset } from '@/features/landing/types';
 import { SecurityRadarPreview } from '@/features/landing/visualizations/SecurityRadarPreview';
+import { HighlightedContent } from '@/features/scan-report/components/highlighted-content';
+import { executeLocalScan } from '@/services/scan/scan.service';
 import { useSessionScanStore } from '@/stores/session-scan.store';
 import { useWorkspaceStore } from '@/stores/workspace-store';
 import { cn } from '@/lib/utils';
@@ -63,62 +75,93 @@ export function InteractiveDemoSection() {
 
   const [selectedPresetId, setSelectedPresetId] = useState<string>(DEMO_SCENARIOS[0]!.id);
   const [inputText, setInputText] = useState<string>(DEMO_SCENARIOS[0]!.input);
+  const [analyzedOriginalText, setAnalyzedOriginalText] = useState<string>('');
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<ScanResult | null>(null);
+  const [statusMessage, setStatusMessage] = useState<string>('Ready');
 
   const activePreset = DEMO_SCENARIOS.find((p) => p.id === selectedPresetId);
+  const isFictionalExample = Boolean(
+    activePreset && inputText.trim() === activePreset.input.trim(),
+  );
+
+  const detectedClassification = useMemo(() => {
+    const trimmed = inputText.trim();
+    if (!trimmed) return 'Empty';
+    const type = classifyInputType(trimmed, extractUrlsWithSpans(trimmed), 'auto');
+    if (type === 'url') return 'URL';
+    if (type === 'apk') return 'App / APK';
+    if (type === 'mixed') return 'Mixed Message + URL';
+    return 'Text Message';
+  }, [inputText]);
 
   const handleSelectPreset = (preset: DemoScenarioPreset) => {
     setSelectedPresetId(preset.id);
     setInputText(preset.input);
     setError(null);
+    setStatusMessage('Fictional scenario loaded');
   };
 
   const handleAnalyze = (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
+    setStatusMessage('Running local deterministic rules...');
 
     const parsed = landingDemoInputSchema.safeParse({
       content: inputText,
-      mode: activePreset?.mode ?? 'unified',
+      mode: isFictionalExample ? (activePreset?.mode ?? 'unified') : 'unified',
     });
 
     if (!parsed.success) {
       setError(parsed.error.issues[0]?.message ?? 'Please enter valid text or a URL.');
+      setStatusMessage('Validation required');
       return;
     }
 
     trackLandingInteraction('demo_started', {
-      preset: activePreset?.id ?? 'custom',
+      preset: isFictionalExample ? (activePreset?.id ?? 'preset') : 'custom',
     });
 
-    const outcome = runScan({
+    // Run local engine directly without contaminating personal session analytics with demo presets
+    const outcome = executeLocalScan({
       content: parsed.data.content,
       mode: parsed.data.mode,
       inputType: 'auto',
     });
 
-    if (!outcome.ok) {
-      setError(outcome.error ?? 'Unable to complete local scan.');
+    if (outcome.status !== 'success') {
+      setError(outcome.status === 'error' ? outcome.message : 'Scan cancelled.');
+      setStatusMessage('Analysis incomplete');
       return;
     }
 
-    setResult(outcome.result);
+    const scanResult = outcome.result;
+    setResult(scanResult);
+    setAnalyzedOriginalText(parsed.data.content);
+    setStatusMessage(`Local assessment complete (${scanResult.durationMs}ms)`);
     trackLandingInteraction('demo_completed', {
-      riskLevel: outcome.result.riskLevel,
-      inputType: outcome.result.inputType,
+      riskLevel: scanResult.riskLevel,
+      inputType: scanResult.inputType,
     });
   };
 
   const handleReset = () => {
     setInputText('');
+    setAnalyzedOriginalText('');
     setResult(null);
     setError(null);
+    setStatusMessage('Reset');
   };
 
   const handleOpenFullScanner = () => {
-    if (inputText.trim()) {
-      setSearchQuery(inputText.trim());
+    const trimmed = inputText.trim();
+    if (trimmed) {
+      if (!isFictionalExample) {
+        // Carry user-authored transient assessment into the full workspace without putting text in the URL
+        runScan({ content: trimmed, mode: 'unified', inputType: 'auto' });
+      } else {
+        setSearchQuery(trimmed);
+      }
     }
     router.push(result?.inputType === 'url' ? '/scan/url' : '/scan');
   };
@@ -135,19 +178,19 @@ export function InteractiveDemoSection() {
     <section
       id="interactive-demo"
       aria-labelledby="demo-heading"
-      className="scroll-mt-20 py-16 md:py-22"
+      className="scroll-mt-20 py-14 md:py-20"
     >
       <div className="mx-auto max-w-340 px-4 md:px-8">
         <div id="demo-heading">
           <SectionHeading
-            eyebrow="INTERACTIVE PRODUCT DEMONSTRATION"
+            eyebrow="INTERACTIVE PRODUCT WORKSPACE"
             title="See CyberSentinel in action."
-            description="Select a fictional scam scenario or paste your own text or URL to run CyberSentinel's real local detection engine directly in your browser. Inputs stay private and transient—no login required."
+            description="Test a fictional scam scenario or paste your own message or link to run CyberSentinel's real local detection engine in your browser. Demo scenarios stay isolated from personal analytics."
           />
         </div>
 
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-          {/* Left: Compact Local Scanner */}
+          {/* Left: Compact Local Scanner Workspace */}
           <div className="cs-card flex flex-col justify-between p-5 lg:col-span-6">
             <div>
               <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
@@ -162,7 +205,7 @@ export function InteractiveDemoSection() {
 
               <div className="mb-4 grid grid-cols-1 gap-2 sm:grid-cols-2">
                 {DEMO_SCENARIOS.map((preset) => {
-                  const selected = selectedPresetId === preset.id;
+                  const selected = selectedPresetId === preset.id && isFictionalExample;
                   return (
                     <button
                       key={preset.id}
@@ -184,12 +227,29 @@ export function InteractiveDemoSection() {
 
               <form onSubmit={handleAnalyze} noValidate className="space-y-3">
                 <div>
-                  <label
-                    htmlFor="landing-demo-input"
-                    className="mb-1.5 block text-[12px] font-medium text-[#DDE5E6]"
-                  >
-                    Suspicious message, URL, or prompt
-                  </label>
+                  <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2">
+                    <label
+                      htmlFor="landing-demo-input"
+                      className="text-[12px] font-medium text-[#DDE5E6]"
+                    >
+                      Suspicious message, URL, or prompt
+                    </label>
+                    <div className="flex items-center gap-1.5">
+                      <span
+                        className={cn(
+                          'cs-mono-meta rounded border px-1.5 py-0.5 text-[10px]',
+                          isFictionalExample
+                            ? 'border-[#3F3412] bg-[#211B0C] text-[#FDE047]'
+                            : 'border-[#1E3B3E] bg-[#0D1E20] text-[#37E5DB]',
+                        )}
+                      >
+                        {isFictionalExample ? 'Fictional Sample' : 'Custom Submission'}
+                      </span>
+                      <span className="cs-mono-meta rounded border border-[#1A2D30] bg-[#091214] px-1.5 py-0.5 text-[10px] text-[#9A9E9F]">
+                        {detectedClassification}
+                      </span>
+                    </div>
+                  </div>
                   <textarea
                     id="landing-demo-input"
                     rows={5}
@@ -250,10 +310,13 @@ export function InteractiveDemoSection() {
               </form>
             </div>
 
-            <p className="mt-4 border-t border-[#142225] pt-3 text-[11px] text-[#8A9496]">
-              All URLs extracted during analysis are defanged (`hxxps://`) and rendered as
-              non-clickable text.
-            </p>
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-[#142225] pt-3 text-[11px] text-[#8A9496]">
+              <span>URLs are defanged (hxxps://) and rendered as non-clickable text.</span>
+              <span className="cs-mono-meta inline-flex items-center gap-1 text-[#19C0BA]">
+                <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
+                <span>{statusMessage}</span>
+              </span>
+            </div>
           </div>
 
           {/* Right: Live Analysis Result Output */}
@@ -272,7 +335,7 @@ export function InteractiveDemoSection() {
                 <p className="mt-1.5 max-w-md text-[12.5px] leading-relaxed text-[#9A9E9F]">
                   Click <strong className="text-[#E6EBEB]">Run Local Analysis</strong> to inspect
                   the selected scenario or paste custom text to view the indicator score, 6-axis
-                  threat radar, detected warning signs, and safety guidance.
+                  threat radar, highlighted evidence, and safety guidance.
                 </p>
               </div>
             ) : (
@@ -285,7 +348,7 @@ export function InteractiveDemoSection() {
                     </span>
                   </div>
                   <span className="cs-mono-meta text-[10.5px] text-[#37E5DB]">
-                    Engine {result.engineVersion}
+                    Local Rules Engine
                   </span>
                 </div>
 
@@ -307,6 +370,14 @@ export function InteractiveDemoSection() {
                     />
                   </div>
                 </div>
+
+                {/* Evidence Highlighting */}
+                {analyzedOriginalText && result.findings.some((f) => typeof f.startIndex === 'number') && (
+                  <HighlightedContent
+                    originalText={analyzedOriginalText}
+                    findings={result.findings}
+                  />
+                )}
 
                 {/* Detected Indicators */}
                 <div className="space-y-2">

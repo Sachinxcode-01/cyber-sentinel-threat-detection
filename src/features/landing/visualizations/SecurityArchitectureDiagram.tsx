@@ -130,7 +130,7 @@ export function SecurityArchitectureDiagram() {
 
         <div className="space-y-2.5 border-t border-[#162426] pt-3">
           <p className="text-[10.5px] font-medium uppercase tracking-wider text-[#8A9496]">
-            Source Modules
+            Core Capabilities
           </p>
           <div className="flex flex-wrap gap-1.5">
             {selected.sourceFiles.map((src) => (

@@ -27,7 +27,7 @@ export function CookieConsentBanner() {
     <aside
       role="region"
       aria-label="Cookie and Privacy Consent"
-      className="fixed right-3 bottom-16 left-3 z-40 mx-auto max-w-xl rounded-[10px] border border-[#1E3B3E] bg-[#081214]/96 p-3.5 shadow-[0_12px_30px_rgba(0,0,0,0.8)] backdrop-blur-xs md:bottom-3 md:left-auto"
+      className="fixed right-3 bottom-28 left-3 z-40 mx-auto max-w-md rounded-[10px] border border-[#1E3B3E] bg-[#081214]/96 p-3 shadow-[0_12px_30px_rgba(0,0,0,0.8)] backdrop-blur-xs sm:right-20 sm:bottom-4 sm:left-auto"
     >
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-start gap-2.5">

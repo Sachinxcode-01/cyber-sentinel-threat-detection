@@ -1,12 +1,14 @@
 import { NextResponse } from 'next/server';
 import {
   ASSISTANT_LIMITS,
+  ASSISTANT_MODEL_CATALOG,
   getPublicAssistantProviderStatus,
 } from '@/config/assistant.config';
 import { validateApiCsrf } from '@/core/security/csrf';
 import { SlidingWindowRateLimiter } from '@/core/security/rate-limiter';
 import { getClientIpKey } from '@/core/security/request-guards';
 import { assistantRequestSchema } from '@/features/assistant/schemas/assistant.schema';
+import { createSupabaseRequestContext } from '@/lib/supabase/context';
 import { generateAssistantGuidance } from '@/services/assistant/assistant.service';
 
 const assistantRateLimiter = new SlidingWindowRateLimiter(60_000, 20);
@@ -38,12 +40,22 @@ export async function GET() {
       success: true,
       data: {
         providers,
+        models: ASSISTANT_MODEL_CATALOG,
         hasCloudProvider,
         fallbackOrder: ['gemini', 'openrouter', 'openai', 'ollama', 'local-guidance'],
       },
     },
     200,
   );
+}
+
+function splitReplyChunks(text: string): string[] {
+  const tokens = text.match(/\S+\s*/g) ?? [text];
+  const chunks: string[] = [];
+  for (let i = 0; i < tokens.length; i += 3) {
+    chunks.push(tokens.slice(i, i + 3).join(''));
+  }
+  return chunks.length > 0 ? chunks : [text];
 }
 
 export async function POST(request: Request) {
@@ -135,16 +147,119 @@ export async function POST(request: Request) {
         success: false,
         error: {
           code: 'CONSENT_REQUIRED',
-          message: 'Explicit consent is required before sending redacted prompts to an external AI provider.',
+          message:
+            'Explicit consent is required before sending redacted prompts to an external AI provider.',
         },
       },
       400,
     );
   }
 
+  let effectiveInput = validated.data;
+
+  // Enforce authenticated authorization for saved cloud reports/history context
+  if (effectiveInput.contextScope === 'saved-reports') {
+    const authCtx = await createSupabaseRequestContext(request).catch(() => ({
+      data: null,
+      error: { message: 'Auth check failed', status: 401 },
+    }));
+
+    if (authCtx.error || !authCtx.data?.userClaims) {
+      return jsonResponse(
+        {
+          success: false,
+          error: {
+            code: 'UNAUTHORIZED_CONTEXT',
+            message: 'Sign in to share saved cloud reports with the assistant.',
+          },
+        },
+        401,
+      );
+    }
+
+    if (!effectiveInput.historySummaries?.length) {
+      const { data: rows } = await authCtx.data.supabase
+        .from('scan_history')
+        .select('scan_id, input_type, risk_score, risk_level, categories, analyzed_content_preview')
+        .eq('user_id', authCtx.data.userClaims.id)
+        .order('analyzed_at', { ascending: false })
+        .limit(6);
+
+      if (Array.isArray(rows) && rows.length > 0) {
+        effectiveInput = {
+          ...effectiveInput,
+          historySummaries: rows.map((row) => ({
+            scanId: String(row.scan_id ?? ''),
+            inputType: String(row.input_type ?? 'text'),
+            riskScore: Number(row.risk_score ?? 0),
+            riskLevel: String(row.risk_level ?? 'low'),
+            categories: Array.isArray(row.categories) ? row.categories.map(String) : [],
+            preview: String(row.analyzed_content_preview ?? ''),
+          })),
+        };
+      }
+    }
+  }
+
   try {
-    const result = await generateAssistantGuidance(validated.data, request.signal);
-    return jsonResponse({ success: true, data: result }, 200);
+    const result = await generateAssistantGuidance(effectiveInput, request.signal);
+
+    if (!effectiveInput.stream) {
+      return jsonResponse({ success: true, data: result }, 200);
+    }
+
+    const encoder = new TextEncoder();
+    const stream = new ReadableStream({
+      async start(controller) {
+        const sendEvent = (event: string, data: unknown) => {
+          controller.enqueue(encoder.encode(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`));
+        };
+
+        try {
+          if (result.toolCalls.length > 0 || result.assessmentCards.length > 0) {
+            sendEvent('tools', {
+              toolCalls: result.toolCalls,
+              citations: result.citations,
+              assessmentCards: result.assessmentCards,
+            });
+          }
+
+          const chunks = splitReplyChunks(result.reply);
+          for (const chunk of chunks) {
+            if (request.signal.aborted) {
+              controller.close();
+              return;
+            }
+            sendEvent('delta', { text: chunk });
+            await new Promise((resolve) => setTimeout(resolve, 14));
+          }
+
+          sendEvent('done', {
+            provider: result.provider,
+            model: result.model,
+            fallbackUsed: result.fallbackUsed,
+            redactedApplied: result.redactedApplied,
+            toolCalls: result.toolCalls,
+            citations: result.citations,
+            assessmentCards: result.assessmentCards,
+          });
+        } catch {
+          sendEvent('error', { message: 'Stream interrupted.' });
+        } finally {
+          controller.close();
+        }
+      },
+    });
+
+    return new Response(stream, {
+      status: 200,
+      headers: {
+        'Content-Type': 'text/event-stream; charset=utf-8',
+        'Cache-Control': 'no-store, no-transform',
+        Connection: 'keep-alive',
+        'X-Content-Type-Options': 'nosniff',
+      },
+    });
   } catch {
     return jsonResponse(
       {

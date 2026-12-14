@@ -324,7 +324,7 @@ export function PhishingScanner() {
             <li className="flex items-start gap-2">
               <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#19C0BA]" />
               <span>
-                Extracts and defangs embedded links locally using Phase 03 domain, Punycode, and
+                Extracts and defangs embedded links locally using domain, Punycode, and
                 brand-impersonation inspection — external lookups require explicit per-URL consent.
               </span>
             </li>

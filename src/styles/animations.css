@@ -312,6 +312,20 @@
   );
 }
 
+@keyframes cs-orb-glow {
+  0%,
+  100% {
+    box-shadow: 0 0 22px rgba(25, 192, 186, 0.3), inset 0 0 10px rgba(55, 229, 219, 0.14);
+  }
+  50% {
+    box-shadow: 0 0 34px rgba(55, 229, 219, 0.5), inset 0 0 14px rgba(55, 229, 219, 0.24);
+  }
+}
+
+.cs-assistant-orb-glow {
+  animation: cs-orb-glow 3.4s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .cs-radar-sweep,
   .cs-pulse-node,
@@ -319,7 +333,8 @@
   .cs-cyber-scanlines,
   .cs-globe-orbit-cw,
   .cs-globe-orbit-ccw,
-  .cs-tab-panel-enter {
+  .cs-tab-panel-enter,
+  .cs-assistant-orb-glow {
     animation: none !important;
   }
 
@@ -354,7 +369,8 @@ html[data-reduced-motion='true'] .cs-cyber-scanbeam,
 html[data-reduced-motion='true'] .cs-cyber-scanlines,
 html[data-reduced-motion='true'] .cs-globe-orbit-cw,
 html[data-reduced-motion='true'] .cs-globe-orbit-ccw,
-html[data-reduced-motion='true'] .cs-tab-panel-enter {
+html[data-reduced-motion='true'] .cs-tab-panel-enter,
+html[data-reduced-motion='true'] .cs-assistant-orb-glow {
   animation: none !important;
 }
 

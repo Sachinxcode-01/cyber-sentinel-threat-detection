@@ -9,7 +9,7 @@ export const emergencySituationSchema = z.enum(
 export function parseEmergencySituationParam(
   raw: string | null | undefined,
 ): EmergencySituationId[] {
-  if (!raw) return ['ongoing-communication'];
+  if (!raw) return [];
   const parts = raw
     .split(',')
     .map((p) => p.trim())
@@ -21,5 +21,5 @@ export function parseEmergencySituationParam(
       valid.push(parsed.data);
     }
   }
-  return valid.length > 0 ? valid : ['ongoing-communication'];
+  return valid;
 }

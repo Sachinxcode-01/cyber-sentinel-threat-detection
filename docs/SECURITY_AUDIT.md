@@ -28,3 +28,15 @@
 3. **Remote Database Migrations & Live Two-User RLS Check**: Apply `supabase/migrations/001`–`005`, provision live `SUPABASE_SECRET_KEY`/`DATABASE_URL`, and verify RLS isolation across two independent staging accounts.
 4. **Supabase Dashboard OAuth Configuration**: Enable Google/GitHub OAuth credentials and exact `/auth/callback` redirect URLs in Supabase Dashboard before live OAuth smoke testing.
 5. **Multi-Instance Distributed Rate Limiting**: Configure edge WAF rate limiting or back `RateLimitService` with a shared Redis store when scaling beyond a single Node instance.
+
+
+---
+
+## 5. Phase 09.1 Audit & Remediation Addendum
+
+- **Audit Coverage**: Reviewed `src/proxy.ts`, `src/app/api/*`, `src/app/auth/callback/route.ts`, `src/core/security/*`, `src/core/auth/*`, `src/lib/supabase/env.ts`, `next.config.ts`, and `supabase/migrations/001`–`006` (`006_phase09_history_workspace.sql`).
+- **Dependency Audit**: `npm audit --omit=dev` executed after final code edits reported **0 vulnerabilities**.
+- **Static Security Sinks**: Scanned `src/` for `dangerouslySetInnerHTML`, `eval(`, `new Function`, `innerHTML=`, and `NEXT_PUBLIC_.*SECRET|API_KEY`. Confirmed only one static JSON-LD `<script type="application/ld+json">` tag in `src/app/page.tsx` using `JSON.stringify(...).replace(/</g, '\\u003c')`.
+- **Supabase RLS & Collection Isolation (`006_phase09_history_workspace.sql`)**: Verified `threat_collections` and `collection_items` enforce `ENABLE ROW LEVEL SECURITY`, revoke `anon`/`public` grants, use `(select auth.uid()) = user_id`, and validate cross-table ownership via `EXISTS` clauses on `scan_history` and `threat_collections`.
+- **OAuth Provider Exposure Guard (`src/lib/supabase/env.ts`)**: Added `getEnabledOAuthProviders()` probing `/auth/v1/settings` server-side so disabled OAuth providers are omitted on `/login` and `/register`.
+- **Route Handler Export Hygiene (`src/app/auth/callback/route.ts`)**: Removed invalid non-HTTP `sanitizeRedirectPath` re-export caught during Next.js webpack route type generation.

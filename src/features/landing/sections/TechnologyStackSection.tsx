@@ -6,9 +6,8 @@ import { TECHNOLOGY_STACK } from '@/features/landing/content/technology-stack';
 export function TechnologyStackSection() {
   return (
     <section
-      id="technology-stack"
       aria-labelledby="technology-stack-heading"
-      className="scroll-mt-20 border-y border-[#111E20] bg-[#04090B]/74 py-16 md:py-22"
+      className="rounded-xl border border-[#142325] bg-[#060C0E]/60 py-10 md:py-12"
     >
       <div className="mx-auto max-w-340 px-4 md:px-8">
         <div id="technology-stack-heading">

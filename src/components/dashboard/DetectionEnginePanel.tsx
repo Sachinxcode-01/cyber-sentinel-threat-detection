@@ -32,7 +32,7 @@ export function DetectionEnginePanel({ data, isIllustrative }: DetectionEnginePa
       value: data.low.count,
     },
     {
-      label: 'Resolved',
+      label: 'Completed',
       badge: data.resolved.status,
       tone: isIllustrative ? ('primary' as const) : ('neutral' as const),
       value: data.resolved.count,

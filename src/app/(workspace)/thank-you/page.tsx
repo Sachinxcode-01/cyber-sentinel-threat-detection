@@ -1,12 +1,13 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { ArrowLeft, CheckCircle2, PhoneCall, ScanSearch } from 'lucide-react';
-import { WorkspacePlaceholder } from '@/components/layout/WorkspacePlaceholder';
+import { ArrowLeft, CheckCircle2, Info, PhoneCall, ScanSearch } from 'lucide-react';
+import { PageHeader } from '@/components/ui/page-header';
+import { SITE_CONFIG } from '@/config/site';
 
 export const metadata: Metadata = {
   title: 'Submission Received — Thank You',
   description:
-    'Your CyberSentinel inquiry or scam report has been received. Review your reference ID and next safety steps.',
+    'Your CyberSentinel inquiry or scam report has been validated. Review your reference ID and delivery status.',
   robots: {
     index: false,
     follow: true,
@@ -23,20 +24,23 @@ const CATEGORY_LABELS: Record<string, string> = {
 export default async function ThankYouPage({
   searchParams,
 }: {
-  searchParams: Promise<{ ref?: string; category?: string }>;
+  searchParams: Promise<{ ref?: string; category?: string; dispatched?: string }>;
 }) {
   const params = await searchParams;
   const referenceId =
     params.ref && /^CS-[A-Z0-9]{4,12}$/.test(params.ref) ? params.ref : 'CS-RECEIVED';
   const categoryLabel =
     (params.category && CATEGORY_LABELS[params.category]) || 'CyberSentinel Support Inquiry';
+  const emailDispatched = params.dispatched === '1';
 
   return (
-    <WorkspacePlaceholder
-      title="Thank You for Reaching Out"
-      description="Your submission has been validated and routed to the CyberSentinel Trust & Safety desk."
-      phaseTarget="Confirmation"
-    >
+    <div className="mx-auto w-full max-w-5xl space-y-5 px-4 py-6 md:px-6">
+      <PageHeader
+        title="Inquiry Validated"
+        description="Review your submission reference ID and current mail delivery status below."
+        eyebrow="Support Desk"
+      />
+
       <section className="cs-card max-w-2xl p-6">
         <div className="flex items-start gap-3">
           <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#1E3B3E] bg-[#0D2123] text-[#37E5DB]">
@@ -45,7 +49,7 @@ export default async function ThankYouPage({
 
           <div className="space-y-1.5">
             <h2 className="text-[16px] font-medium text-[#FBFBFB]">
-              Submission Confirmed
+              {emailDispatched ? 'Submission Dispatched via Email' : 'Submission Validated Locally'}
             </h2>
             <p className="text-[12.5px] leading-relaxed text-[#9A9E9F]">
               Category: <span className="text-[#E6EBEB]">{categoryLabel}</span>
@@ -59,17 +63,49 @@ export default async function ThankYouPage({
           </div>
         </div>
 
+        {!emailDispatched && (
+          <div
+            role="status"
+            className="mt-4 flex items-start gap-2.5 rounded-lg border border-[#3F3412] bg-[#211B0C]/80 p-3.5 text-[12px] text-[#FDE68A]"
+          >
+            <Info className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+            <div>
+              <p className="font-medium">SMTP Email Dispatch Is Not Configured Here</p>
+              <p className="mt-0.5 text-[11.5px] leading-relaxed text-[#E5D38A]">
+                Your form was validated, but automated email delivery is disabled in this
+                environment. To reach the project team directly, write to{' '}
+                <a
+                  href={`mailto:${SITE_CONFIG.contact.supportEmail}`}
+                  className="underline hover:text-[#FBFBFB]"
+                >
+                  {SITE_CONFIG.contact.supportEmail}
+                </a>{' '}
+                with reference <span className="cs-mono-meta">{referenceId}</span>.
+              </p>
+            </div>
+          </div>
+        )}
+
         <div className="mt-5 rounded-lg border border-[#182628] bg-[#071012] p-4 text-[12px] leading-relaxed text-[#B8C0C1]">
-          <p className="font-medium text-[#E6EBEB]">What happens next?</p>
+          <p className="font-medium text-[#E6EBEB]">Important Safety Reminders</p>
           <ul className="mt-2 list-disc space-y-1.5 pl-4 text-[#9A9E9F]">
-            <li>Our team typically responds to non-emergency inquiries within 1 business day.</li>
             <li>
               If you are currently experiencing financial fraud or a digital arrest call, do not
-              wait — hang up and dial <strong className="text-[#37E5DB]">1930</strong> immediately.
+              wait — hang up and dial <strong className="text-[#37E5DB]">1930</strong> immediately or
+              report at{' '}
+              <a
+                href={SITE_CONFIG.contact.emergencyPortalUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-[#37E5DB] hover:underline"
+              >
+                cybercrime.gov.in
+              </a>
+              .
             </li>
             <li>
-              You can continue scanning suspicious URLs or messages locally anytime with zero data
-              retention.
+              You can continue scanning suspicious URLs or messages locally anytime with zero raw
+              submission retention.
             </li>
           </ul>
         </div>
@@ -100,6 +136,6 @@ export default async function ThankYouPage({
           </Link>
         </div>
       </section>
-    </WorkspacePlaceholder>
+    </div>
   );
 }

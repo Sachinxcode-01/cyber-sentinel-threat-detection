@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Bell, Check, ChevronDown, Menu, Search, SlidersHorizontal } from 'lucide-react';
+import { Bell, Check, ChevronDown, Command, Menu, Search, SlidersHorizontal } from 'lucide-react';
 import { CyberSentinelLogo } from '@/components/branding/CyberSentinelLogo';
 import { AccountMenu } from '@/components/navigation/account-menu';
 import { GuestActions } from '@/components/navigation/guest-actions';
@@ -91,14 +91,14 @@ export function AppHeader({ onOpenMobileNav }: AppHeaderProps) {
         </div>
 
         {/* Desktop filter pill bar mirroring reference header */}
-        <div className="hidden flex-wrap items-center gap-2 lg:flex">
+        <div className="hidden flex-wrap items-center gap-1.5 lg:flex">
           {/* Workspace / Data Mode Selector */}
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <button
                 type="button"
                 aria-label="Workspace and data mode"
-                className="cs-pill-control flex h-8 items-center gap-1.5 px-2.5 text-[11.5px]"
+                className="cs-pill-control flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap px-2 text-[11px]"
               >
                 <span className="text-[#8A9496]">Workspace:</span>
                 <span className="font-medium text-[#ECEFEF]">CyberSentinel</span>
@@ -122,31 +122,39 @@ export function AppHeader({ onOpenMobileNav }: AppHeaderProps) {
             </DropdownMenuContent>
           </DropdownMenu>
 
-          {/* Region Filter */}
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <button
-                type="button"
-                aria-label="Region filter"
-                className="cs-pill-control flex h-8 items-center gap-1.5 px-2.5 text-[11.5px]"
-              >
-                <span className="text-[#8A9496]">Region:</span>
-                <span className="font-medium text-[#ECEFEF]">{region}</span>
-                <ChevronDown className="h-3.5 w-3.5 text-[#8A9496]" />
-              </button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="start">
-              <DropdownMenuLabel>
-                {dataMode === 'sample' ? 'Focus Region' : 'Focus Region (Sample Mode)'}
-              </DropdownMenuLabel>
-              {REGIONS.map((item) => (
-                <DropdownMenuItem key={item} onSelect={() => setRegion(item)}>
-                  <span>{item}</span>
-                  {region === item && <Check className="h-3.5 w-3.5 text-[#19C0BA]" />}
-                </DropdownMenuItem>
-              ))}
-            </DropdownMenuContent>
-          </DropdownMenu>
+          {/* Region Filter (Sample Mode only — local scans never infer attacker geography) */}
+          {dataMode === 'sample' ? (
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <button
+                  type="button"
+                  aria-label="Sample region filter"
+                  className="cs-pill-control flex h-8 items-center gap-1.5 px-2.5 text-[11.5px]"
+                >
+                  <span className="text-[#8A9496]">Sample Region:</span>
+                  <span className="font-medium text-[#ECEFEF]">{region}</span>
+                  <ChevronDown className="h-3.5 w-3.5 text-[#8A9496]" />
+                </button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="start">
+                <DropdownMenuLabel>Illustrative Sample Scaling</DropdownMenuLabel>
+                {REGIONS.map((item) => (
+                  <DropdownMenuItem key={item} onSelect={() => setRegion(item)}>
+                    <span>{item}</span>
+                    {region === item && <Check className="h-3.5 w-3.5 text-[#19C0BA]" />}
+                  </DropdownMenuItem>
+                ))}
+              </DropdownMenuContent>
+            </DropdownMenu>
+          ) : (
+            <span
+              title="Local session assessments do not infer or filter by attacker geography"
+              className="hidden h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border border-[#182628] bg-[#081012] px-2 text-[11px] text-[#8A9496] 2xl:inline-flex"
+            >
+              <span>Scope:</span>
+              <span className="font-medium text-[#C5CDCE]">Local Session</span>
+            </span>
+          )}
 
           {/* Time Range Filter */}
           <DropdownMenu>
@@ -154,7 +162,7 @@ export function AppHeader({ onOpenMobileNav }: AppHeaderProps) {
               <button
                 type="button"
                 aria-label="Time range filter"
-                className="cs-pill-control flex h-8 items-center gap-1.5 px-2.5 text-[11.5px]"
+                className="cs-pill-control flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap px-2 text-[11px]"
               >
                 <span className="text-[#8A9496]">Time Range:</span>
                 <span className="font-medium text-[#ECEFEF]">{timeRange}</span>
@@ -178,7 +186,7 @@ export function AppHeader({ onOpenMobileNav }: AppHeaderProps) {
               <button
                 type="button"
                 aria-label="Threat category filter"
-                className="cs-pill-control flex h-8 items-center gap-1.5 px-2.5 text-[11.5px]"
+                className="cs-pill-control flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap px-2 text-[11px]"
               >
                 <span className="text-[#8A9496]">Threat:</span>
                 <span className="font-medium text-[#ECEFEF]">{category}</span>
@@ -199,7 +207,7 @@ export function AppHeader({ onOpenMobileNav }: AppHeaderProps) {
       </div>
 
       {/* Right: Mode Indicator + Mobile Filters + Search + Notifications + Guest */}
-      <div className="flex items-center gap-2">
+      <div className="flex shrink-0 items-center gap-1.5">
         {/* Compact Filter & Mode Menu for Mobile/Tablet (< lg) */}
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
@@ -247,7 +255,7 @@ export function AppHeader({ onOpenMobileNav }: AppHeaderProps) {
           onClick={() => setDataMode(dataMode === 'sample' ? 'live' : 'sample')}
           aria-label="Toggle between live session data and illustrative sample data"
           className={cn(
-            'hidden h-8 items-center gap-1.5 rounded-lg border px-2.5 text-[11px] font-medium transition-colors sm:inline-flex',
+            'hidden h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border px-2.5 text-[11px] font-medium transition-colors sm:inline-flex',
             dataMode === 'sample'
               ? 'border-[#1E3B3E] bg-[#0B191B] text-[#19C0BA] hover:bg-[#102427]'
               : 'border-[#1C292B] bg-[#0B1113] text-[#E6EBEB] hover:text-[#37E5DB]',
@@ -272,6 +280,18 @@ export function AppHeader({ onOpenMobileNav }: AppHeaderProps) {
           </span>
         </button>
 
+        {/* Command Palette Quick Jump */}
+        <button
+          type="button"
+          onClick={() => window.dispatchEvent(new CustomEvent('cs:open-command-palette'))}
+          aria-label="Open command palette"
+          title="Quick jump (Ctrl+K)"
+          className="cs-pill-control hidden h-8 shrink-0 items-center gap-1.5 whitespace-nowrap px-2 text-[11px] text-[#9A9E9F] hover:text-[#37E5DB] md:inline-flex"
+        >
+          <Command className="h-3 w-3 text-[#19C0BA]" aria-hidden="true" />
+          <span className="cs-mono-meta text-[10px]">Ctrl+K</span>
+        </button>
+
         {/* Search Field */}
         <form onSubmit={handleSearchSubmit} noValidate className="relative hidden sm:block">
           <input
@@ -282,12 +302,12 @@ export function AppHeader({ onOpenMobileNav }: AppHeaderProps) {
               setLocalSearch(e.target.value);
               if (searchError) setSearchError(null);
             }}
-            placeholder="Search by URL, text, ID..."
+            placeholder="Search URL, text, ID..."
             aria-label="Search threats or jump to scanner"
             aria-invalid={Boolean(searchError)}
             aria-describedby={searchError ? 'header-search-error' : undefined}
             className={cn(
-              'cs-header-search h-8 w-42.5 rounded-lg border bg-[#0A1113] pr-8 pl-3 text-[11.5px] text-[#FBFBFB] transition-colors focus:outline-none xl:w-52.5',
+              'cs-header-search h-8 w-36 rounded-lg border bg-[#0A1113] pr-8 pl-2.5 text-[11px] text-[#FBFBFB] transition-colors focus:outline-none xl:w-44',
               searchError && 'cs-input-error',
             )}
           />

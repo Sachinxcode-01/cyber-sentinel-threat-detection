@@ -54,7 +54,7 @@ export function ContactForm() {
       const payload = (await response.json()) as {
         success?: boolean;
         error?: string;
-        data?: { referenceId: string; category: string };
+        data?: { referenceId: string; category: string; emailDispatched?: boolean };
       };
 
       if (!response.ok || !payload.success || !payload.data) {
@@ -64,7 +64,7 @@ export function ContactForm() {
 
       trackEvent('contact_submitted', { category: values.category });
       router.push(
-        `/thank-you?ref=${encodeURIComponent(payload.data.referenceId)}&category=${encodeURIComponent(payload.data.category)}`,
+        `/thank-you?ref=${encodeURIComponent(payload.data.referenceId)}&category=${encodeURIComponent(payload.data.category)}&dispatched=${payload.data.emailDispatched ? '1' : '0'}`,
       );
     } catch {
       setServerError('Network error while submitting form. Please check your connection and retry.');

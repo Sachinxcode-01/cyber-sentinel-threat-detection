@@ -4,6 +4,10 @@ import { GeistSans } from 'geist/font/sans';
 import type { ReactNode } from 'react';
 import { AnalyticsProvider } from '@/components/analytics/AnalyticsProvider';
 import { SITE_CONFIG } from '@/config/site';
+import { FloatingAssistant } from '@/features/ai-assistant/components/floating/FloatingAssistant';
+import { GlobalAssistantProvider } from '@/features/ai-assistant/providers/GlobalAssistantProvider';
+import { DashboardDataProvider } from '@/providers/DashboardDataProvider';
+import { SupabaseAuthProvider } from '@/providers/SupabaseAuthProvider';
 import './globals.css';
 
 export const metadata: Metadata = {
@@ -52,7 +56,14 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         className="min-h-dvh bg-[#020607] text-[#FBFBFB] antialiased selection:bg-[#19C0BA]/30 selection:text-[#FBFBFB]"
       >
         <AnalyticsProvider />
-        {children}
+        <SupabaseAuthProvider>
+          <DashboardDataProvider>
+            <GlobalAssistantProvider>
+              {children}
+              <FloatingAssistant />
+            </GlobalAssistantProvider>
+          </DashboardDataProvider>
+        </SupabaseAuthProvider>
       </body>
     </html>
   );

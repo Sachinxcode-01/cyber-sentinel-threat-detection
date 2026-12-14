@@ -154,7 +154,7 @@ export function ThreatDetectionPipeline() {
         </div>
 
         <div className="shrink-0 rounded-md border border-[#1A2B2E] bg-[#070E10] px-3 py-2">
-          <p className="text-[10px] uppercase tracking-wider text-[#8A9496]">Module</p>
+          <p className="text-[10px] uppercase tracking-wider text-[#8A9496]">Subsystem</p>
           <p className="cs-mono-meta mt-0.5 text-[11px] text-[#37E5DB]">{activeStage.modulePath}</p>
         </div>
       </div>

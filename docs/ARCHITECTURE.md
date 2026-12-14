@@ -21,3 +21,11 @@
 5. **`src/features/` & `src/stores/`:**
    - `digital-arrest/`, `emergency/`, `advisories/`, `phishing/`, `email-security/`, `sms-security/`, `messaging-security/`, `social-engineering/`, `url-analysis/`, `threat-intelligence/`, `scan-report/`, `assistant/`, `auth/`, `profile/`, `account-settings/`, `legal/`.
    - Stores: `session-scan.store.ts` (volatile RAM), `compliance-store.ts` (non-PII consent incl. `cloudHistorySyncConsent`), `workspace-store.ts`.
+
+
+## Phase 09.1 Refinements
+
+- **Centralized Navigation & Command Index (`src/config/navigation.ts`)**: Organized routes into `workspace`, `scanners`, `protection`, `personal`, and `account` groups paired with `COMMAND_PALETTE_ITEMS` (`Ctrl+K` / `Cmd+K`).
+- **Landing Section Consolidation (`src/features/landing/sections/ConsolidatedSections.tsx`)**: Unified landing presentation into 12 semantic sections (`HeroSection` + 11 narrative/interactive sections) backed by shared components and the real local engine (`executeLocalScan`).
+- **Workspace Modules Added**: `src/features/awareness/components/AwarenessCentreView.tsx`, `src/components/ui/{page-header,empty-state,command-palette}.tsx`, and server-side `getEnabledOAuthProviders()` in `src/lib/supabase/env.ts`.
+- **Auth & Contact Boundaries**: Removed unexported route helper re-export in `src/app/auth/callback/route.ts`, aligned OAuth UI visibility with Supabase settings, and added honest SMTP dispatch feedback to `/thank-you`.

@@ -151,7 +151,7 @@ export function DetectionSequenceChart({
                 key={`${pt.id ?? pt.time}-${idx}`}
                 role="button"
                 tabIndex={0}
-                aria-label={`${pt.time}: ${pt.flagged} flagged, ${pt.cleared} cleared`}
+                aria-label={`${pt.time}: ${pt.flagged} flagged, ${pt.cleared} low risk`}
                 className="cursor-pointer focus:outline-none"
                 onClick={() => setSelectedIdx(idx)}
                 onMouseEnter={() => setSelectedIdx(idx)}
@@ -212,7 +212,7 @@ export function DetectionSequenceChart({
 
         {activePoint && (
           <div className="pointer-events-none absolute top-1 right-1 text-[10px] text-[#8A9496]">
-            {activePoint.time}: {activePoint.flagged} flagged / {activePoint.cleared} cleared
+            {activePoint.time}: {activePoint.flagged} flagged / {activePoint.cleared} low risk
             {isIllustrative ? ' (sample)' : ''}
           </div>
         )}

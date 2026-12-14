@@ -18,9 +18,15 @@ interface ScanReportViewProps {
   result: ScanResult;
   originalText: string;
   onReset: () => void;
+  detailMode?: 'simple' | 'advanced';
 }
 
-export function ScanReportView({ result, originalText, onReset }: ScanReportViewProps) {
+export function ScanReportView({
+  result,
+  originalText,
+  onReset,
+  detailMode = 'advanced',
+}: ScanReportViewProps) {
   const reportRef = useRef<HTMLDivElement>(null);
 
   useGSAP(
@@ -53,23 +59,9 @@ export function ScanReportView({ result, originalText, onReset }: ScanReportView
         <ReportHeader result={result} onReset={onReset} />
       </div>
 
-      <div className="cs-report-block">
-        <ThreatSummary result={result} />
-      </div>
-
-      {originalText.length > 0 && (
-        <div className="cs-report-block">
-          <HighlightedContent originalText={originalText} findings={result.findings} />
-        </div>
-      )}
-
-      <div className="cs-report-block">
-        <UrlDetails urls={result.urlDetails} />
-      </div>
-
       <div className="cs-report-block grid grid-cols-1 gap-3 lg:grid-cols-12">
         <div className="lg:col-span-7">
-          <EvidencePanel findings={result.findings} />
+          <ThreatSummary result={result} />
         </div>
         <div className="lg:col-span-5">
           <SafetyActions
@@ -79,6 +71,24 @@ export function ScanReportView({ result, originalText, onReset }: ScanReportView
           />
         </div>
       </div>
+
+      {detailMode === 'advanced' && (
+        <>
+          {originalText.length > 0 && (
+            <div className="cs-report-block">
+              <HighlightedContent originalText={originalText} findings={result.findings} />
+            </div>
+          )}
+
+          <div className="cs-report-block">
+            <UrlDetails urls={result.urlDetails} />
+          </div>
+
+          <div className="cs-report-block">
+            <EvidencePanel findings={result.findings} />
+          </div>
+        </>
+      )}
 
       <div className="cs-report-block">
         <LimitationsPanel limitations={result.limitations} />
