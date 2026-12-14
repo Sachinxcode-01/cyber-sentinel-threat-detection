@@ -40,6 +40,7 @@ export function CyberGlobe({
   showControls = true,
   ambientBackdrop = true,
 }: CyberGlobeProps) {
+  const [webglReady, setWebglReady] = useState(false);
   const [paused, setPaused] = useState(false);
   const [showArcs, setShowArcs] = useState(true);
   const [resetSignal, setResetSignal] = useState(0);
@@ -62,6 +63,7 @@ export function CyberGlobe({
         showArcs={showArcs}
         resetSignal={resetSignal}
         zoomSignal={zoomSignal}
+        onWebGLSupportChange={setWebglReady}
       />
 
       {/* Telemetry attribution pill shown across both WebGL and static fallback */}
@@ -86,8 +88,8 @@ export function CyberGlobe({
         </div>
       )}
 
-      {/* Accessible interactive globe controls */}
-      {showControls && (
+      {/* Accessible interactive globe controls (only rendered when WebGL is active) */}
+      {showControls && webglReady && (
         <div
           role="group"
           aria-label="3D Globe Controls"

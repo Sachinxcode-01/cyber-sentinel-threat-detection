@@ -1,6 +1,8 @@
 // @vitest-environment jsdom
-import { render, screen } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { render, screen, waitFor } from '@testing-library/react';
+import { describe, expect, it, vi } from 'vitest';
+import { CyberGlobe } from '@/components/globe/CyberGlobe';
+import { CyberGlobeCanvas } from '@/components/globe/CyberGlobeCanvas';
 import { CyberGlobeFallback } from '@/components/globe/CyberGlobeFallback';
 import { createGeodesicArcCurve, latLonToVector3 } from '@/components/globe/geo-math';
 import {
@@ -63,5 +65,26 @@ describe('global-network topology & geo-math', () => {
         name: /Cyber Threat Visualization global country network fallback/i,
       }),
     ).toBeInTheDocument();
+  });
+
+  it('hides unsupported 3D controls when WebGL is unavailable', { timeout: 15000 }, async () => {
+    const onWebGLSupportChange = vi.fn();
+    render(
+      <CyberGlobeCanvas
+        arcs={GLOBAL_NETWORK_ARCS}
+        onWebGLSupportChange={onWebGLSupportChange}
+      />,
+    );
+    expect(screen.getByText(/Static 2D globe \(WebGL unavailable\)/i)).toBeInTheDocument();
+    expect(onWebGLSupportChange).toHaveBeenCalledWith(false);
+
+    render(<CyberGlobe arcs={GLOBAL_NETWORK_ARCS} isIllustrative={false} />);
+    await waitFor(
+      () => {
+        expect(screen.getAllByText(/Static 2D globe \(WebGL unavailable\)/i).length).toBeGreaterThanOrEqual(2);
+      },
+      { timeout: 10000 },
+    );
+    expect(screen.queryByRole('group', { name: '3D Globe Controls' })).not.toBeInTheDocument();
   });
 });

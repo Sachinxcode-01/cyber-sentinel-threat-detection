@@ -19,6 +19,7 @@ interface CyberGlobeCanvasProps {
   showArcs?: boolean;
   resetSignal?: number;
   zoomSignal?: { seq: number; delta: number };
+  onWebGLSupportChange?: (supported: boolean) => void;
 }
 
 function detectWebGLSupport(): boolean {
@@ -46,6 +47,7 @@ export function CyberGlobeCanvas({
   showArcs = true,
   resetSignal = 0,
   zoomSignal,
+  onWebGLSupportChange,
 }: CyberGlobeCanvasProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [webglReady] = useState<boolean>(() => detectWebGLSupport());
@@ -56,6 +58,10 @@ export function CyberGlobeCanvas({
   );
   const [isPageVisible, setIsPageVisible] = useState(true);
   const [isInViewport, setIsInViewport] = useState(true);
+
+  useEffect(() => {
+    onWebGLSupportChange?.(webglReady);
+  }, [webglReady, onWebGLSupportChange]);
 
   useEffect(() => {
     const mediaQuery = window.matchMedia('(prefers-reduced-motion: reduce)');

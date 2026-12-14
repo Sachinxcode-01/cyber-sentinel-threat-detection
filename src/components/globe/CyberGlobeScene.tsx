@@ -110,6 +110,7 @@ export function CyberGlobeScene({
   const trailPacketRefs = useRef<(THREE.Mesh | null)[]>([]);
   const hubRingRefs = useRef<(THREE.Mesh | null)[]>([]);
   const labelSpriteRefs = useRef<(THREE.Sprite | null)[]>([]);
+  const animTimeRef = useRef(0);
 
   const scratchWorldPos = useMemo(() => new THREE.Vector3(), []);
   const scratchCamDir = useMemo(() => new THREE.Vector3(), []);
@@ -123,6 +124,7 @@ export function CyberGlobeScene({
 
   useEffect(() => {
     if (resetSignal <= 0) return;
+    animTimeRef.current = 0;
     camera.position.set(0, 0.02, cameraZ);
     if (controlsRef.current) {
       controlsRef.current.target.set(0, 0, 0);
@@ -432,19 +434,24 @@ export function CyberGlobeScene({
     };
   }, [locationNodes]);
 
-  useFrame((state, delta) => {
+  useFrame((_, delta) => {
     if (!isPageVisible) return;
 
     const motionPaused = reducedMotion || paused;
-    const elapsed = state.clock.elapsedTime;
+    const dt = Math.min(delta, 0.1);
+    if (!motionPaused) {
+      animTimeRef.current += dt;
+    }
+    const elapsed = animTimeRef.current;
+
     const mat = pointsRef.current?.material as THREE.ShaderMaterial | undefined;
     const uTimeUniform = mat?.uniforms.uTime;
     if (uTimeUniform) {
-      uTimeUniform.value = motionPaused ? 0 : elapsed;
+      uTimeUniform.value = elapsed;
     }
 
     if (!motionPaused && groupRef.current) {
-      groupRef.current.rotation.y += delta * 0.135;
+      groupRef.current.rotation.y += dt * 0.135;
       groupRef.current.rotation.x = INITIAL_ROTATION_X + Math.sin(elapsed * 0.35) * 0.032;
     }
 
