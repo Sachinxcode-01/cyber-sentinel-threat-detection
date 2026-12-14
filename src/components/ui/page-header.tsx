@@ -29,9 +29,12 @@ export function PageHeader({
       <div className="flex flex-wrap items-center justify-between gap-2">
         <Link
           href={backHref}
-          className="inline-flex items-center gap-1.5 text-[12px] text-[var(--text-secondary)] transition-colors hover:text-[var(--primary)] focus-visible:rounded-md focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--primary)]"
+          className="group inline-flex items-center gap-1.5 text-[12px] text-(--text-secondary) transition-colors hover:text-primary focus-visible:rounded-md focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary"
         >
-          <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+          <ArrowLeft
+            className="h-3.5 w-3.5 transition-transform duration-150 group-hover:-translate-x-0.5"
+            aria-hidden="true"
+          />
           <span>{backLabel}</span>
         </Link>
         {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}

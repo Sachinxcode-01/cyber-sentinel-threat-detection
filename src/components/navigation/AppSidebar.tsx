@@ -104,7 +104,7 @@ export function AppSidebar({ mobileOpen, onCloseMobile }: AppSidebarProps) {
             aria-label={item.label}
             aria-current={active ? 'page' : undefined}
             className={cn(
-              'flex h-8 w-8 items-center justify-center rounded-lg border transition-colors duration-150 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#19C0BA]',
+              'flex h-8 w-8 items-center justify-center rounded-lg border transition-all duration-150 hover:scale-[1.04] active:scale-[0.96] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#19C0BA]',
               active
                 ? 'border-[#1E3B3E] bg-[#132728] text-[#2FE3DA] shadow-[inset_0_1px_0_rgba(55,229,219,0.08)]'
                 : item.id === 'emergency-help'
@@ -184,102 +184,102 @@ export function AppSidebar({ mobileOpen, onCloseMobile }: AppSidebarProps) {
           aria-label="Mobile navigation"
         >
           <div
-            className="fixed inset-0 bg-black/75 backdrop-blur-xs"
+            className="cs-backdrop-enter fixed inset-0 bg-black/75 backdrop-blur-xs"
             onClick={onCloseMobile}
             aria-hidden="true"
           />
-          <aside className="relative z-10 flex h-full w-72 flex-col border-r border-[#1C292B] bg-[#05090A] p-4">
-            <div className="mb-4 flex items-center justify-between">
-              <Link
-                href="/dashboard"
-                onClick={onCloseMobile}
-                className="flex items-center gap-2.5"
-              >
-                <CyberSentinelLogo size={26} aria-hidden="true" />
-                <div className="flex flex-col">
-                  <span className="text-[13px] font-medium text-[#FBFBFB]">CyberSentinel</span>
-                  <span className="text-[10px] text-[#8A9496]">Detect. Defend. Empower.</span>
-                </div>
-              </Link>
+            <aside className="cs-drawer-enter relative z-10 flex h-full w-72 flex-col border-r border-[#1C292B] bg-[#05090A] p-4">
+              <div className="mb-4 flex items-center justify-between">
+                <Link
+                  href="/dashboard"
+                  onClick={onCloseMobile}
+                  className="flex items-center gap-2.5"
+                >
+                  <CyberSentinelLogo size={26} aria-hidden="true" />
+                  <div className="flex flex-col">
+                    <span className="text-[13px] font-medium text-[#FBFBFB]">CyberSentinel</span>
+                    <span className="text-[10px] text-[#8A9496]">Detect. Defend. Empower.</span>
+                  </div>
+                </Link>
+                <button
+                  type="button"
+                  onClick={onCloseMobile}
+                  aria-label="Close navigation menu"
+                  className="flex h-8 w-8 items-center justify-center rounded-md border border-[#1C292B] text-[#9A9E9F] hover:text-[#FBFBFB]"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+
               <button
                 type="button"
-                onClick={onCloseMobile}
-                aria-label="Close navigation menu"
-                className="flex h-8 w-8 items-center justify-center rounded-md border border-[#1C292B] text-[#9A9E9F] hover:text-[#FBFBFB]"
+                onClick={() => {
+                  onCloseMobile();
+                  window.dispatchEvent(new CustomEvent('cs:open-command-palette'));
+                }}
+                className="mb-3 flex items-center justify-between rounded-lg border border-[#1C292B] bg-[#0B1113] px-3 py-2 text-[12px] text-[#9A9E9F] hover:border-[#19C0BA] hover:text-[#FBFBFB]"
               >
-                <X className="h-4 w-4" />
+                <span className="inline-flex items-center gap-2">
+                  <Command className="h-3.5 w-3.5 text-[#19C0BA]" aria-hidden="true" />
+                  <span>Quick Jump</span>
+                </span>
+                <span className="cs-mono-meta text-[10px] text-[#7D8587]">Ctrl+K</span>
               </button>
-            </div>
 
-            <button
-              type="button"
-              onClick={() => {
-                onCloseMobile();
-                window.dispatchEvent(new CustomEvent('cs:open-command-palette'));
-              }}
-              className="mb-3 flex items-center justify-between rounded-lg border border-[#1C292B] bg-[#0B1113] px-3 py-2 text-[12px] text-[#9A9E9F] hover:border-[#19C0BA] hover:text-[#FBFBFB]"
-            >
-              <span className="inline-flex items-center gap-2">
-                <Command className="h-3.5 w-3.5 text-[#19C0BA]" aria-hidden="true" />
-                <span>Quick Jump</span>
-              </span>
-              <span className="cs-mono-meta text-[10px] text-[#7D8587]">Ctrl+K</span>
-            </button>
-
-            <nav className="flex-1 space-y-4 overflow-y-auto pr-1">
-              {(['workspace', 'scanners', 'protection', 'personal', 'account'] as const).map(
-                (group) => {
-                  const groupItems = visibleItems.filter((item) => item.group === group);
-                  if (groupItems.length === 0) return null;
-                  return (
-                    <div key={group} className="space-y-1">
-                      <p className="px-3 text-[10px] font-medium tracking-wider text-[#7D8587] uppercase">
-                        {NAV_GROUP_LABELS[group]}
-                      </p>
-                      {groupItems.map((item) => {
-                        const Icon = ICON_MAP[item.iconName];
-                        const active = isRouteActive(pathname, item.href);
-                        return (
-                          <Link
-                            key={item.id}
-                            href={item.href}
-                            onClick={onCloseMobile}
-                            aria-current={active ? 'page' : undefined}
-                            className={cn(
-                              'flex items-center gap-3 rounded-lg border px-3 py-2 text-[12.5px] transition-colors',
-                              active
-                                ? 'border-[#1E3B3E] bg-[#132728] text-[#2FE3DA]'
-                                : 'border-transparent text-[#9A9E9F] hover:bg-[#0D1618] hover:text-[#FBFBFB]',
-                            )}
-                          >
-                            <Icon className="h-4 w-4 shrink-0" strokeWidth={1.65} />
-                            <span>{item.label}</span>
-                          </Link>
-                        );
-                      })}
-                    </div>
-                  );
-                },
-              )}
-
-              <div className="my-2 h-px bg-[#162325]" aria-hidden="true" />
-              <Link
-                href="/contact"
-                onClick={onCloseMobile}
-                aria-current={pathname === '/contact' ? 'page' : undefined}
-                className={cn(
-                  'flex items-center gap-3 rounded-lg border px-3 py-2 text-[12.5px] transition-colors',
-                  pathname === '/contact'
-                    ? 'border-[#1E3B3E] bg-[#132728] text-[#2FE3DA]'
-                    : 'border-transparent text-[#9A9E9F] hover:bg-[#0D1618] hover:text-[#FBFBFB]',
+              <nav className="flex-1 space-y-4 overflow-y-auto pr-1">
+                {(['workspace', 'scanners', 'protection', 'personal', 'account'] as const).map(
+                  (group) => {
+                    const groupItems = visibleItems.filter((item) => item.group === group);
+                    if (groupItems.length === 0) return null;
+                    return (
+                      <div key={group} className="space-y-1">
+                        <p className="px-3 text-[10px] font-medium tracking-wider text-[#7D8587] uppercase">
+                          {NAV_GROUP_LABELS[group]}
+                        </p>
+                        {groupItems.map((item) => {
+                          const Icon = ICON_MAP[item.iconName];
+                          const active = isRouteActive(pathname, item.href);
+                          return (
+                            <Link
+                              key={item.id}
+                              href={item.href}
+                              onClick={onCloseMobile}
+                              aria-current={active ? 'page' : undefined}
+                              className={cn(
+                                'flex items-center gap-3 rounded-lg border px-3 py-2 text-[12.5px] transition-colors',
+                                active
+                                  ? 'border-[#1E3B3E] bg-[#132728] text-[#2FE3DA]'
+                                  : 'border-transparent text-[#9A9E9F] hover:bg-[#0D1618] hover:text-[#FBFBFB]',
+                              )}
+                            >
+                              <Icon className="h-4 w-4 shrink-0" strokeWidth={1.65} />
+                              <span>{item.label}</span>
+                            </Link>
+                          );
+                        })}
+                      </div>
+                    );
+                  },
                 )}
-              >
-                <PhoneCall className="h-4 w-4 shrink-0" strokeWidth={1.65} />
-                <span>Contact &amp; Support</span>
-              </Link>
-              <ProtectedNavigation onNavigate={onCloseMobile} />
-            </nav>
-          </aside>
+
+                <div className="my-2 h-px bg-[#162325]" aria-hidden="true" />
+                <Link
+                  href="/contact"
+                  onClick={onCloseMobile}
+                  aria-current={pathname === '/contact' ? 'page' : undefined}
+                  className={cn(
+                    'flex items-center gap-3 rounded-lg border px-3 py-2 text-[12.5px] transition-colors',
+                    pathname === '/contact'
+                      ? 'border-[#1E3B3E] bg-[#132728] text-[#2FE3DA]'
+                      : 'border-transparent text-[#9A9E9F] hover:bg-[#0D1618] hover:text-[#FBFBFB]',
+                  )}
+                >
+                  <PhoneCall className="h-4 w-4 shrink-0" strokeWidth={1.65} />
+                  <span>Contact &amp; Support</span>
+                </Link>
+                <ProtectedNavigation onNavigate={onCloseMobile} />
+              </nav>
+            </aside>
         </div>
       )}
     </>

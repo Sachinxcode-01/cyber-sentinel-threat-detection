@@ -78,7 +78,7 @@ export function CommandPalette() {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-start justify-center bg-black/75 px-4 pt-[12vh] backdrop-blur-xs"
+      className="cs-backdrop-enter fixed inset-0 z-50 flex items-start justify-center bg-black/75 px-4 pt-[12vh] backdrop-blur-xs"
       role="dialog"
       aria-modal="true"
       aria-label="Global CyberSentinel command palette"
@@ -86,7 +86,7 @@ export function CommandPalette() {
         if (e.target === e.currentTarget) setOpen(false);
       }}
     >
-      <div className="w-full max-w-xl overflow-hidden rounded-xl border border-[#1E3B3E] bg-[#070E10] shadow-[0_24px_64px_rgba(0,0,0,0.85)]">
+      <div className="cs-modal-enter w-full max-w-xl overflow-hidden rounded-xl border border-[#1E3B3E] bg-[#070E10] shadow-[0_24px_64px_rgba(0,0,0,0.85)]">
         <div className="flex items-center gap-2.5 border-b border-[#162628] px-3.5 py-3">
           <Search className="h-4 w-4 shrink-0 text-[#19C0BA]" aria-hidden="true" />
           <label htmlFor="cs-command-search" className="sr-only">

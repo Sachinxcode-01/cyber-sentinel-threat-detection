@@ -1,6 +1,7 @@
 'use client';
 
 import { Suspense, useState, type ReactNode } from 'react';
+import { usePathname } from 'next/navigation';
 import type { User } from '@supabase/supabase-js';
 import { AppHeader } from '@/components/layout/AppHeader';
 import { StickyMobileCta } from '@/components/layout/StickyMobileCta';
@@ -22,6 +23,7 @@ export function WorkspaceShell({
   initialUser?: User | null;
 }) {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const pathname = usePathname();
 
   return (
     <SupabaseAuthProvider initialUser={initialUser}>
@@ -35,7 +37,11 @@ export function WorkspaceShell({
               <AccountDeletedBanner />
             </Suspense>
             <PasswordSetupBanner />
-            <main className="relative flex-1">{children}</main>
+            <main className="relative flex-1 overflow-x-clip">
+              <div key={pathname} className="cs-page-enter h-full">
+                {children}
+              </div>
+            </main>
             <WorkspaceFooter />
           </div>
           <StickyMobileCta />

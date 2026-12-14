@@ -5,14 +5,14 @@ export default function WorkspaceLoading() {
       aria-busy="true"
       aria-label="Loading CyberSentinel view"
     >
-      <div className="h-5 w-36 animate-pulse rounded bg-[#0E1719]" />
-      <div className="h-9 w-72 max-w-full animate-pulse rounded bg-[#0E1719]" />
+      <div className="cs-skeleton-shimmer h-5 w-36 rounded" />
+      <div className="cs-skeleton-shimmer h-9 w-72 max-w-full rounded" />
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {[0, 1, 2].map((idx) => (
-          <div key={idx} className="cs-card h-32 animate-pulse" />
+          <div key={idx} className="cs-card cs-skeleton-shimmer h-32" />
         ))}
       </div>
-      <div className="cs-card h-48 animate-pulse" />
+      <div className="cs-card cs-skeleton-shimmer h-48" />
     </div>
   );
 }

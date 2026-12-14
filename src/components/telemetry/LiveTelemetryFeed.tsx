@@ -233,7 +233,7 @@ export function LiveTelemetryFeed({ onTelemetryLoaded }: LiveTelemetryFeedProps)
           {[0, 1, 2, 3].map((i) => (
             <div
               key={i}
-              className="h-24 animate-pulse rounded-lg border border-[#182628] bg-[#081012]"
+              className="cs-skeleton-shimmer h-24 rounded-lg border border-[#182628]"
             />
           ))}
         </div>
@@ -258,7 +258,7 @@ export function LiveTelemetryFeed({ onTelemetryLoaded }: LiveTelemetryFeedProps)
               return (
                 <div
                   key={item.id}
-                  className="flex flex-col justify-between rounded-lg border border-[#182628] bg-[#081012] p-2.5 text-[11px] transition-colors hover:border-[#244447]"
+                  className="cs-interactive-card flex flex-col justify-between rounded-lg border border-[#182628] bg-[#081012] p-2.5 text-[11px]"
                 >
                   <div>
                     <div className="flex items-center justify-between gap-2">

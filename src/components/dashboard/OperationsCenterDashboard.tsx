@@ -43,12 +43,12 @@ export function OperationsCenterDashboard() {
 
   const vectorRows = activeScan?.vectorScores
     ? [
-        { label: 'Phishing', score: activeScan.vectorScores.phishing },
-        { label: 'URL Deception', score: activeScan.vectorScores.urlDeception },
-        { label: 'Authority Coercion', score: activeScan.vectorScores.authorityCoercion },
-        { label: 'Malicious App', score: activeScan.vectorScores.maliciousApp },
-        { label: 'Social Engineering', score: activeScan.vectorScores.socialEngineering },
-      ]
+      { label: 'Phishing', score: activeScan.vectorScores.phishing },
+      { label: 'URL Deception', score: activeScan.vectorScores.urlDeception },
+      { label: 'Authority Coercion', score: activeScan.vectorScores.authorityCoercion },
+      { label: 'Malicious App', score: activeScan.vectorScores.maliciousApp },
+      { label: 'Social Engineering', score: activeScan.vectorScores.socialEngineering },
+    ]
     : null;
 
   return (
@@ -79,7 +79,7 @@ export function OperationsCenterDashboard() {
               <div className="mt-3 flex flex-wrap items-center gap-2">
                 <Link
                   href="/scan"
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-[#19C0BA] px-3.5 py-1.5 text-[12px] font-medium text-[#020607] transition-colors hover:bg-[#37E5DB] focus-visible:ring-2 focus-visible:ring-[#37E5DB] focus-visible:outline-none"
+                  className="cs-interactive-btn inline-flex items-center gap-1.5 rounded-lg bg-[#19C0BA] px-3.5 py-1.5 text-[12px] font-medium text-[#020607] hover:bg-[#37E5DB] hover:shadow-[0_4px_16px_rgba(25,192,186,0.28)] focus-visible:ring-2 focus-visible:ring-[#37E5DB] focus-visible:outline-none"
                 >
                   <ScanSearch className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Scan Threat Now</span>
@@ -87,7 +87,7 @@ export function OperationsCenterDashboard() {
                 </Link>
                 <Link
                   href="/emergency"
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-[#3A2224] bg-[#170D0F]/90 px-3 py-1.5 text-[12px] font-medium text-[#FCA5A5] transition-colors hover:bg-[#241316] focus-visible:ring-2 focus-visible:ring-[#EF4444] focus-visible:outline-none"
+                  className="cs-interactive-btn inline-flex items-center gap-1.5 rounded-lg border border-[#3A2224] bg-[#170D0F]/90 px-3 py-1.5 text-[12px] font-medium text-[#FCA5A5] hover:border-[#5B2B30] hover:bg-[#241316] focus-visible:ring-2 focus-visible:ring-[#EF4444] focus-visible:outline-none"
                 >
                   <PhoneCall className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Emergency Help (1930)</span>
@@ -114,7 +114,7 @@ export function OperationsCenterDashboard() {
 
               <section
                 aria-label="Scam Detection Activity"
-                className="cs-card order-2 w-full shrink-0 p-3.5 lg:order-1 lg:w-63.5 xl:w-66"
+                className="cs-card cs-interactive-card order-2 w-full shrink-0 p-3.5 lg:order-1 lg:w-63.5 xl:w-66"
               >
                 <DashboardCardHeader
                   title="Scam Detection Activity"
@@ -146,7 +146,7 @@ export function OperationsCenterDashboard() {
 
             <section
               aria-label="Detection Sequence"
-              className="cs-card flex flex-col justify-between p-3.5 md:col-span-6 lg:col-span-7"
+              className="cs-card cs-interactive-card flex flex-col justify-between p-3.5 md:col-span-6 lg:col-span-7"
             >
               <DashboardCardHeader
                 title="Detection Sequence"
@@ -177,7 +177,7 @@ export function OperationsCenterDashboard() {
           {/* Top Right: Latest Risk Assessment Radar (Secondary priority highlight) */}
           <section
             aria-label="Latest Risk Assessment"
-            className="cs-card border-[#1C383B]! p-3.5"
+            className="cs-card cs-interactive-card border-[#1C383B]! p-3.5"
           >
             <DashboardCardHeader
               title="Latest Risk Assessment"
@@ -315,27 +315,27 @@ export function OperationsCenterDashboard() {
           </section>
 
           {/* Middle Right: Threat Detection Trend */}
-          <section aria-label="Threat Detection Trend" className="cs-card p-3.5">
-            <DashboardCardHeader
-              title="Threat Detection Trend"
-              href="/analytics"
-              hrefLabel="View Full Threat Trend"
-              badgeText={dataset.isIllustrative ? 'Sample' : undefined}
-              className="mb-1.5"
-            />
-            <ThreatDetectionTrendChart
-              totalLabel={dataset.detectionTrend.totalLabel}
-              unitLabel={dataset.detectionTrend.unitLabel}
-              bars={dataset.detectionTrend.bars}
+            <section aria-label="Threat Detection Trend" className="cs-card cs-interactive-card p-3.5">
+              <DashboardCardHeader
+                title="Threat Detection Trend"
+                href="/analytics"
+                hrefLabel="View Full Threat Trend"
+                badgeText={dataset.isIllustrative ? 'Sample' : undefined}
+                className="mb-1.5"
+              />
+              <ThreatDetectionTrendChart
+                totalLabel={dataset.detectionTrend.totalLabel}
+                unitLabel={dataset.detectionTrend.unitLabel}
+                bars={dataset.detectionTrend.bars}
+                isIllustrative={dataset.isIllustrative}
+              />
+            </section>
+
+            {/* Bottom Right: Scam Detection Engine + Analysis Coverage */}
+            <DetectionEnginePanel
+              data={dataset.detectionEngine}
               isIllustrative={dataset.isIllustrative}
             />
-          </section>
-
-          {/* Bottom Right: Scam Detection Engine + Analysis Coverage */}
-          <DetectionEnginePanel
-            data={dataset.detectionEngine}
-            isIllustrative={dataset.isIllustrative}
-          />
         </aside>
       </div>
 

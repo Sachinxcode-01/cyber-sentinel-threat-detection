@@ -326,6 +326,98 @@
   animation: cs-orb-glow 3.4s ease-in-out infinite;
 }
 
+/* ─── Production Workspace & Overlay Micro-Animations ───────────────────────*/
+@keyframes cs-backdrop-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+@keyframes cs-modal-in {
+  from { opacity: 0; transform: translate3d(0, 8px, 0) scale(0.985); }
+  to   { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+
+@keyframes cs-popover-in {
+  from { opacity: 0; transform: translate3d(0, 3px, 0) scale(0.97); }
+  to   { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+
+@keyframes cs-drawer-in {
+  from { opacity: 0.7; transform: translate3d(-100%, 0, 0); }
+  to   { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+@keyframes cs-page-in {
+  from { opacity: 0; transform: translate3d(0, 6px, 0); }
+  to   { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+@keyframes cs-skeleton-sweep {
+  0%   { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+.cs-backdrop-enter {
+  animation: cs-backdrop-in 160ms var(--ease-standard, cubic-bezier(0.22, 1, 0.36, 1)) both;
+}
+
+.cs-modal-enter {
+  animation: cs-modal-in 200ms var(--ease-standard, cubic-bezier(0.22, 1, 0.36, 1)) both;
+}
+
+.cs-popover-enter {
+  animation: cs-popover-in 140ms var(--ease-standard, cubic-bezier(0.22, 1, 0.36, 1)) both;
+}
+
+.cs-drawer-enter {
+  animation: cs-drawer-in 220ms var(--ease-standard, cubic-bezier(0.22, 1, 0.36, 1)) both;
+}
+
+.cs-page-enter {
+  animation: cs-page-in 220ms var(--ease-standard, cubic-bezier(0.22, 1, 0.36, 1)) both;
+}
+
+.cs-interactive-card {
+  transition:
+    border-color 200ms var(--ease-standard, cubic-bezier(0.22, 1, 0.36, 1)),
+    box-shadow 200ms var(--ease-standard, cubic-bezier(0.22, 1, 0.36, 1)),
+    transform 200ms var(--ease-standard, cubic-bezier(0.22, 1, 0.36, 1));
+}
+
+.cs-interactive-card:hover {
+  border-color: rgba(25, 192, 186, 0.38);
+  box-shadow: 0 8px 24px rgba(25, 192, 186, 0.08);
+  transform: translateY(-2px);
+}
+
+.cs-interactive-btn {
+  transition:
+    background-color 160ms var(--ease-standard, cubic-bezier(0.22, 1, 0.36, 1)),
+    border-color 160ms var(--ease-standard, cubic-bezier(0.22, 1, 0.36, 1)),
+    color 160ms var(--ease-standard, cubic-bezier(0.22, 1, 0.36, 1)),
+    transform 120ms var(--ease-standard, cubic-bezier(0.22, 1, 0.36, 1)),
+    box-shadow 160ms var(--ease-standard, cubic-bezier(0.22, 1, 0.36, 1));
+}
+
+.cs-interactive-btn:hover {
+  transform: translateY(-1px);
+}
+
+.cs-interactive-btn:active {
+  transform: translateY(0) scale(0.98);
+}
+
+.cs-skeleton-shimmer {
+  background: linear-gradient(
+    90deg,
+    rgba(14, 23, 25, 0.9) 25%,
+    rgba(25, 50, 54, 0.55) 50%,
+    rgba(14, 23, 25, 0.9) 75%
+  );
+  background-size: 200% 100%;
+  animation: cs-skeleton-sweep 1.6s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .cs-radar-sweep,
   .cs-pulse-node,
@@ -334,7 +426,13 @@
   .cs-globe-orbit-cw,
   .cs-globe-orbit-ccw,
   .cs-tab-panel-enter,
-  .cs-assistant-orb-glow {
+  .cs-assistant-orb-glow,
+  .cs-backdrop-enter,
+  .cs-modal-enter,
+  .cs-popover-enter,
+  .cs-drawer-enter,
+  .cs-page-enter,
+  .cs-skeleton-shimmer {
     animation: none !important;
   }
 
@@ -343,7 +441,9 @@
   .cs-threat-card,
   .cs-row-item,
   .cs-btn-primary,
-  .cs-icon-badge {
+  .cs-icon-badge,
+  .cs-interactive-card,
+  .cs-interactive-btn {
     transition: none !important;
     transform: none !important;
   }
@@ -370,7 +470,13 @@ html[data-reduced-motion='true'] .cs-cyber-scanlines,
 html[data-reduced-motion='true'] .cs-globe-orbit-cw,
 html[data-reduced-motion='true'] .cs-globe-orbit-ccw,
 html[data-reduced-motion='true'] .cs-tab-panel-enter,
-html[data-reduced-motion='true'] .cs-assistant-orb-glow {
+html[data-reduced-motion='true'] .cs-assistant-orb-glow,
+html[data-reduced-motion='true'] .cs-backdrop-enter,
+html[data-reduced-motion='true'] .cs-modal-enter,
+html[data-reduced-motion='true'] .cs-popover-enter,
+html[data-reduced-motion='true'] .cs-drawer-enter,
+html[data-reduced-motion='true'] .cs-page-enter,
+html[data-reduced-motion='true'] .cs-skeleton-shimmer {
   animation: none !important;
 }
 
@@ -379,7 +485,9 @@ html[data-reduced-motion='true'] .cs-step-card,
 html[data-reduced-motion='true'] .cs-threat-card,
 html[data-reduced-motion='true'] .cs-row-item,
 html[data-reduced-motion='true'] .cs-btn-primary,
-html[data-reduced-motion='true'] .cs-icon-badge {
+html[data-reduced-motion='true'] .cs-icon-badge,
+html[data-reduced-motion='true'] .cs-interactive-card,
+html[data-reduced-motion='true'] .cs-interactive-btn {
   transition: none !important;
   transform: none !important;
 }
