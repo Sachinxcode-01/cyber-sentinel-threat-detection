@@ -1,4 +1,5 @@
 import { buildRadarDimensionsForScan } from '@/components/risk/risk-radar';
+import { GLOBAL_NETWORK_ARCS } from '@/components/globe/global-network';
 import type { ScanResult, ThreatCategory } from '@/core/detection/types';
 import { getRiskLevelMeta } from '@/core/scoring/risk-levels';
 import type {
@@ -785,9 +786,9 @@ export function getDashboardDataset({
     },
     detectionSequence: {
       alertsValue: (161.35 * volumeFactor).toFixed(2),
-      alertsLabel: 'Alerts',
+      alertsLabel: 'Flagged',
       resolvedValue: (96.15 * volumeFactor).toFixed(2),
-      resolvedLabel: 'Resolved',
+      resolvedLabel: 'Low Risk',
       windowLabel: timeRange,
       points: [
         { time: '14:16', flagged: 58, cleared: 42 },
@@ -808,49 +809,6 @@ export function getDashboardDataset({
         { id: 'app-cov', label: 'Application Risk Checks', percent: 89, tone: 'primary' },
       ],
     },
-    globeArcs: [
-      {
-        id: 'arc-1',
-        from: [37.77, -122.41],
-        to: [51.5, -0.12],
-        label: 'Illustrative Phishing Relay',
-        category: 'Phishing',
-      },
-      {
-        id: 'arc-2',
-        from: [28.61, 77.2],
-        to: [1.35, 103.81],
-        label: 'Illustrative Scam Call Routing',
-        category: 'Digital Arrest',
-      },
-      {
-        id: 'arc-3',
-        from: [40.71, -74.0],
-        to: [-23.55, -46.63],
-        label: 'Illustrative Deceptive URL Cluster',
-        category: 'Deceptive URLs',
-      },
-      {
-        id: 'arc-4',
-        from: [50.11, 8.68],
-        to: [35.68, 139.65],
-        label: 'Illustrative Malicious APK Mirror',
-        category: 'Malicious Apps',
-      },
-      {
-        id: 'arc-5',
-        from: [25.2, 55.27],
-        to: [19.07, 72.87],
-        label: 'Illustrative Impersonation Signal',
-        category: 'Digital Arrest',
-      },
-      {
-        id: 'arc-6',
-        from: [-33.86, 151.2],
-        to: [37.56, 126.97],
-        label: 'Illustrative Credential Lure',
-        category: 'Phishing',
-      },
-    ],
+    globeArcs: GLOBAL_NETWORK_ARCS,
   };
 }

@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Canvas } from '@react-three/fiber';
 import worldLandDotsRaw from '@/data/world-land-dots.json';
 import type { GeographicArc } from '@/types/dashboard';
@@ -15,6 +15,10 @@ interface CyberGlobeCanvasProps {
   minZoomDistance?: number;
   maxZoomDistance?: number;
   ambientBackdrop?: boolean;
+  paused?: boolean;
+  showArcs?: boolean;
+  resetSignal?: number;
+  zoomSignal?: { seq: number; delta: number };
 }
 
 function detectWebGLSupport(): boolean {
@@ -23,7 +27,9 @@ function detectWebGLSupport(): boolean {
     const canvas = document.createElement('canvas');
     return Boolean(
       window.WebGLRenderingContext &&
-        (canvas.getContext('webgl2') || canvas.getContext('webgl') || canvas.getContext('experimental-webgl')),
+        (canvas.getContext('webgl2') ||
+          canvas.getContext('webgl') ||
+          canvas.getContext('experimental-webgl')),
     );
   } catch {
     return false;
@@ -36,7 +42,12 @@ export function CyberGlobeCanvas({
   minZoomDistance = 2.35,
   maxZoomDistance = 3.6,
   ambientBackdrop = true,
+  paused = false,
+  showArcs = true,
+  resetSignal = 0,
+  zoomSignal,
 }: CyberGlobeCanvasProps) {
+  const containerRef = useRef<HTMLDivElement>(null);
   const [webglReady] = useState<boolean>(() => detectWebGLSupport());
   const [reducedMotion, setReducedMotion] = useState<boolean>(() =>
     typeof window !== 'undefined'
@@ -44,6 +55,7 @@ export function CyberGlobeCanvas({
       : false,
   );
   const [isPageVisible, setIsPageVisible] = useState(true);
+  const [isInViewport, setIsInViewport] = useState(true);
 
   useEffect(() => {
     const mediaQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -53,9 +65,24 @@ export function CyberGlobeCanvas({
     const onVisibilityChange = () => setIsPageVisible(!document.hidden);
     document.addEventListener('visibilitychange', onVisibilityChange);
 
+    let observer: IntersectionObserver | null = null;
+    if (containerRef.current && typeof IntersectionObserver !== 'undefined') {
+      observer = new IntersectionObserver(
+        (entries) => {
+          const entry = entries[0];
+          if (entry) {
+            setIsInViewport(entry.isIntersecting);
+          }
+        },
+        { threshold: 0.05 },
+      );
+      observer.observe(containerRef.current);
+    }
+
     return () => {
       mediaQuery.removeEventListener('change', onMotionChange);
       document.removeEventListener('visibilitychange', onVisibilityChange);
+      observer?.disconnect();
     };
   }, []);
 
@@ -65,6 +92,7 @@ export function CyberGlobeCanvas({
 
   return (
     <div
+      ref={containerRef}
       className="relative h-full w-full select-none"
       aria-label="Interactive Cyber Threat Visualization 3D Globe"
     >
@@ -91,7 +119,12 @@ export function CyberGlobeCanvas({
             landDots={LAND_DOTS}
             arcs={arcs}
             reducedMotion={reducedMotion}
-            isPageVisible={isPageVisible}
+            paused={paused}
+            showArcs={showArcs}
+            resetSignal={resetSignal}
+            zoomSignal={zoomSignal}
+            isPageVisible={isPageVisible && isInViewport}
+            cameraZ={cameraZ}
             minZoomDistance={minZoomDistance}
             maxZoomDistance={maxZoomDistance}
           />

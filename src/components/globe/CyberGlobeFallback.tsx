@@ -4,6 +4,18 @@ interface CyberGlobeFallbackProps {
   message?: string;
 }
 
+const FALLBACK_HUBS = [
+  { id: 'us', label: 'US', x: 76, y: 146 },
+  { id: 'uk', label: 'UK', x: 142, y: 112 },
+  { id: 'de', label: 'DE', x: 168, y: 120 },
+  { id: 'ae', label: 'UAE', x: 186, y: 162 },
+  { id: 'sg', label: 'SG', x: 244, y: 204 },
+  { id: 'jp', label: 'JP', x: 274, y: 142 },
+  { id: 'au', label: 'AU', x: 278, y: 238 },
+] as const;
+
+const INDIA_HUB = { x: 212, y: 172 };
+
 /**
  * Accessible static SVG fallback when WebGL is unavailable or disabled.
  */
@@ -11,7 +23,7 @@ export function CyberGlobeFallback({ message }: CyberGlobeFallbackProps) {
   return (
     <div
       role="img"
-      aria-label="Cyber Threat Visualization static globe fallback"
+      aria-label="Cyber Threat Visualization global country network fallback"
       className="relative flex h-full w-full items-center justify-center"
     >
       <svg
@@ -56,21 +68,57 @@ export function CyberGlobeFallback({ message }: CyberGlobeFallbackProps) {
           strokeDasharray="4 5"
           className="cs-globe-orbit-ccw"
         />
-        <path
-          d="M95 148 Q180 86 266 155"
-          stroke="#37E5DB"
-          strokeOpacity="0.5"
-          strokeWidth="1.2"
-        />
-        <path
-          d="M118 220 Q186 128 248 205"
-          stroke="#19C0BA"
-          strokeOpacity="0.4"
+
+        {/* India connecting to top global country hubs */}
+        {FALLBACK_HUBS.map((hub) => {
+          const midX = (INDIA_HUB.x + hub.x) / 2;
+          const midY = Math.min(INDIA_HUB.y, hub.y) - 26;
+          return (
+            <g key={hub.id}>
+              <path
+                d={`M${INDIA_HUB.x} ${INDIA_HUB.y} Q${midX} ${midY} ${hub.x} ${hub.y}`}
+                stroke="#37E5DB"
+                strokeOpacity="0.55"
+                strokeWidth="1.25"
+                strokeDasharray="4 4"
+              />
+              <circle cx={hub.x} cy={hub.y} r="3.2" fill="#37E5DB" />
+              <text
+                x={hub.x}
+                y={hub.y - 7}
+                textAnchor="middle"
+                fill="#CBE4E5"
+                fontSize="8.5"
+                fontFamily="monospace"
+              >
+                {hub.label}
+              </text>
+            </g>
+          );
+        })}
+
+        {/* India Primary Hub */}
+        <circle
+          cx={INDIA_HUB.x}
+          cy={INDIA_HUB.y}
+          r="9"
+          stroke="#84FFF8"
+          strokeOpacity="0.55"
           strokeWidth="1.1"
+          className="cs-pulse-node"
         />
-        <circle cx="95" cy="148" r="3" fill="#37E5DB" />
-        <circle cx="266" cy="155" r="3" fill="#37E5DB" />
-        <circle cx="186" cy="134" r="3" fill="#37E5DB" />
+        <circle cx={INDIA_HUB.x} cy={INDIA_HUB.y} r="4.5" fill="#84FFF8" />
+        <text
+          x={INDIA_HUB.x}
+          y={INDIA_HUB.y + 16}
+          textAnchor="middle"
+          fill="#84FFF8"
+          fontSize="9.5"
+          fontWeight="600"
+          fontFamily="monospace"
+        >
+          INDIA
+        </text>
       </svg>
       {message && (
         <span className="absolute bottom-3 rounded-md border border-[#1C292B] bg-[#0B1113]/90 px-2.5 py-1 text-[10.5px] text-[#9A9E9F]">
