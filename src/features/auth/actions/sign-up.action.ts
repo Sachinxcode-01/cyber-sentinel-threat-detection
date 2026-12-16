@@ -10,6 +10,10 @@ import {
   getTrustedActionOrigin,
 } from '@/core/security/origin-validation';
 import { authSignUpRateLimiter } from '@/core/security/rate-limit';
+import {
+  extractClientIpFromHeaders,
+  verifyTurnstileToken,
+} from '@/core/security/turnstile';
 import { registerSchema } from '@/features/auth/schemas/register.schema';
 import { ensureUserProfileAndPreferences } from '@/features/auth/services/profile-init.server';
 import { sendWelcomeEmailIfEligible } from '@/features/auth/services/welcome-email.server';
@@ -23,6 +27,7 @@ export async function signUpAction(input: {
   confirmPassword: string;
   acceptedTerms: boolean;
   next?: string;
+  turnstileToken?: string;
 }): Promise<
   AuthActionResult<{
     requiresEmailVerification: boolean;
@@ -59,6 +64,19 @@ export async function signUpAction(input: {
       code: 'validation_error',
       message: parsed.error.issues[0]?.message ?? 'Please review the highlighted fields.',
       fieldErrors,
+    };
+  }
+
+  const turnstileCheck = await verifyTurnstileToken({
+    token: input.turnstileToken,
+    expectedAction: 'signup',
+    remoteIp: extractClientIpFromHeaders(reqHeaders),
+  });
+  if (!turnstileCheck.ok) {
+    return {
+      ok: false,
+      code: 'captcha_verification_failed',
+      message: getSafeAuthErrorMessage('captcha_verification_failed'),
     };
   }
 

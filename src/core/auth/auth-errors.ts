@@ -12,6 +12,7 @@ export type AuthErrorCode =
   | 'same_password'
   | 'email_in_use'
   | 'reauth_required'
+  | 'captcha_verification_failed'
   | 'supabase_not_configured'
   | 'network_error'
   | 'unknown_auth_error';
@@ -43,6 +44,8 @@ const AUTH_ERROR_MESSAGES: Record<AuthErrorCode, string> = {
     'If an account can be created with this email, check your inbox for confirmation instructions.',
   reauth_required:
     'For your security, please sign in again before permanently deleting your account.',
+  captcha_verification_failed:
+    'Human verification failed. Please complete the security check and try again.',
   supabase_not_configured:
     'Authentication service environment variables are not configured in this environment.',
   network_error:

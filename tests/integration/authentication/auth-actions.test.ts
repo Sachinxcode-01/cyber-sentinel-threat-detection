@@ -348,4 +348,77 @@ describe('Authentication Server Actions integration', () => {
       expect(alreadyHasPw.code).toBe('validation_error');
     }
   });
+
+  it('enforces Cloudflare Turnstile siteverify on signInAction and signUpAction when configured', async () => {
+    vi.stubEnv('NEXT_PUBLIC_TURNSTILE_SITE_KEY', '1x00000000000000000000AA');
+    vi.stubEnv('TURNSTILE_SECRET', '1x0000000000000000000000000000000AA');
+    vi.stubEnv('TURNSTILE_HOSTNAMES', 'localhost');
+
+    try {
+      const signInWithPasswordMock = vi.fn();
+      const signUpMock = vi.fn();
+      vi.spyOn(supabaseServer, 'createClient').mockResolvedValue({
+        auth: {
+          signInWithPassword: signInWithPasswordMock,
+          signUp: signUpMock,
+        },
+      } as never);
+
+      headersMock.mockResolvedValue(makeMockHeaders('198.51.100.8'));
+      const missingTokenSignIn = await signInAction({
+        email: 'analyst@example.com',
+        password: 'correct horse battery staple',
+      });
+      expect(missingTokenSignIn.ok).toBe(false);
+      if (!missingTokenSignIn.ok) {
+        expect(missingTokenSignIn.code).toBe('captcha_verification_failed');
+      }
+      expect(signInWithPasswordMock).not.toHaveBeenCalled();
+
+      const fetchSpy = vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({ success: false, 'error-codes': ['invalid-input-response'] }),
+          { status: 200 },
+        ),
+      );
+      headersMock.mockResolvedValue(makeMockHeaders('198.51.100.9'));
+      const rejectedSignUp = await signUpAction({
+        fullName: 'Meera Nair',
+        email: 'meera@example.com',
+        password: 'strong passphrase 2027',
+        confirmPassword: 'strong passphrase 2027',
+        acceptedTerms: true,
+        turnstileToken: 'bad-token',
+      });
+      expect(rejectedSignUp.ok).toBe(false);
+      if (!rejectedSignUp.ok) {
+        expect(rejectedSignUp.code).toBe('captcha_verification_failed');
+      }
+      expect(signUpMock).not.toHaveBeenCalled();
+
+      fetchSpy.mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({ success: true, action: 'signup', hostname: 'localhost' }),
+          { status: 200 },
+        ),
+      );
+      signUpMock.mockResolvedValueOnce({
+        data: { session: null, user: { id: 'user-3' } },
+        error: null,
+      });
+      headersMock.mockResolvedValue(makeMockHeaders('198.51.100.10'));
+      const validSignUp = await signUpAction({
+        fullName: 'Meera Nair',
+        email: 'meera@example.com',
+        password: 'strong passphrase 2027',
+        confirmPassword: 'strong passphrase 2027',
+        acceptedTerms: true,
+        turnstileToken: 'valid-token',
+      });
+      expect(validSignUp.ok).toBe(true);
+      expect(signUpMock).toHaveBeenCalledTimes(1);
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
 });

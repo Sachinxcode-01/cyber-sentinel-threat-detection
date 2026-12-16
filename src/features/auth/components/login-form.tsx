@@ -11,6 +11,7 @@ import { signInAction } from '@/features/auth/actions/sign-in.action';
 import { GoogleSignInButton } from '@/features/auth/components/google-sign-in-button';
 import { GitHubSignInButton } from '@/features/auth/components/oauth-sign-in-button';
 import { PasswordInput } from '@/features/auth/components/password-input';
+import { TurnstileWidget } from '@/features/auth/components/turnstile-widget';
 import { loginSchema, type LoginInput } from '@/features/auth/schemas/login.schema';
 import type { EnabledOAuthProviders } from '@/lib/supabase/env';
 import { cn } from '@/lib/utils';
@@ -18,6 +19,7 @@ import { cn } from '@/lib/utils';
 interface LoginFormProps {
   supabaseConfigured?: boolean;
   oauthProviders?: EnabledOAuthProviders;
+  turnstileSiteKey?: string | null;
 }
 
 const STATUS_NOTICES: Record<string, string> = {
@@ -30,6 +32,7 @@ const STATUS_NOTICES: Record<string, string> = {
 export function LoginForm({
   supabaseConfigured = true,
   oauthProviders = { google: true, github: true },
+  turnstileSiteKey = null,
 }: LoginFormProps) {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -40,6 +43,8 @@ export function LoginForm({
 
   const [serverError, setServerError] = useState<string | null>(null);
   const [unverifiedEmail, setUnverifiedEmail] = useState<string | null>(null);
+  const [turnstileToken, setTurnstileToken] = useState('');
+  const [turnstileResetSignal, setTurnstileResetSignal] = useState(0);
   const errorBoxRef = useRef<HTMLDivElement>(null);
 
   const {
@@ -65,15 +70,36 @@ export function LoginForm({
     }
   }, [serverError]);
 
+  const activeTurnstileSiteKey =
+    turnstileSiteKey ?? process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? null;
+  const requiresTurnstile = Boolean(activeTurnstileSiteKey);
+
   const onSubmit = async (values: LoginInput) => {
     setServerError(null);
     setUnverifiedEmail(null);
 
-    const outcome = await signInAction({
-      email: values.email,
-      password: values.password,
-      next: nextPath,
-    });
+    if (requiresTurnstile && !turnstileToken) {
+      setServerError('Please complete the security verification check before signing in.');
+      return;
+    }
+
+    let outcome;
+    try {
+      outcome = await signInAction({
+        email: values.email,
+        password: values.password,
+        next: nextPath,
+        ...(requiresTurnstile ? { turnstileToken } : {}),
+      });
+    } catch {
+      setServerError('Unable to reach the authentication service. Please check your connection and try again.');
+      return;
+    } finally {
+      if (requiresTurnstile) {
+        setTurnstileResetSignal((count) => count + 1);
+        setTurnstileToken('');
+      }
+    }
 
     if (!outcome.ok) {
       // Clear password field on failure while preserving email input.
@@ -256,9 +282,18 @@ export function LoginForm({
           )}
         </div>
 
+        {activeTurnstileSiteKey && (
+          <TurnstileWidget
+            siteKey={activeTurnstileSiteKey}
+            action="login"
+            resetSignal={turnstileResetSignal}
+            onTokenChange={setTurnstileToken}
+          />
+        )}
+
         <button
           type="submit"
-          disabled={!supabaseConfigured || isSubmitting}
+          disabled={!supabaseConfigured || isSubmitting || (requiresTurnstile && !turnstileToken)}
           aria-busy={isSubmitting}
           className="flex h-10 w-full items-center justify-center gap-2 rounded-lg border border-[#19C0BA]/65 bg-[#132E30] text-[12.5px] font-medium text-[#37E5DB] transition-colors hover:bg-[#183B3E] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#19C0BA] disabled:cursor-not-allowed disabled:opacity-50"
         >

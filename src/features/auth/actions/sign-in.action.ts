@@ -6,6 +6,10 @@ import { sanitizeRedirectPath } from '@/core/auth/redirect-policy';
 import { validateServerActionOrigin } from '@/core/security/csrf';
 import { getRateLimitClientKey } from '@/core/security/origin-validation';
 import { authSignInRateLimiter } from '@/core/security/rate-limit';
+import {
+  extractClientIpFromHeaders,
+  verifyTurnstileToken,
+} from '@/core/security/turnstile';
 import { loginSchema } from '@/features/auth/schemas/login.schema';
 import { ensureUserProfileAndPreferences } from '@/features/auth/services/profile-init.server';
 import type { AuthActionResult } from '@/features/auth/types/auth.types';
@@ -15,6 +19,7 @@ export async function signInAction(input: {
   email: string;
   password: string;
   next?: string;
+  turnstileToken?: string;
 }): Promise<AuthActionResult<{ redirectTo: string }>> {
   const reqHeaders = await headers();
   if (!validateServerActionOrigin(reqHeaders)) {
@@ -46,6 +51,19 @@ export async function signInAction(input: {
       code: 'validation_error',
       message: parsed.error.issues[0]?.message ?? 'Please review the highlighted fields.',
       fieldErrors,
+    };
+  }
+
+  const turnstileCheck = await verifyTurnstileToken({
+    token: input.turnstileToken,
+    expectedAction: 'login',
+    remoteIp: extractClientIpFromHeaders(reqHeaders),
+  });
+  if (!turnstileCheck.ok) {
+    return {
+      ok: false,
+      code: 'captcha_verification_failed',
+      message: getSafeAuthErrorMessage('captcha_verification_failed'),
     };
   }
 
