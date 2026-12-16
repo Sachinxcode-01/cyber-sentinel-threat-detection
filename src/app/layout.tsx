@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { GeistMono } from 'geist/font/mono';
 import { GeistSans } from 'geist/font/sans';
 import type { ReactNode } from 'react';
+import { SpeedInsights } from '@vercel/speed-insights/next';
 import { AnalyticsProvider } from '@/components/analytics/AnalyticsProvider';
 import { SITE_CONFIG } from '@/config/site';
 import { FloatingAssistant } from '@/features/ai-assistant/components/floating/FloatingAssistant';
@@ -64,6 +65,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
             </GlobalAssistantProvider>
           </DashboardDataProvider>
         </SupabaseAuthProvider>
+        <SpeedInsights />
       </body>
     </html>
   );
