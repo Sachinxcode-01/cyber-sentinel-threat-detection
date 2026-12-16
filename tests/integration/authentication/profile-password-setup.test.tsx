@@ -169,5 +169,19 @@ describe('Profile OAuth password setup & prompt banner', () => {
     });
     rerender(<PasswordSetupBanner />);
     expect(screen.queryByRole('link', { name: 'Set Password in Profile' })).not.toBeInTheDocument();
+
+    useSupabaseAuthMock.mockReturnValue({
+      user: {
+        id: 'oauth-google-2',
+        app_metadata: { provider: 'google', providers: ['google'], has_password: true },
+        identities: [{ provider: 'google' }],
+      },
+      isLoading: false,
+      isConfigured: true,
+      refreshUser: refreshUserMock,
+      signOut: vi.fn(),
+    });
+    rerender(<PasswordSetupBanner />);
+    expect(screen.queryByRole('link', { name: 'Set Password in Profile' })).not.toBeInTheDocument();
   });
 });

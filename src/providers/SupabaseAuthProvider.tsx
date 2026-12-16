@@ -33,6 +33,16 @@ const SupabaseAuthContext = createContext<SupabaseAuthContextValue>({
   signOut: async () => {},
 });
 
+function isSameUserSnapshot(prev: User | null, next: User): boolean {
+  if (!prev || prev.id !== next.id) return false;
+  if (prev.email !== next.email || prev.updated_at !== next.updated_at) return false;
+  if ((prev.identities?.length ?? 0) !== (next.identities?.length ?? 0)) return false;
+  return (
+    JSON.stringify(prev.app_metadata ?? {}) === JSON.stringify(next.app_metadata ?? {}) &&
+    JSON.stringify(prev.user_metadata ?? {}) === JSON.stringify(next.user_metadata ?? {})
+  );
+}
+
 function NestedAuthSync({
   initialUser,
   children,
@@ -66,7 +76,7 @@ export function SupabaseAuthProvider({
 
   const syncInitialUser = useCallback((nextUser: User | null) => {
     if (!nextUser) return;
-    setUser((prev) => (prev?.id === nextUser.id ? prev : nextUser));
+    setUser((prev) => (isSameUserSnapshot(prev, nextUser) ? prev : nextUser));
   }, []);
 
   const refreshUser = useCallback(async () => {

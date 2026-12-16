@@ -28,7 +28,7 @@ interface SecuritySettingsPanelProps {
 
 export function SecuritySettingsPanel({ profile }: SecuritySettingsPanelProps) {
   const router = useRouter();
-  const { signOut } = useSupabaseAuth();
+  const { refreshUser, signOut } = useSupabaseAuth();
   const resetSession = useSessionScanStore((s) => s.resetSession);
 
   const [passwordNotice, setPasswordNotice] = useState<{
@@ -74,6 +74,8 @@ export function SecuritySettingsPanel({ profile }: SecuritySettingsPanelProps) {
 
     form.reset();
     setPasswordNotice({ tone: 'success', text: outcome.data.message });
+    await refreshUser();
+    router.refresh();
   };
 
   const handleOAuthPasswordSetup = async () => {

@@ -9,6 +9,7 @@ export type EmailKind =
   | 'contact-desk-alert'
   | 'signup-confirm'
   | 'password-reset'
+  | 'password-updated'
   | 'email-change';
 
 export interface EmailMetaRow {
@@ -623,6 +624,80 @@ export function buildWelcomeEmail(params: {
 
   return {
     subject: 'Welcome to CyberSentinel — Your Security Workspace Is Ready',
+    html,
+    text,
+    usesCidLogo: true,
+  };
+}
+
+/**
+ * Builds the security confirmation email sent after a user sets or updates their account password.
+ */
+export function buildPasswordUpdatedEmail(params: {
+  fullName?: string;
+  email: string;
+  appUrl: string;
+  updatedAtIso: string;
+  isInitialSetup?: boolean;
+}): RenderedEmailContent {
+  const safeAppUrl = sanitizeEmailHref(params.appUrl, SITE_CONFIG.url).replace(/\/+$/, '');
+  const trimmedName = params.fullName?.trim();
+  const greeting = trimmedName ? `Hello ${trimmedName},` : 'Hello,';
+  const actionLabel = params.isInitialSetup
+    ? 'Account Password Configured'
+    : 'Account Password Updated';
+
+  const instructions = [
+    'If you made this change, no further action is needed—you can sign in using your email and password or any linked provider.',
+    `If you did NOT authorize this update, immediately reset your password at ${safeAppUrl}/forgot-password and revoke active sessions in Security Settings.`,
+    `Review your connected sign-in providers and session controls anytime at ${safeAppUrl}/settings/security.`,
+  ];
+
+  const html = renderCyberSentinelEmailLayout({
+    preheader: 'Security confirmation: Your CyberSentinel account password was updated.',
+    badge: 'ACCOUNT SECURITY UPDATE',
+    badgeTone: 'teal',
+    heading: 'Your CyberSentinel password has been updated',
+    intro: params.isInitialSetup
+      ? 'This is a confirmation that an account password was configured for your CyberSentinel profile. You can now sign in with your email and password as well as your linked provider.'
+      : 'This is a confirmation that the password for your CyberSentinel account was recently updated.',
+    appUrl: safeAppUrl,
+    metadata: [
+      { label: 'Account Email', value: params.email },
+      { label: 'Security Action', value: actionLabel },
+      { label: 'Updated (UTC)', value: params.updatedAtIso },
+    ],
+    ctaLabel: 'Review Security Settings',
+    ctaUrl: `${safeAppUrl}/settings/security`,
+    instructionsTitle: 'Security Recommendations',
+    instructions,
+    secondaryNote: `If you notice any suspicious activity, contact our Trust & Safety Desk at ${safeAppUrl}/contact.`,
+    securityNotice:
+      'CyberSentinel will never ask for your password, OTP, or recovery codes by email or phone.',
+  });
+
+  const text = [
+    `${SITE_CONFIG.name} — ${SITE_CONFIG.tagline}`,
+    'ACCOUNT SECURITY UPDATE',
+    '',
+    greeting,
+    '',
+    params.isInitialSetup
+      ? 'Your CyberSentinel account password has been configured.'
+      : 'Your CyberSentinel account password has been updated.',
+    `Account Email: ${params.email}`,
+    `Security Action: ${actionLabel}`,
+    `Updated (UTC): ${params.updatedAtIso}`,
+    '',
+    'Security Recommendations:',
+    ...instructions.map((step, i) => `${i + 1}. ${step}`),
+    '',
+    `Security Settings: ${safeAppUrl}/settings/security`,
+    'Security Notice: CyberSentinel will never ask for your password, OTP, or recovery codes by email or phone.',
+  ].join('\n');
+
+  return {
+    subject: 'Your CyberSentinel password has been updated',
     html,
     text,
     usesCidLogo: true,

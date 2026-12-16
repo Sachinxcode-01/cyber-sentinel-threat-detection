@@ -52,9 +52,15 @@ export function getAuthProviderLabels(user: {
 
 export function hasEmailPasswordIdentity(user: {
   app_metadata?: Record<string, unknown>;
+  user_metadata?: Record<string, unknown>;
   identities?: Array<{ provider?: string }>;
 }): boolean {
-  return getAuthProviderLabels(user).includes('email');
+  // Supabase `updateUser({ password })` for OAuth users sets encrypted_password without creating an `email` identity row.
+  return (
+    getAuthProviderLabels(user).includes('email') ||
+    user.app_metadata?.has_password === true ||
+    user.user_metadata?.has_password === true
+  );
 }
 
 export function formatAuthProviderName(provider: string): string {

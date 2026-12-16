@@ -23,6 +23,10 @@ import {
   resendVerificationSchema,
   resetPasswordSchema,
 } from '@/features/auth/schemas/password.schema';
+import {
+  markPasswordConfiguredOnUser,
+  sendPasswordUpdatedNotification,
+} from '@/features/auth/services/password-update.server';
 import type { AuthActionResult } from '@/features/auth/types/auth.types';
 import { createClient } from '@/lib/supabase/server';
 
@@ -264,6 +268,15 @@ export async function completePasswordResetAction(input: {
         message: mapped.message,
       };
     }
+
+    const updatedAtIso = new Date().toISOString();
+    await markPasswordConfiguredOnUser(supabase, user, updatedAtIso);
+    await sendPasswordUpdatedNotification({
+      user,
+      appUrl: getTrustedActionOrigin(reqHeaders),
+      updatedAtIso,
+      isInitialSetup: false,
+    });
 
     if (RECOVERY_SESSION_POLICY.signOutAfterPasswordReset) {
       await supabase.auth.signOut({ scope: 'global' });

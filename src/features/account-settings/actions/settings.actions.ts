@@ -24,6 +24,10 @@ import {
   changePasswordSchema,
   setPasswordSchema,
 } from '@/features/auth/schemas/password.schema';
+import {
+  markPasswordConfiguredOnUser,
+  sendPasswordUpdatedNotification,
+} from '@/features/auth/services/password-update.server';
 import type { AuthActionResult } from '@/features/auth/types/auth.types';
 import { createClient } from '@/lib/supabase/server';
 
@@ -200,13 +204,31 @@ export async function changePasswordAction(input: {
       };
     }
 
+    const updatedAtIso = new Date().toISOString();
+    await markPasswordConfiguredOnUser(supabase, user, updatedAtIso);
+
     // Revoke other active sessions after password replacement while keeping the current session active.
     await supabase.auth.signOut({ scope: 'others' }).catch(() => {});
+
+    const origin = getTrustedActionOrigin(reqHeaders);
+    const emailSent = await sendPasswordUpdatedNotification({
+      user,
+      appUrl: origin,
+      updatedAtIso,
+      isInitialSetup: false,
+    });
+
+    revalidatePath('/profile');
+    revalidatePath('/settings/security');
+    revalidatePath('/settings/account');
+    revalidatePath('/dashboard');
 
     return {
       ok: true,
       data: {
-        message: 'Your password has been updated.',
+        message: emailSent
+          ? 'Your password has been updated. A confirmation email has been sent to your email address.'
+          : 'Your password has been updated.',
       },
     };
   } catch {
@@ -291,6 +313,20 @@ export async function setAccountPasswordAction(input: {
         };
       }
       const mapped = mapSupabaseAuthError(updateErr);
+      if (mapped.code === 'same_password') {
+        // Supabase only returns same_password when encrypted_password already matches in auth.users.
+        await markPasswordConfiguredOnUser(supabase, user, new Date().toISOString());
+        revalidatePath('/profile');
+        revalidatePath('/settings/security');
+        revalidatePath('/settings/account');
+        revalidatePath('/dashboard');
+        return {
+          ok: false,
+          code: 'same_password',
+          message:
+            'This password is already configured on your account. Choose a different password or manage it in Security Settings.',
+        };
+      }
       return {
         ok: false,
         code: mapped.code,
@@ -298,18 +334,31 @@ export async function setAccountPasswordAction(input: {
       };
     }
 
+    const updatedAtIso = new Date().toISOString();
+    await markPasswordConfiguredOnUser(supabase, user, updatedAtIso);
+
     // Revoke other active sessions while keeping the current authenticated session active.
     await supabase.auth.signOut({ scope: 'others' }).catch(() => {});
+
+    const origin = getTrustedActionOrigin(reqHeaders);
+    const emailSent = await sendPasswordUpdatedNotification({
+      user,
+      appUrl: origin,
+      updatedAtIso,
+      isInitialSetup: true,
+    });
 
     revalidatePath('/profile');
     revalidatePath('/settings/security');
     revalidatePath('/settings/account');
+    revalidatePath('/dashboard');
 
     return {
       ok: true,
       data: {
-        message:
-          'Your account password has been set. You can now sign in with your email and password as well.',
+        message: emailSent
+          ? 'Your account password has been set and a confirmation email has been sent. You can now sign in with your email and password as well.'
+          : 'Your account password has been set. You can now sign in with your email and password as well.',
       },
     };
   } catch {

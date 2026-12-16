@@ -18,11 +18,15 @@ import {
   requestPasswordResetAction,
   resendVerificationAction,
 } from '@/features/auth/actions/password-recovery.action';
-import { setAccountPasswordAction } from '@/features/account-settings/actions/settings.actions';
+import {
+  changePasswordAction,
+  setAccountPasswordAction,
+} from '@/features/account-settings/actions/settings.actions';
 import { signInAction } from '@/features/auth/actions/sign-in.action';
 import { signOutAction } from '@/features/auth/actions/sign-out.action';
 import { signUpAction } from '@/features/auth/actions/sign-up.action';
 import * as getCurrentUserModule from '@/core/auth/get-current-user';
+import * as passwordUpdateService from '@/features/auth/services/password-update.server';
 import * as supabaseServer from '@/lib/supabase/server';
 
 function makeMockHeaders(ip = '198.51.100.1') {
@@ -326,8 +330,14 @@ describe('Authentication Server Actions integration', () => {
 
     expect(okRes.ok).toBe(true);
     expect(updateUserMock).toHaveBeenCalledWith({ password: 'strong github passphrase 2027' });
+    expect(updateUserMock).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({ has_password: true }),
+      }),
+    );
     expect(signOutMock).toHaveBeenCalledWith({ scope: 'others' });
     expect(revalidatePathMock).toHaveBeenCalledWith('/profile');
+    expect(revalidatePathMock).toHaveBeenCalledWith('/dashboard');
 
     vi.spyOn(getCurrentUserModule, 'getCurrentUser').mockResolvedValueOnce({
       id: 'email-user-1',
@@ -348,6 +358,54 @@ describe('Authentication Server Actions integration', () => {
     if (!alreadyHasPw.ok) {
       expect(alreadyHasPw.code).toBe('validation_error');
     }
+  });
+
+  it('allows Google OAuth users with configured password to change password and sends confirmation email', async () => {
+    headersMock.mockResolvedValue(makeMockHeaders('198.51.100.14'));
+
+    vi.spyOn(getCurrentUserModule, 'getCurrentUser').mockResolvedValueOnce({
+      id: 'oauth-google-pw',
+      email: 'google.user@example.com',
+      app_metadata: { provider: 'google', providers: ['google'], has_password: true },
+      identities: [{ provider: 'google' }],
+    } as never);
+
+    const signInWithPasswordMock = vi.fn().mockResolvedValue({ error: null });
+    const updateUserMock = vi.fn().mockResolvedValue({ error: null });
+    const signOutMock = vi.fn().mockResolvedValue({ error: null });
+    const notifySpy = vi
+      .spyOn(passwordUpdateService, 'sendPasswordUpdatedNotification')
+      .mockResolvedValueOnce(true);
+
+    vi.spyOn(supabaseServer, 'createClient').mockResolvedValueOnce({
+      auth: {
+        signInWithPassword: signInWithPasswordMock,
+        updateUser: updateUserMock,
+        signOut: signOutMock,
+      },
+    } as never);
+
+    const res = await changePasswordAction({
+      currentPassword: 'old google passphrase 2027',
+      newPassword: 'new google passphrase 2027',
+      confirmPassword: 'new google passphrase 2027',
+    });
+
+    expect(res.ok).toBe(true);
+    if (res.ok) {
+      expect(res.data.message).toContain('confirmation email has been sent');
+    }
+    expect(signInWithPasswordMock).toHaveBeenCalledWith({
+      email: 'google.user@example.com',
+      password: 'old google passphrase 2027',
+    });
+    expect(updateUserMock).toHaveBeenCalledWith({ password: 'new google passphrase 2027' });
+    expect(signOutMock).toHaveBeenCalledWith({ scope: 'others' });
+    expect(notifySpy).toHaveBeenCalledWith(
+      expect.objectContaining({
+        isInitialSetup: false,
+      }),
+    );
   });
 
   it('enforces Cloudflare Turnstile siteverify on signInAction and signUpAction when configured', async () => {

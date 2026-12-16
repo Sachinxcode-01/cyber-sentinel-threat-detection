@@ -5,6 +5,7 @@ import type { Transporter } from 'nodemailer';
 import {
   buildContactConfirmationEmail,
   buildContactDeskAlertEmail,
+  buildPasswordUpdatedEmail,
   buildTransactionalEmail,
   buildWelcomeEmail,
   CYBERSENTINEL_LOGO_CID,
@@ -327,5 +328,33 @@ describe('SMTP configuration & CyberSentinel branded emails', () => {
       const baseDir = isNotification ? join(process.cwd(), 'supabase') : process.cwd();
       expect(existsSync(join(baseDir, relPath))).toBe(true);
     }
+  });
+
+  it('builds branded password-updated confirmation emails with escaped user names and security links', () => {
+    const updated = buildPasswordUpdatedEmail({
+      fullName: 'Aarav <img src=x onerror=alert(1)>',
+      email: 'aarav@example.com',
+      appUrl: 'https://cybersentinel.in',
+      updatedAtIso: '2026-12-16T16:50:00.000Z',
+      isInitialSetup: false,
+    });
+
+    expect(updated.subject).toBe('Your CyberSentinel password has been updated');
+    expect(updated.usesCidLogo).toBe(true);
+    expect(updated.html).toContain(`cid:${CYBERSENTINEL_LOGO_CID}`);
+    expect(updated.html).toContain('Account Password Updated');
+    expect(updated.html).toContain('https://cybersentinel.in/settings/security');
+    expect(updated.html).toContain('https://cybersentinel.in/forgot-password');
+    expect(updated.html).toContain('aarav@example.com');
+    expect(updated.text).toContain('Aarav');
+
+    const initialSetup = buildPasswordUpdatedEmail({
+      email: 'oauth@example.com',
+      appUrl: 'https://cybersentinel.in',
+      updatedAtIso: '2026-12-16T16:55:00.000Z',
+      isInitialSetup: true,
+    });
+    expect(initialSetup.html).toContain('Account Password Configured');
+    expect(initialSetup.text).toContain('Account Password Configured');
   });
 });

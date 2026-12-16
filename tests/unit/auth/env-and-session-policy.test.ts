@@ -69,6 +69,19 @@ describe('Environment configuration and session policy helpers', () => {
     };
     expect(hasEmailPasswordIdentity(linkedUser)).toBe(true);
 
+    const googleWithConfiguredPassword = {
+      app_metadata: { provider: 'google', providers: ['google'], has_password: true },
+      identities: [{ provider: 'google' }],
+    };
+    expect(hasEmailPasswordIdentity(googleWithConfiguredPassword)).toBe(true);
+
+    const githubWithUserMetaPassword = {
+      app_metadata: { provider: 'github', providers: ['github'] },
+      user_metadata: { has_password: true },
+      identities: [{ provider: 'github' }],
+    };
+    expect(hasEmailPasswordIdentity(githubWithUserMetaPassword)).toBe(true);
+
     expect(formatAuthProviderName('google')).toBe('Google OAuth');
     expect(formatAuthProviderName('github')).toBe('GitHub OAuth');
     expect(formatAuthProviderName('email')).toBe('Email & Password');
