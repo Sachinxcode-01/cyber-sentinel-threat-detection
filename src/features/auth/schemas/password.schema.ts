@@ -23,6 +23,13 @@ export const resetPasswordSchema = z
 
 export const setPasswordSchema = resetPasswordSchema;
 
+export const verifyExistingPasswordSchema = z.object({
+  currentPassword: z
+    .string()
+    .min(1, 'Enter your current password.')
+    .max(AUTH_CONFIG.maxPasswordLength, 'Password exceeds maximum allowed length.'),
+});
+
 export const changePasswordSchema = z
   .object({
     currentPassword: z
@@ -53,4 +60,5 @@ export const resendVerificationSchema = z.object({
 export type ForgotPasswordInput = z.infer<typeof forgotPasswordSchema>;
 export type ResetPasswordInput = z.infer<typeof resetPasswordSchema>;
 export type SetPasswordInput = z.infer<typeof setPasswordSchema>;
+export type VerifyExistingPasswordInput = z.infer<typeof verifyExistingPasswordSchema>;
 export type ChangePasswordInput = z.infer<typeof changePasswordSchema>;

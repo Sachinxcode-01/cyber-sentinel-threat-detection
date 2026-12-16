@@ -22,7 +22,11 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { isAllowedAvatarUrl } from '@/config/auth.config';
-import { formatAuthProviderName } from '@/core/auth/session-policy';
+import {
+  formatAuthProviderName,
+  getAuthProviderLabels,
+  hasEmailPasswordIdentity,
+} from '@/core/auth/session-policy';
 import { signOutAction } from '@/features/auth/actions/sign-out.action';
 import { useSessionScanStore } from '@/stores/session-scan.store';
 
@@ -64,8 +68,15 @@ export function AccountMenu({ user, onClientSignOut }: AccountMenuProps) {
         ? user.user_metadata.picture
         : null;
   const avatarUrl = isAllowedAvatarUrl(rawAvatarUrl) && !avatarFailed ? rawAvatarUrl : null;
-  const provider =
-    typeof user.app_metadata?.provider === 'string' ? user.app_metadata.provider : 'email';
+  const providerLabels = getAuthProviderLabels(user);
+  const methodLabels = [...providerLabels];
+  if (hasEmailPasswordIdentity(user) && !methodLabels.includes('email')) {
+    methodLabels.push('email');
+  }
+  const providerSummary =
+    methodLabels.length > 0
+      ? methodLabels.map(formatAuthProviderName).join(' · ')
+      : formatAuthProviderName('email');
 
   const handleSignOut = async () => {
     await signOutAction('local');
@@ -125,7 +136,7 @@ export function AccountMenu({ user, onClientSignOut }: AccountMenuProps) {
           <div className="min-w-0">
             <p className="truncate text-[12px] font-medium text-[#FBFBFB]">{displayName}</p>
             <p className="truncate text-[10.5px] text-[#8A9496]">
-              Signed in via {formatAuthProviderName(provider)}
+              Signed in via {providerSummary}
             </p>
           </div>
         </div>

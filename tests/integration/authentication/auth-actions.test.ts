@@ -21,6 +21,7 @@ import {
 import {
   changePasswordAction,
   setAccountPasswordAction,
+  verifyExistingAccountPasswordAction,
 } from '@/features/account-settings/actions/settings.actions';
 import { signInAction } from '@/features/auth/actions/sign-in.action';
 import { signOutAction } from '@/features/auth/actions/sign-out.action';
@@ -406,6 +407,70 @@ describe('Authentication Server Actions integration', () => {
         isInitialSetup: false,
       }),
     );
+  });
+
+  it('verifies an existing password for OAuth users and rejects an incorrect password', async () => {
+    headersMock.mockResolvedValue(makeMockHeaders('198.51.100.15'));
+
+    vi.spyOn(getCurrentUserModule, 'getCurrentUser').mockResolvedValueOnce({
+      id: 'oauth-google-existing',
+      email: 'google.existing@example.com',
+      app_metadata: { provider: 'google', providers: ['google'] },
+      identities: [{ provider: 'google' }],
+    } as never);
+
+    const signInMock = vi
+      .fn()
+      .mockResolvedValueOnce({ error: { code: 'invalid_credentials', message: 'Invalid login credentials' } });
+    const updateUserMock = vi.fn().mockResolvedValue({ error: null });
+
+    vi.spyOn(supabaseServer, 'createClient').mockResolvedValueOnce({
+      auth: {
+        signInWithPassword: signInMock,
+        updateUser: updateUserMock,
+      },
+    } as never);
+
+    const badRes = await verifyExistingAccountPasswordAction({
+      currentPassword: 'wrong existing passphrase',
+    });
+    expect(badRes.ok).toBe(false);
+    if (!badRes.ok) {
+      expect(badRes.code).toBe('invalid_credentials');
+      expect(badRes.fieldErrors?.currentPassword).toBe('Password is incorrect.');
+    }
+    expect(updateUserMock).not.toHaveBeenCalled();
+
+    headersMock.mockResolvedValue(makeMockHeaders('198.51.100.16'));
+    vi.spyOn(getCurrentUserModule, 'getCurrentUser').mockResolvedValueOnce({
+      id: 'oauth-google-existing',
+      email: 'google.existing@example.com',
+      app_metadata: { provider: 'google', providers: ['google'] },
+      identities: [{ provider: 'google' }],
+    } as never);
+
+    const okSignInMock = vi.fn().mockResolvedValueOnce({ error: null });
+    vi.spyOn(supabaseServer, 'createClient').mockResolvedValueOnce({
+      auth: {
+        signInWithPassword: okSignInMock,
+        updateUser: updateUserMock,
+      },
+    } as never);
+
+    const okRes = await verifyExistingAccountPasswordAction({
+      currentPassword: 'valid existing passphrase 2027',
+    });
+    expect(okRes.ok).toBe(true);
+    expect(okSignInMock).toHaveBeenCalledWith({
+      email: 'google.existing@example.com',
+      password: 'valid existing passphrase 2027',
+    });
+    expect(updateUserMock).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({ has_password: true }),
+      }),
+    );
+    expect(revalidatePathMock).toHaveBeenCalledWith('/dashboard');
   });
 
   it('enforces Cloudflare Turnstile siteverify on signInAction and signUpAction when configured', async () => {

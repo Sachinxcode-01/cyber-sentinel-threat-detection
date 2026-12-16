@@ -6,6 +6,7 @@ const routerPushMock = vi.fn();
 const routerRefreshMock = vi.fn();
 const refreshUserMock = vi.fn().mockResolvedValue(undefined);
 const setAccountPasswordActionMock = vi.fn();
+const verifyExistingAccountPasswordActionMock = vi.fn();
 const updateProfileActionMock = vi.fn();
 const usePathnameMock = vi.fn(() => '/dashboard');
 const useSupabaseAuthMock = vi.fn();
@@ -24,6 +25,8 @@ vi.mock('@/providers/SupabaseAuthProvider', () => ({
 
 vi.mock('@/features/account-settings/actions/settings.actions', () => ({
   setAccountPasswordAction: (...args: unknown[]) => setAccountPasswordActionMock(...args),
+  verifyExistingAccountPasswordAction: (...args: unknown[]) =>
+    verifyExistingAccountPasswordActionMock(...args),
   changePasswordAction: vi.fn(),
   sendPasswordSetupForOAuthAction: vi.fn(),
   requestEmailChangeAction: vi.fn(),
@@ -183,5 +186,34 @@ describe('Profile OAuth password setup & prompt banner', () => {
     });
     rerender(<PasswordSetupBanner />);
     expect(screen.queryByRole('link', { name: 'Set Password in Profile' })).not.toBeInTheDocument();
+  });
+
+  it('allows OAuth users in ProfileView to verify an already-configured password and sync profile status', async () => {
+    verifyExistingAccountPasswordActionMock.mockResolvedValue({
+      ok: true,
+      data: {
+        message: 'Your existing password has been verified and synced with your profile.',
+      },
+    });
+
+    render(<ProfileView profile={makeProfile({ providers: ['google'] })} />);
+
+    fireEvent.click(screen.getByRole('button', { name: /already set a password\? verify it/i }));
+    fireEvent.change(screen.getByLabelText('Current password'), {
+      target: { value: 'existing passphrase 2027' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Verify Password' }));
+
+    await waitFor(() => {
+      expect(verifyExistingAccountPasswordActionMock).toHaveBeenCalledWith({
+        currentPassword: 'existing passphrase 2027',
+      });
+    });
+
+    expect(
+      await screen.findByText(/your existing password has been verified and synced/i),
+    ).toBeInTheDocument();
+    expect(refreshUserMock).toHaveBeenCalled();
+    expect(routerRefreshMock).toHaveBeenCalled();
   });
 });

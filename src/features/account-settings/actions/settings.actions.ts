@@ -23,6 +23,7 @@ import {
 import {
   changePasswordSchema,
   setPasswordSchema,
+  verifyExistingPasswordSchema,
 } from '@/features/auth/schemas/password.schema';
 import {
   markPasswordConfiguredOnUser,
@@ -359,6 +360,105 @@ export async function setAccountPasswordAction(input: {
         message: emailSent
           ? 'Your account password has been set and a confirmation email has been sent. You can now sign in with your email and password as well.'
           : 'Your account password has been set. You can now sign in with your email and password as well.',
+      },
+    };
+  } catch {
+    return {
+      ok: false,
+      code: 'network_error',
+      message: getSafeAuthErrorMessage('network_error'),
+    };
+  }
+}
+
+export async function verifyExistingAccountPasswordAction(input: {
+  currentPassword: string;
+}): Promise<AuthActionResult<{ message: string }>> {
+  const reqHeaders = await headers();
+  if (!validateServerActionOrigin(reqHeaders)) {
+    return {
+      ok: false,
+      code: 'csrf_rejected',
+      message: 'Cross-site request was rejected.',
+    };
+  }
+
+  const rate = accountMutationRateLimiter.check(getRateLimitClientKey(reqHeaders));
+  if (!rate.allowed) {
+    return {
+      ok: false,
+      code: 'rate_limited',
+      message: getSafeAuthErrorMessage('rate_limited'),
+    };
+  }
+
+  const parsed = verifyExistingPasswordSchema.safeParse(input);
+  if (!parsed.success) {
+    const msg = parsed.error.issues[0]?.message ?? 'Enter your current password.';
+    return {
+      ok: false,
+      code: 'validation_error',
+      message: msg,
+      fieldErrors: { currentPassword: msg },
+    };
+  }
+
+  const user = await getCurrentUser();
+  const supabase = await createClient();
+  if (!user || !supabase || !user.email) {
+    return {
+      ok: false,
+      code: 'unknown_auth_error',
+      message: 'Your session has expired. Please sign in again.',
+    };
+  }
+
+  if (hasEmailPasswordIdentity(user)) {
+    revalidatePath('/profile');
+    revalidatePath('/settings/security');
+    revalidatePath('/dashboard');
+    return {
+      ok: true,
+      data: {
+        message: 'Your account password is already configured and active.',
+      },
+    };
+  }
+
+  try {
+    const { error: verifyErr } = await supabase.auth.signInWithPassword({
+      email: user.email,
+      password: parsed.data.currentPassword,
+    });
+
+    if (verifyErr) {
+      const mapped = mapSupabaseAuthError(verifyErr);
+      if (mapped.code === 'rate_limited') {
+        return {
+          ok: false,
+          code: 'rate_limited',
+          message: mapped.message,
+        };
+      }
+      return {
+        ok: false,
+        code: 'invalid_credentials',
+        message: 'Password could not be verified. Check your password or set a new one.',
+        fieldErrors: { currentPassword: 'Password is incorrect.' },
+      };
+    }
+
+    await markPasswordConfiguredOnUser(supabase, user, new Date().toISOString());
+
+    revalidatePath('/profile');
+    revalidatePath('/settings/security');
+    revalidatePath('/settings/account');
+    revalidatePath('/dashboard');
+
+    return {
+      ok: true,
+      data: {
+        message: 'Your existing password has been verified and synced with your profile.',
       },
     };
   } catch {
