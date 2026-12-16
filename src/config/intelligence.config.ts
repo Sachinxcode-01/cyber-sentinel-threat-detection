@@ -9,6 +9,7 @@ export const PROVIDER_ENDPOINTS = {
   phishtankCheckUrl: 'https://checkurl.phishtank.com/checkurl/',
   malwarebazaarV1: 'https://mb-api.abuse.ch/api/v1/',
   otxPulsesSubscribed: 'https://otx.alienvault.com/api/v1/pulses/subscribed',
+  otxUrlIndicatorBase: 'https://otx.alienvault.com/api/v1/indicators/url',
   chainabuseReports: 'https://api.chainabuse.com/v0/reports',
 } as const;
 

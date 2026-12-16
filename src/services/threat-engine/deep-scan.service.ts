@@ -56,7 +56,13 @@ export async function runDeepThreatScan(
       signal: options.signal,
       fetchImpl: options.fetchImpl,
     }),
-    runApkAnalyzerEngine({ scan: base, env, signal: options.signal, fetchImpl: options.fetchImpl }),
+    runApkAnalyzerEngine({
+      scan: base,
+      env,
+      consentExternalIntel: options.consentExternalIntel,
+      signal: options.signal,
+      fetchImpl: options.fetchImpl,
+    }),
     runNlpCoercionEngine(base),
     runFinancialVerifierEngine({
       scan: base,

@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useGSAP } from '@gsap/react';
 import gsap from 'gsap';
-import { ArrowRight, ChevronDown, RotateCcw, ShieldCheck, Sparkles } from 'lucide-react';
+import { ArrowRight, ChevronDown, Loader2, Radio, RotateCcw, ShieldCheck, Sparkles } from 'lucide-react';
 import { RiskBadge } from '@/components/risk/risk-badge';
 import { InputTypeSelector } from '@/components/scanner/input-type-selector';
 import { ScanProgress } from '@/components/scanner/scan-progress';
@@ -20,6 +20,7 @@ import {
 import type { InputTypePreference, ScannerMode, ScanResult } from '@/core/detection/types';
 import { SCANNER_MAX_LENGTH } from '@/core/security/input-validation';
 import { trackEvent } from '@/lib/analytics';
+import { executeApiScan } from '@/services/scan/scan.service';
 import { useSessionScanStore } from '@/stores/session-scan.store';
 import { useWorkspaceStore } from '@/stores/workspace-store';
 import { cn } from '@/lib/utils';
@@ -97,6 +98,7 @@ export function ThreatScannerBar({
   const setDataMode = useWorkspaceStore((s) => s.setDataMode);
 
   const runScan = useSessionScanStore((s) => s.runScan);
+  const enrichScanResult = useSessionScanStore((s) => s.enrichScanResult);
   const isScanning = useSessionScanStore((s) => s.isScanning);
   const storeError = useSessionScanStore((s) => s.error);
   const cancelledNotice = useSessionScanStore((s) => s.cancelledNotice);
@@ -107,6 +109,9 @@ export function ThreatScannerBar({
 
   const [value, setValue] = useState(() => useWorkspaceStore.getState().searchQuery);
   const [inputTypePref, setInputTypePref] = useState<InputTypePreference>('auto');
+  const [liveIntelEnabled, setLiveIntelEnabled] = useState(false);
+  const [isEnrichingLive, setIsEnrichingLive] = useState(false);
+  const [liveNotice, setLiveNotice] = useState<string | null>(null);
   const [localError, setLocalError] = useState<string | null>(null);
   const [pasteNotice, setPasteNotice] = useState<string | null>(null);
   const [isFocused, setIsFocused] = useState(false);
@@ -181,11 +186,12 @@ export function ThreatScannerBar({
     { scope: containerRef, dependencies: [activeScan?.scanId] },
   );
 
-  const handleValidateSubmit = (e?: React.FormEvent) => {
+  const handleValidateSubmit = async (e?: React.FormEvent) => {
     e?.preventDefault();
-    if (isScanning) return;
+    if (isScanning || isEnrichingLive) return;
 
     setPasteNotice(null);
+    setLiveNotice(null);
     setLocalError(null);
     clearError();
 
@@ -216,6 +222,29 @@ export function ThreatScannerBar({
       riskLevel: outcome.result.riskLevel,
       inputType: outcome.result.inputType,
     });
+
+    if (!liveIntelEnabled) {
+      return;
+    }
+
+    setIsEnrichingLive(true);
+    try {
+      const liveOutcome = await executeApiScan({
+        content: value,
+        mode,
+        inputType: inputTypePref,
+        consentExternalIntel: true,
+        signal: controller.signal,
+      });
+
+      if (liveOutcome.status === 'success') {
+        enrichScanResult(outcome.result.scanId, liveOutcome.result);
+      } else if (liveOutcome.status === 'error') {
+        setLiveNotice('Live API enrichment unavailable — showing local heuristic verdict.');
+      }
+    } finally {
+      setIsEnrichingLive(false);
+    }
   };
 
   const handleCancel = () => {
@@ -246,6 +275,7 @@ export function ThreatScannerBar({
     setValue('');
     setLocalError(null);
     setPasteNotice(null);
+    setLiveNotice(null);
     clearError();
     clearActiveReport();
   };
@@ -289,7 +319,7 @@ export function ThreatScannerBar({
 
       <form
         ref={formRef}
-        onSubmit={handleValidateSubmit}
+        onSubmit={(e) => void handleValidateSubmit(e)}
         aria-label="Suspicious Text or URL Scanner"
         className="cs-scanner-form overflow-hidden rounded-xl border bg-linear-to-b from-[#0E1E22]/95 to-[#081012]/95 shadow-[0_12px_36px_rgba(0,0,0,0.72)] transition-colors"
       >
@@ -319,7 +349,7 @@ export function ThreatScannerBar({
             dir="auto"
             maxLength={SCANNER_MAX_LENGTH}
             value={value}
-            disabled={isScanning}
+            disabled={isScanning || isEnrichingLive}
             aria-invalid={Boolean(displayedError)}
             aria-describedby={displayedError ? `scanner-error-${mode}` : undefined}
             onFocus={() => setIsFocused(true)}
@@ -334,11 +364,11 @@ export function ThreatScannerBar({
             onKeyDown={(e) => {
               if (e.key === 'Enter' && !e.shiftKey && compact) {
                 e.preventDefault();
-                handleValidateSubmit();
+                void handleValidateSubmit();
               }
               if (e.key === 'Enter' && (e.ctrlKey || e.metaKey) && !compact) {
                 e.preventDefault();
-                handleValidateSubmit();
+                void handleValidateSubmit();
               }
             }}
             placeholder="Paste a suspicious message, URL or application link..."
@@ -350,7 +380,7 @@ export function ThreatScannerBar({
 
           <ScannerActions
             hasValue={value.length > 0}
-            isScanning={isScanning}
+            isScanning={isScanning || isEnrichingLive}
             onClear={handleClear}
             onPaste={handlePaste}
             onCancel={handleCancel}
@@ -397,8 +427,31 @@ export function ThreatScannerBar({
             <InputTypeSelector
               value={inputTypePref}
               onChange={setInputTypePref}
-              disabled={isScanning}
+              disabled={isScanning || isEnrichingLive}
             />
+
+            <button
+              type="button"
+              aria-pressed={liveIntelEnabled}
+              disabled={isScanning || isEnrichingLive}
+              onClick={() => {
+                setLiveIntelEnabled((prev) => !prev);
+                setLiveNotice(null);
+              }}
+              title="Consent to real-time checks via VirusTotal, Google Safe Browsing, URLhaus, AlienVault OTX, Chainabuse, MalwareBazaar, and RDAP"
+              className={cn(
+                'inline-flex items-center gap-1 rounded-[5px] border px-2 py-0.5 text-[10.5px] font-medium transition-colors focus-visible:ring-1 focus-visible:ring-[#19C0BA] focus-visible:outline-none disabled:opacity-50',
+                liveIntelEnabled
+                  ? 'border-[#19C0BA]/70 bg-[#112B2D] text-[#37E5DB]'
+                  : 'border-[#1B2D30] bg-[#0C1719] text-[#9A9E9F] hover:border-[#19C0BA] hover:text-[#37E5DB]',
+              )}
+            >
+              <Radio
+                className={cn('h-3 w-3', liveIntelEnabled ? 'text-[#2CE0D6]' : 'text-[#7D8587]')}
+                aria-hidden="true"
+              />
+              <span>{liveIntelEnabled ? 'Live Intel: ON' : 'Live Intel: OFF'}</span>
+            </button>
 
             <span
               className={cn(
@@ -410,6 +463,7 @@ export function ThreatScannerBar({
             </span>
 
             {pasteNotice && <span className="text-[10.5px] text-[#EAB308]">{pasteNotice}</span>}
+            {liveNotice && <span className="text-[10.5px] text-[#EAB308]">{liveNotice}</span>}
           </div>
 
           <Link
@@ -472,6 +526,19 @@ export function ThreatScannerBar({
             <span className="cs-mono-meta shrink-0 font-medium text-[#FBFBFB]">
               {activeScan.riskScore}/100
             </span>
+            {isEnrichingLive ? (
+              <span className="inline-flex shrink-0 items-center gap-1 rounded border border-[#19C0BA]/50 bg-[#0F2628] px-1.5 py-0.5 text-[10px] text-[#37E5DB]">
+                <Loader2 className="h-2.5 w-2.5 animate-spin" aria-hidden="true" />
+                <span>Checking live APIs…</span>
+              </span>
+            ) : (
+              activeScan.moduleStatuses?.some((m) => m.mode === 'live-api') && (
+                <span className="inline-flex shrink-0 items-center gap-1 rounded border border-[#19C0BA]/50 bg-[#0F2628] px-1.5 py-0.5 text-[10px] text-[#37E5DB]">
+                  <Radio className="h-2.5 w-2.5" aria-hidden="true" />
+                  <span>Live Intel</span>
+                </span>
+              )
+            )}
             <span className="min-w-0 truncate text-[#9A9E9F]">
               {activeScan.findings.length === 0
                 ? 'No threat pattern indicators detected (not proof of safety)'

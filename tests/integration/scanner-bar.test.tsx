@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
-import { act, fireEvent, render, screen } from '@testing-library/react';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ThreatScannerBar } from '@/components/scanner/ThreatScannerBar';
 import { useSessionScanStore } from '@/stores/session-scan.store';
 import { useWorkspaceStore } from '@/stores/workspace-store';
@@ -51,5 +51,77 @@ describe('ThreatScannerBar Phase 02 integration', () => {
     expect(textarea.value).toBe('hxxps://sbi-kyc-verify-portal.xyz/auth/otp');
     expect(useWorkspaceStore.getState().searchQuery).toBe('');
     expect(document.activeElement).toBe(textarea);
+  });
+
+  it('calls POST /api/scan with consentExternalIntel when Live Intel toggle is enabled', async () => {
+    const fetchSpy = vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+      new Response(
+        JSON.stringify({
+          success: true,
+          data: {
+            scanId: 'live-scan-1',
+            analyzedAt: '2026-12-16T18:00:00.000Z',
+            durationMs: 25,
+            engineVersion: '2.0.0',
+            rulesVersion: '2026.12',
+            inputType: 'url',
+            riskScore: 88,
+            riskLevel: 'critical',
+            categories: ['deceptive-url'],
+            findings: [],
+            scoreContributions: [],
+            contextualModifiers: [],
+            recommendations: [],
+            extractedUrls: ['hxxps://evil-test.xyz/login'],
+            urlDetails: [],
+            limitations: [],
+            analyzedContentPreview: 'hxxps://evil-test.xyz/login',
+            moduleStatuses: [
+              {
+                moduleId: 'url-reputation',
+                label: 'URL & Domain Reputation Engine',
+                mode: 'live-api',
+                detail: 'Checked live threat APIs.',
+              },
+            ],
+          },
+        }),
+        { status: 200, headers: { 'Content-Type': 'application/json' } },
+      ),
+    );
+
+    try {
+      render(<ThreatScannerBar mode="unified" />);
+      const toggle = screen.getByRole('button', { name: /live intel: off/i });
+      fireEvent.click(toggle);
+      expect(screen.getByRole('button', { name: /live intel: on/i })).toHaveAttribute(
+        'aria-pressed',
+        'true',
+      );
+
+      const textarea = screen.getByPlaceholderText(
+        /paste a suspicious message, url or application link/i,
+      );
+      fireEvent.change(textarea, { target: { value: 'https://evil-test.xyz/login' } });
+      fireEvent.click(screen.getByRole('button', { name: /scan threat/i }));
+
+      await waitFor(() => {
+        expect(fetchSpy).toHaveBeenCalledWith(
+          '/api/scan',
+          expect.objectContaining({
+            method: 'POST',
+          }),
+        );
+      });
+
+      const bodyArg = JSON.parse(String((fetchSpy.mock.calls[0]?.[1] as RequestInit).body)) as {
+        consentExternalIntel?: boolean;
+      };
+      expect(bodyArg.consentExternalIntel).toBe(true);
+      expect(await screen.findByText('Live Intel')).toBeInTheDocument();
+      expect(useSessionScanStore.getState().scans[0]?.result.riskScore).toBe(88);
+    } finally {
+      fetchSpy.mockRestore();
+    }
   });
 });

@@ -321,6 +321,122 @@ async function lookupPhishTankUrl(
   }
 }
 
+const OTX_WHITELIST_MARKERS = ['whitelist', 'false positive', 'alexa', 'popular domain'];
+
+async function lookupAlienVaultOtxUrl(
+  normalizedUrl: string,
+  apiKey: string,
+  timeoutMs: number,
+  signal?: AbortSignal,
+  fetchImpl?: FetchLike,
+): Promise<ReputationResult> {
+  const checkedAt = new Date().toISOString();
+  try {
+    const endpointUrl = `${PROVIDER_ENDPOINTS.otxUrlIndicatorBase}/${encodeURIComponent(normalizedUrl)}/general`;
+    const { status, bodyText } = await executeAllowlistedProviderFetch({
+      endpointUrl,
+      init: {
+        method: 'GET',
+        headers: {
+          Accept: 'application/json',
+          'X-OTX-API-KEY': apiKey,
+          'User-Agent': 'CyberSentinel/1.0',
+        },
+      },
+      timeoutMs: Math.min(timeoutMs, 3500),
+      signal,
+      fetchImpl,
+    });
+
+    if (status === 404) {
+      return {
+        providerId: 'alienvault-otx',
+        providerName: 'AlienVault OTX',
+        status: 'no-match',
+        threatCategories: [],
+        checkedAt,
+        expiresAt: new Date(Date.now() + 300_000).toISOString(),
+        scope: 'url',
+        limitations: ['No AlienVault OTX threat pulses observed for this URL.'],
+        attribution: 'AlienVault OTX API v1',
+        statusDetail: 'No OTX threat pulses matched this URL.',
+      };
+    }
+
+    if (status < 200 || status >= 300) {
+      return {
+        providerId: 'alienvault-otx',
+        providerName: 'AlienVault OTX',
+        status: status === 429 ? 'rate-limited' : 'unavailable',
+        threatCategories: [],
+        checkedAt,
+        expiresAt: null,
+        scope: 'url',
+        limitations: ['AlienVault OTX API unavailable or rate-limited.'],
+        attribution: 'AlienVault OTX API v1',
+        statusDetail: `AlienVault OTX returned HTTP ${status}.`,
+      };
+    }
+
+    const json = JSON.parse(bodyText) as {
+      pulse_info?: {
+        count?: number;
+        pulses?: Array<{ name?: string; tags?: string[] }>;
+      };
+      validation?: Array<{ name?: string; source?: string }>;
+    };
+
+    const validations = Array.isArray(json.validation) ? json.validation : [];
+    const hasWhitelistMarker = validations.some((v) => {
+      const text = `${v.name ?? ''} ${v.source ?? ''}`.toLowerCase();
+      return OTX_WHITELIST_MARKERS.some((marker) => text.includes(marker));
+    });
+
+    const pulseCount = json.pulse_info?.count ?? 0;
+    const listed = !hasWhitelistMarker && pulseCount >= 1;
+    const pulseTags = (json.pulse_info?.pulses ?? [])
+      .flatMap((p) => (Array.isArray(p.tags) ? p.tags : []))
+      .map((t) => t.trim())
+      .filter(Boolean)
+      .slice(0, 4);
+
+    return {
+      providerId: 'alienvault-otx',
+      providerName: 'AlienVault OTX',
+      status: listed ? 'listed' : 'no-match',
+      threatCategories: listed
+        ? pulseTags.length > 0
+          ? pulseTags
+          : ['OTX Threat Pulse']
+        : [],
+      checkedAt,
+      expiresAt: new Date(Date.now() + 300_000).toISOString(),
+      sourceUrl: `https://otx.alienvault.com/indicator/url/${encodeURIComponent(normalizedUrl)}`,
+      scope: 'url',
+      limitations: ['AlienVault OTX reflects community & analyst threat pulses.'],
+      attribution: 'AlienVault OTX API v1',
+      statusDetail: hasWhitelistMarker
+        ? 'Domain appears in OTX false-positive/allowlist validation; no threat flagged.'
+        : listed
+          ? `Matched ${pulseCount} AlienVault OTX threat pulse(s).`
+          : '0 threat pulses in AlienVault OTX.',
+    };
+  } catch {
+    return {
+      providerId: 'alienvault-otx',
+      providerName: 'AlienVault OTX',
+      status: 'unavailable',
+      threatCategories: [],
+      checkedAt: null,
+      expiresAt: null,
+      scope: 'url',
+      limitations: ['AlienVault OTX lookup timed out or failed; heuristic fallback active.'],
+      attribution: 'AlienVault OTX API v1',
+      statusDetail: 'AlienVault OTX unavailable; fell back to local heuristics.',
+    };
+  }
+}
+
 export interface UrlReputationModuleOutput {
   domains: ExtractedDomainAgeInfo[];
   findings: DetectionFinding[];
@@ -388,6 +504,7 @@ export async function runUrlReputationEngine(params: {
   const gsbKey = env.googleSafeBrowsingApiKey ?? '';
   const urlhausKey = env.urlhausAuthKey ?? '';
   const phishtankKey = env.phishtankApiKey ?? '';
+  const otxKey = env.alienvaultOtxApiKey ?? '';
 
   const providerCalls: Promise<ReputationResult>[] = [];
   if (externalReputationAllowed) {
@@ -429,6 +546,11 @@ export async function runUrlReputationEngine(params: {
       if (phishtankKey && !reputationRateLimitService.isProviderCoolingDown('phishtank')) {
         providerCalls.push(
           lookupPhishTankUrl(normalizedUrl, phishtankKey, env.requestTimeoutMs, signal, fetchImpl),
+        );
+      }
+      if (otxKey && !reputationRateLimitService.isProviderCoolingDown('alienvault-otx')) {
+        providerCalls.push(
+          lookupAlienVaultOtxUrl(normalizedUrl, otxKey, env.requestTimeoutMs, signal, fetchImpl),
         );
       }
     }

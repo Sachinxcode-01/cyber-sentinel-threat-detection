@@ -23,6 +23,7 @@ export interface ExecuteScanParams {
   inputType?: InputTypePreference;
   channel?: CommunicationChannel;
   senderContext?: CommunicationSenderContext;
+  consentExternalIntel?: boolean;
   signal?: AbortSignal;
 }
 
@@ -107,6 +108,7 @@ export async function executeApiScan(
         mode: params.mode ?? 'unified',
         inputType: params.inputType ?? 'auto',
         channel: params.channel,
+        consentExternalIntel: params.consentExternalIntel ?? false,
       }),
       signal: params.signal,
     });

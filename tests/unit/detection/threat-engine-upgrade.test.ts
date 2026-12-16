@@ -171,4 +171,88 @@ describe('Multi-layered Threat Detection Engine upgrade', () => {
       vi.unstubAllEnvs();
     }
   });
+
+  it('queries AlienVault OTX (ignoring whitelisted domains) and VirusTotal file hash in consented deep scans', async () => {
+    vi.stubEnv('THREAT_INTELLIGENCE_ENABLED', 'true');
+    vi.stubEnv('ALIENVAULT_OTX_API_KEY', 'mock-otx-key');
+    vi.stubEnv('FILE_REPUTATION_ENABLED', 'true');
+    vi.stubEnv('VIRUSTOTAL_ENABLED', 'true');
+    vi.stubEnv('VIRUSTOTAL_API_KEY', 'mock-vt-key');
+
+    try {
+      const sha256 = '275a021bbfb6489e54d471899f7db9d1663fc695ec2fe2a2c4538aabf651fd0f';
+      const mockFetch = vi.fn(async (input: string | URL | Request) => {
+        const url = String(input);
+        if (url.includes('otx.alienvault.com/api/v1/indicators/url/')) {
+          if (url.includes('benign-whitelisted.com')) {
+            return new Response(
+              JSON.stringify({
+                pulse_info: { count: 12, pulses: [{ name: 'Noise', tags: ['test'] }] },
+                validation: [{ name: 'Whitelisted domain' }],
+              }),
+              { status: 200, headers: { 'Content-Type': 'application/json' } },
+            );
+          }
+          return new Response(
+            JSON.stringify({
+              pulse_info: { count: 3, pulses: [{ name: 'Phish Pulse', tags: ['phishing', 'kyc'] }] },
+              validation: [],
+            }),
+            { status: 200, headers: { 'Content-Type': 'application/json' } },
+          );
+        }
+        if (url.includes(`virustotal.com/api/v3/files/${sha256}`)) {
+          return new Response(
+            JSON.stringify({
+              data: {
+                id: sha256,
+                type: 'file',
+                attributes: {
+                  last_analysis_stats: {
+                    malicious: 42,
+                    suspicious: 1,
+                    harmless: 0,
+                    undetected: 5,
+                    timeout: 0,
+                  },
+                },
+              },
+            }),
+            { status: 200, headers: { 'Content-Type': 'application/json' } },
+          );
+        }
+        if (url.includes('virustotal.com/api/v3/urls/')) {
+          return new Response('{}', { status: 404 });
+        }
+        return new Response('{}', { status: 404 });
+      });
+
+      const hitRes = await runDeepThreatScan(
+        `Check https://evil-phish-portal.xyz/login and APK SHA256: ${sha256}`,
+        { consentExternalIntel: true, fetchImpl: mockFetch },
+      );
+      expect(hitRes.success).toBe(true);
+      if (hitRes.success) {
+        const otxProvider = hitRes.data.reputation?.providers.find(
+          (p) => p.providerId === 'alienvault-otx',
+        );
+        expect(otxProvider?.status).toBe('listed');
+        expect(hitRes.data.findings.some((f) => f.ruleId === 'APK-VT-001')).toBe(true);
+      }
+
+      const whitelistRes = await runDeepThreatScan(
+        'https://benign-whitelisted.com/docs',
+        { consentExternalIntel: true, fetchImpl: mockFetch },
+      );
+      expect(whitelistRes.success).toBe(true);
+      if (whitelistRes.success) {
+        const otxProvider = whitelistRes.data.reputation?.providers.find(
+          (p) => p.providerId === 'alienvault-otx',
+        );
+        expect(otxProvider?.status).toBe('no-match');
+      }
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
 });
