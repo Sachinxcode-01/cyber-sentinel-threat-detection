@@ -48,6 +48,8 @@ function makeProfile(overrides?: Partial<UserProfileViewData>): UserProfileViewD
     emailVerified: true,
     fullName: 'OAuth Analyst',
     avatarUrl: null,
+    avatarStyle: 'ink',
+    avatarGender: 'auto',
     createdAt: '2026-12-01T10:00:00.000Z',
     providers: ['github'],
     hasPasswordIdentity: false,

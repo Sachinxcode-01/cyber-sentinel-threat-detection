@@ -1,7 +1,5 @@
 'use client';
 
-import { useState } from 'react';
-import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import type { User } from '@supabase/supabase-js';
 import {
@@ -14,6 +12,7 @@ import {
   SlidersHorizontal,
   UserRound,
 } from 'lucide-react';
+import { UserAvatar } from '@/components/navigation/user-avatar';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -21,13 +20,13 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { isAllowedAvatarUrl } from '@/config/auth.config';
 import {
   formatAuthProviderName,
   getAuthProviderLabels,
   hasEmailPasswordIdentity,
 } from '@/core/auth/session-policy';
 import { signOutAction } from '@/features/auth/actions/sign-out.action';
+import { parseAvatarPreferencesFromMetadata } from '@/features/profile/lib/avatar';
 import { useSessionScanStore } from '@/stores/session-scan.store';
 
 interface AccountMenuProps {
@@ -47,18 +46,9 @@ function getDisplayName(user: User): string {
   return user.email ?? 'CyberSentinel Member';
 }
 
-function getInitials(label: string): string {
-  const parts = label.trim().split(/\s+/).filter(Boolean);
-  if (parts.length >= 2) {
-    return `${parts[0]?.[0] ?? ''}${parts[1]?.[0] ?? ''}`.toUpperCase();
-  }
-  return label.slice(0, 2).toUpperCase() || 'CS';
-}
-
 export function AccountMenu({ user, onClientSignOut }: AccountMenuProps) {
   const router = useRouter();
   const resetSession = useSessionScanStore((s) => s.resetSession);
-  const [avatarFailed, setAvatarFailed] = useState(false);
 
   const displayName = getDisplayName(user);
   const rawAvatarUrl =
@@ -67,8 +57,11 @@ export function AccountMenu({ user, onClientSignOut }: AccountMenuProps) {
       : typeof user.user_metadata?.picture === 'string'
         ? user.user_metadata.picture
         : null;
-  const avatarUrl = isAllowedAvatarUrl(rawAvatarUrl) && !avatarFailed ? rawAvatarUrl : null;
   const providerLabels = getAuthProviderLabels(user);
+  const { avatarStyle, avatarGender } = parseAvatarPreferencesFromMetadata(
+    user.user_metadata,
+    providerLabels,
+  );
   const methodLabels = [...providerLabels];
   if (hasEmailPasswordIdentity(user) && !methodLabels.includes('email')) {
     methodLabels.push('email');
@@ -95,19 +88,14 @@ export function AccountMenu({ user, onClientSignOut }: AccountMenuProps) {
           className="flex h-8 max-w-47.5 items-center gap-2 rounded-lg border border-[#1E3335] bg-[#0D1A1C] pr-2 pl-1 text-[#ECEFEF] transition-colors hover:border-[#19C0BA] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#19C0BA]"
         >
           <span className="flex h-6 w-6 shrink-0 items-center justify-center overflow-hidden rounded-md border border-[#1E3B3E] bg-[#102325] text-[10px] font-semibold text-[#37E5DB]">
-            {avatarUrl ? (
-              <Image
-                src={avatarUrl}
-                alt={displayName}
-                width={24}
-                height={24}
-                unoptimized
-                onError={() => setAvatarFailed(true)}
-                className="h-full w-full object-cover"
-              />
-            ) : (
-              <span>{getInitials(displayName)}</span>
-            )}
+            <UserAvatar
+              avatarUrl={rawAvatarUrl}
+              seed={user.id}
+              alt={displayName}
+              size={24}
+              avatarStyle={avatarStyle}
+              avatarGender={avatarGender}
+            />
           </span>
           <span className="hidden truncate text-[11.5px] font-medium xl:inline">
             {displayName}
@@ -119,19 +107,14 @@ export function AccountMenu({ user, onClientSignOut }: AccountMenuProps) {
       <DropdownMenuContent align="end" className="w-61.25 p-2">
         <div className="flex items-center gap-2.5 px-1.5 pb-2">
           <div className="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-[7px] border border-[#1E3B3E] bg-[#102325] text-[11px] font-semibold text-[#37E5DB]">
-            {avatarUrl ? (
-              <Image
-                src={avatarUrl}
-                alt={displayName}
-                width={32}
-                height={32}
-                unoptimized
-                onError={() => setAvatarFailed(true)}
-                className="h-full w-full object-cover"
-              />
-            ) : (
-              <span>{getInitials(displayName)}</span>
-            )}
+            <UserAvatar
+              avatarUrl={rawAvatarUrl}
+              seed={user.id}
+              alt={displayName}
+              size={32}
+              avatarStyle={avatarStyle}
+              avatarGender={avatarGender}
+            />
           </div>
           <div className="min-w-0">
             <p className="truncate text-[12px] font-medium text-[#FBFBFB]">{displayName}</p>

@@ -2,6 +2,7 @@ import type { User } from '@supabase/supabase-js';
 import { isAllowedAvatarUrl } from '@/config/auth.config';
 import { getAuthProviderLabels, hasEmailPasswordIdentity } from '@/core/auth/session-policy';
 import { ensureUserProfileAndPreferences } from '@/features/auth/services/profile-init.server';
+import { parseAvatarPreferencesFromMetadata } from '@/features/profile/lib/avatar';
 import type { UserProfileViewData } from '@/features/profile/types/profile.types';
 import { createClient } from '@/lib/supabase/server';
 
@@ -35,6 +36,10 @@ export async function getAuthenticatedProfileData(user: User): Promise<UserProfi
 
   const providers = getAuthProviderLabels(user);
   const hasPasswordIdentity = hasEmailPasswordIdentity(user);
+  const { avatarStyle, avatarGender } = parseAvatarPreferencesFromMetadata(
+    user.user_metadata,
+    providers,
+  );
 
   const defaultData: UserProfileViewData = {
     id: user.id,
@@ -42,6 +47,8 @@ export async function getAuthenticatedProfileData(user: User): Promise<UserProfi
     emailVerified: Boolean(user.email_confirmed_at),
     fullName: metadataName || user.email?.split('@')[0] || 'CyberSentinel Member',
     avatarUrl: fallbackAvatar,
+    avatarStyle,
+    avatarGender,
     createdAt: user.created_at,
     providers,
     hasPasswordIdentity,

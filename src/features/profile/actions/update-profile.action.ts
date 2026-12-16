@@ -6,13 +6,23 @@ import { getCurrentUser } from '@/core/auth/get-current-user';
 import { validateServerActionOrigin } from '@/core/security/csrf';
 import { getRateLimitClientKey } from '@/core/security/origin-validation';
 import { accountMutationRateLimiter } from '@/core/security/rate-limit';
+import type { StyleId } from 'inkfolk';
 import type { AuthActionResult } from '@/features/auth/types/auth.types';
+import type { AvatarGenderPreference } from '@/features/profile/lib/avatar';
 import { updateProfileSchema } from '@/features/profile/schemas/profile.schema';
 import { createClient } from '@/lib/supabase/server';
 
 export async function updateProfileAction(input: {
   fullName: string;
-}): Promise<AuthActionResult<{ fullName: string }>> {
+  avatarStyle?: StyleId;
+  avatarGender?: AvatarGenderPreference;
+}): Promise<
+  AuthActionResult<{
+    fullName: string;
+    avatarStyle?: StyleId;
+    avatarGender?: AvatarGenderPreference;
+  }>
+> {
   const reqHeaders = await headers();
   if (!validateServerActionOrigin(reqHeaders)) {
     return {
@@ -54,9 +64,19 @@ export async function updateProfileAction(input: {
   }
 
   try {
-    // Update auth user metadata so header display name stays synchronized.
+    const metadataUpdate: Record<string, string> = {
+      full_name: parsed.data.fullName,
+    };
+    if (parsed.data.avatarStyle) {
+      metadataUpdate.avatar_style = parsed.data.avatarStyle;
+    }
+    if (parsed.data.avatarGender) {
+      metadataUpdate.avatar_gender = parsed.data.avatarGender;
+    }
+
+    // Update auth user metadata so header display name and avatar preference stay synchronized.
     const { error: authErr } = await supabase.auth.updateUser({
-      data: { full_name: parsed.data.fullName },
+      data: metadataUpdate,
     });
 
     if (authErr) {
@@ -93,7 +113,11 @@ export async function updateProfileAction(input: {
     revalidatePath('/settings/account');
     return {
       ok: true,
-      data: { fullName: parsed.data.fullName },
+      data: {
+        fullName: parsed.data.fullName,
+        ...(parsed.data.avatarStyle ? { avatarStyle: parsed.data.avatarStyle } : {}),
+        ...(parsed.data.avatarGender ? { avatarGender: parsed.data.avatarGender } : {}),
+      },
     };
   } catch {
     return {
