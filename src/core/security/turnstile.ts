@@ -1,6 +1,6 @@
 import { readOptionalEnvValue } from '@/config/env-utils';
 
-export type TurnstileAction = 'login' | 'signup';
+export type TurnstileAction = 'login' | 'signup' | 'forgot-password' | 'resend-verification';
 
 export type TurnstileVerifyResult =
   | { ok: true; skipped?: boolean }

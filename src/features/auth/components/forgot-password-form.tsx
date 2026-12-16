@@ -7,6 +7,7 @@ import { AlertTriangle, CheckCircle2, Loader2, Mail } from 'lucide-react';
 import { useForm } from 'react-hook-form';
 import { AUTH_CONFIG } from '@/config/auth.config';
 import { requestPasswordResetAction } from '@/features/auth/actions/password-recovery.action';
+import { TurnstileWidget } from '@/features/auth/components/turnstile-widget';
 import {
   forgotPasswordSchema,
   type ForgotPasswordInput,
@@ -15,12 +16,22 @@ import { cn } from '@/lib/utils';
 
 interface ForgotPasswordFormProps {
   supabaseConfigured?: boolean;
+  turnstileSiteKey?: string | null;
 }
 
-export function ForgotPasswordForm({ supabaseConfigured = true }: ForgotPasswordFormProps) {
+export function ForgotPasswordForm({
+  supabaseConfigured = true,
+  turnstileSiteKey = null,
+}: ForgotPasswordFormProps) {
   const [serverError, setServerError] = useState<string | null>(null);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
   const [cooldown, setCooldown] = useState(0);
+  const [turnstileToken, setTurnstileToken] = useState('');
+  const [turnstileResetSignal, setTurnstileResetSignal] = useState(0);
+
+  const activeTurnstileSiteKey =
+    turnstileSiteKey ?? process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? null;
+  const requiresTurnstile = Boolean(activeTurnstileSiteKey);
 
   useEffect(() => {
     if (cooldown <= 0) return;
@@ -41,7 +52,28 @@ export function ForgotPasswordForm({ supabaseConfigured = true }: ForgotPassword
 
   const onSubmit = async (values: ForgotPasswordInput) => {
     setServerError(null);
-    const outcome = await requestPasswordResetAction({ email: values.email });
+
+    if (requiresTurnstile && !turnstileToken) {
+      setServerError('Please complete the security verification check before requesting a reset link.');
+      return;
+    }
+
+    let outcome;
+    try {
+      outcome = await requestPasswordResetAction({
+        email: values.email,
+        ...(requiresTurnstile ? { turnstileToken } : {}),
+      });
+    } catch {
+      setServerError('Unable to reach the authentication service. Please check your connection and try again.');
+      return;
+    } finally {
+      if (requiresTurnstile) {
+        setTurnstileResetSignal((count) => count + 1);
+        setTurnstileToken('');
+      }
+    }
+
     if (!outcome.ok) {
       setServerError(outcome.message);
       return;
@@ -120,9 +152,18 @@ export function ForgotPasswordForm({ supabaseConfigured = true }: ForgotPassword
           )}
         </div>
 
+        {activeTurnstileSiteKey && (
+          <TurnstileWidget
+            siteKey={activeTurnstileSiteKey}
+            action="forgot-password"
+            resetSignal={turnstileResetSignal}
+            onTokenChange={setTurnstileToken}
+          />
+        )}
+
         <button
           type="submit"
-          disabled={!supabaseConfigured || isSubmitting || cooldown > 0}
+          disabled={!supabaseConfigured || isSubmitting || cooldown > 0 || (requiresTurnstile && !turnstileToken)}
           aria-busy={isSubmitting}
           className="flex h-10 w-full items-center justify-center gap-2 rounded-lg border border-[#19C0BA]/65 bg-[#132E30] text-[12.5px] font-medium text-[#37E5DB] transition-colors hover:bg-[#183B3E] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#19C0BA] disabled:cursor-not-allowed disabled:opacity-50"
         >

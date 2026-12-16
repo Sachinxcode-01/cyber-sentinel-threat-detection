@@ -4,15 +4,18 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const routerPushMock = vi.fn();
 const routerRefreshMock = vi.fn();
+const searchParamsMock = vi.fn(() => new URLSearchParams());
 const signInActionMock = vi.fn();
 const signUpActionMock = vi.fn();
+const requestPasswordResetActionMock = vi.fn();
+const resendVerificationActionMock = vi.fn();
 
 vi.mock('next/navigation', () => ({
   useRouter: () => ({
     push: routerPushMock,
     refresh: routerRefreshMock,
   }),
-  useSearchParams: () => new URLSearchParams(),
+  useSearchParams: () => searchParamsMock(),
 }));
 
 vi.mock('next/script', () => ({
@@ -30,12 +33,20 @@ vi.mock('@/features/auth/actions/sign-up.action', () => ({
   signUpAction: (...args: unknown[]) => signUpActionMock(...args),
 }));
 
+vi.mock('@/features/auth/actions/password-recovery.action', () => ({
+  requestPasswordResetAction: (...args: unknown[]) => requestPasswordResetActionMock(...args),
+  resendVerificationAction: (...args: unknown[]) => resendVerificationActionMock(...args),
+}));
+
+import { ForgotPasswordForm } from '@/features/auth/components/forgot-password-form';
 import { LoginForm } from '@/features/auth/components/login-form';
 import { RegisterForm } from '@/features/auth/components/register-form';
+import { VerificationPanel } from '@/features/auth/components/verification-panel';
 
 describe('Cloudflare Turnstile integration in LoginForm & RegisterForm', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    searchParamsMock.mockReturnValue(new URLSearchParams());
     delete window.turnstile;
   });
 
@@ -170,5 +181,95 @@ describe('Cloudflare Turnstile integration in LoginForm & RegisterForm', () => {
       expect(resetMock).toHaveBeenCalledWith('widget-signup-1');
     });
     expect(routerPushMock).toHaveBeenCalledWith('/verify-email?email=meera%40example.com');
+  });
+
+  it('renders Turnstile on ForgotPasswordForm, forwards token, and resets after submit', async () => {
+    const callbacks: Array<(token: string) => void> = [];
+    const resetMock = vi.fn();
+    window.turnstile = {
+      render: vi.fn((_el, opts) => {
+        expect(opts.action).toBe('forgot-password');
+        callbacks.push(opts.callback);
+        return 'widget-forgot-1';
+      }),
+      reset: resetMock,
+    };
+
+    requestPasswordResetActionMock.mockResolvedValue({
+      ok: true,
+      data: { message: 'Reset instructions sent.' },
+    });
+
+    render(
+      <ForgotPasswordForm supabaseConfigured turnstileSiteKey="1x00000000000000000000AA" />,
+    );
+
+    expect(screen.getByTestId('turnstile-widget-forgot-password')).toBeInTheDocument();
+    const submitBtn = screen.getByRole('button', { name: 'Send Reset Link' });
+    expect(submitBtn).toBeDisabled();
+
+    act(() => {
+      callbacks[0]?.('cf-forgot-token');
+    });
+    await waitFor(() => expect(submitBtn).not.toBeDisabled());
+
+    fireEvent.change(screen.getByLabelText('Email address'), {
+      target: { value: 'analyst@example.com' },
+    });
+    fireEvent.click(submitBtn);
+
+    await waitFor(() => {
+      expect(requestPasswordResetActionMock).toHaveBeenCalledWith({
+        email: 'analyst@example.com',
+        turnstileToken: 'cf-forgot-token',
+      });
+    });
+
+    await waitFor(() => {
+      expect(resetMock).toHaveBeenCalledWith('widget-forgot-1');
+    });
+  });
+
+  it('renders Turnstile on VerificationPanel resend, forwards token, and resets after submit', async () => {
+    searchParamsMock.mockReturnValue(new URLSearchParams('email=analyst@example.com'));
+    const callbacks: Array<(token: string) => void> = [];
+    const resetMock = vi.fn();
+    window.turnstile = {
+      render: vi.fn((_el, opts) => {
+        expect(opts.action).toBe('resend-verification');
+        callbacks.push(opts.callback);
+        return 'widget-resend-1';
+      }),
+      reset: resetMock,
+    };
+
+    resendVerificationActionMock.mockResolvedValue({
+      ok: true,
+      data: { message: 'Confirmation sent.' },
+    });
+
+    render(<VerificationPanel turnstileSiteKey="1x00000000000000000000AA" />);
+
+    expect(screen.getByTestId('turnstile-widget-resend-verification')).toBeInTheDocument();
+    const resendBtn = screen.getByRole('button', { name: 'Resend Confirmation Email' });
+    expect(resendBtn).toBeDisabled();
+
+    act(() => {
+      callbacks[0]?.('cf-resend-token');
+    });
+    await waitFor(() => expect(resendBtn).not.toBeDisabled());
+
+    fireEvent.click(resendBtn);
+
+    await waitFor(() => {
+      expect(resendVerificationActionMock).toHaveBeenCalledWith({
+        email: 'analyst@example.com',
+        turnstileToken: 'cf-resend-token',
+      });
+    });
+
+    await waitFor(() => {
+      expect(resetMock).toHaveBeenCalledWith('widget-resend-1');
+    });
   });
 });

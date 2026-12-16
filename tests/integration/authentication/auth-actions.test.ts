@@ -16,6 +16,7 @@ import { startGitHubOAuthAction } from '@/features/auth/actions/oauth.action';
 import {
   completePasswordResetAction,
   requestPasswordResetAction,
+  resendVerificationAction,
 } from '@/features/auth/actions/password-recovery.action';
 import { setAccountPasswordAction } from '@/features/account-settings/actions/settings.actions';
 import { signInAction } from '@/features/auth/actions/sign-in.action';
@@ -417,6 +418,56 @@ describe('Authentication Server Actions integration', () => {
       });
       expect(validSignUp.ok).toBe(true);
       expect(signUpMock).toHaveBeenCalledTimes(1);
+
+      fetchSpy.mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({ success: true, action: 'forgot-password', hostname: 'localhost' }),
+          { status: 200 },
+        ),
+      );
+      const resetPasswordForEmailMock = vi.fn().mockResolvedValue({ error: null });
+      vi.spyOn(supabaseServer, 'createClient').mockResolvedValueOnce({
+        auth: { resetPasswordForEmail: resetPasswordForEmailMock },
+      } as never);
+      headersMock.mockResolvedValue(makeMockHeaders('198.51.100.11'));
+      const validReset = await requestPasswordResetAction({
+        email: 'analyst@example.com',
+        turnstileToken: 'valid-reset-token',
+      });
+      expect(validReset.ok).toBe(true);
+      expect(resetPasswordForEmailMock).toHaveBeenCalledTimes(1);
+
+      headersMock.mockResolvedValue(makeMockHeaders('198.51.100.12'));
+      const resendMock = vi.fn();
+      vi.spyOn(supabaseServer, 'createClient').mockResolvedValueOnce({
+        auth: { resend: resendMock },
+      } as never);
+      const missingResendToken = await resendVerificationAction({
+        email: 'analyst@example.com',
+      });
+      expect(missingResendToken.ok).toBe(false);
+      if (!missingResendToken.ok) {
+        expect(missingResendToken.code).toBe('captcha_verification_failed');
+      }
+      expect(resendMock).not.toHaveBeenCalled();
+
+      fetchSpy.mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({ success: true, action: 'resend-verification', hostname: 'localhost' }),
+          { status: 200 },
+        ),
+      );
+      resendMock.mockResolvedValueOnce({ error: null });
+      vi.spyOn(supabaseServer, 'createClient').mockResolvedValueOnce({
+        auth: { resend: resendMock },
+      } as never);
+      headersMock.mockResolvedValue(makeMockHeaders('198.51.100.13'));
+      const validResend = await resendVerificationAction({
+        email: 'analyst@example.com',
+        turnstileToken: 'valid-resend-token',
+      });
+      expect(validResend.ok).toBe(true);
+      expect(resendMock).toHaveBeenCalledTimes(1);
     } finally {
       vi.unstubAllEnvs();
     }

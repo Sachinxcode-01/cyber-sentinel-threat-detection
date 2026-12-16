@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { getTurnstileSiteKey } from '@/core/security/turnstile';
 import { ForgotPasswordForm } from '@/features/auth/components/forgot-password-form';
 import { isSupabasePublicConfigured } from '@/lib/supabase/env';
 
@@ -10,5 +11,10 @@ export const metadata: Metadata = {
 };
 
 export default function ForgotPasswordPage() {
-  return <ForgotPasswordForm supabaseConfigured={isSupabasePublicConfigured()} />;
+  return (
+    <ForgotPasswordForm
+      supabaseConfigured={isSupabasePublicConfigured()}
+      turnstileSiteKey={getTurnstileSiteKey()}
+    />
+  );
 }

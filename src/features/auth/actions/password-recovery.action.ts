@@ -15,6 +15,10 @@ import {
   authVerificationResendRateLimiter,
 } from '@/core/security/rate-limit';
 import {
+  extractClientIpFromHeaders,
+  verifyTurnstileToken,
+} from '@/core/security/turnstile';
+import {
   forgotPasswordSchema,
   resendVerificationSchema,
   resetPasswordSchema,
@@ -30,6 +34,7 @@ const GENERIC_RESEND_MESSAGE =
 
 export async function requestPasswordResetAction(input: {
   email: string;
+  turnstileToken?: string;
 }): Promise<AuthActionResult<{ message: string }>> {
   const reqHeaders = await headers();
   if (!validateServerActionOrigin(reqHeaders)) {
@@ -56,6 +61,19 @@ export async function requestPasswordResetAction(input: {
       code: 'validation_error',
       message: parsed.error.issues[0]?.message ?? 'Enter a valid email address.',
       fieldErrors: { email: parsed.error.issues[0]?.message ?? 'Enter a valid email address.' },
+    };
+  }
+
+  const turnstileCheck = await verifyTurnstileToken({
+    token: input.turnstileToken,
+    expectedAction: 'forgot-password',
+    remoteIp: extractClientIpFromHeaders(reqHeaders),
+  });
+  if (!turnstileCheck.ok) {
+    return {
+      ok: false,
+      code: 'captcha_verification_failed',
+      message: getSafeAuthErrorMessage('captcha_verification_failed'),
     };
   }
 
@@ -102,6 +120,7 @@ export async function requestPasswordResetAction(input: {
 
 export async function resendVerificationAction(input: {
   email: string;
+  turnstileToken?: string;
 }): Promise<AuthActionResult<{ message: string }>> {
   const reqHeaders = await headers();
   if (!validateServerActionOrigin(reqHeaders)) {
@@ -127,6 +146,19 @@ export async function resendVerificationAction(input: {
       ok: false,
       code: 'validation_error',
       message: parsed.error.issues[0]?.message ?? 'Enter a valid email address.',
+    };
+  }
+
+  const turnstileCheck = await verifyTurnstileToken({
+    token: input.turnstileToken,
+    expectedAction: 'resend-verification',
+    remoteIp: extractClientIpFromHeaders(reqHeaders),
+  });
+  if (!turnstileCheck.ok) {
+    return {
+      ok: false,
+      code: 'captcha_verification_failed',
+      message: getSafeAuthErrorMessage('captcha_verification_failed'),
     };
   }
 

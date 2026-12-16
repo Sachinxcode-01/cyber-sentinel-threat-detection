@@ -6,9 +6,14 @@ import { useSearchParams } from 'next/navigation';
 import { AlertTriangle, CheckCircle2, Loader2, MailCheck } from 'lucide-react';
 import { AUTH_CONFIG } from '@/config/auth.config';
 import { resendVerificationAction } from '@/features/auth/actions/password-recovery.action';
+import { TurnstileWidget } from '@/features/auth/components/turnstile-widget';
 import { maskEmailAddress } from '@/features/auth/services/auth.service';
 
-export function VerificationPanel() {
+interface VerificationPanelProps {
+  turnstileSiteKey?: string | null;
+}
+
+export function VerificationPanel({ turnstileSiteKey = null }: VerificationPanelProps) {
   const searchParams = useSearchParams();
   const rawEmail = searchParams.get('email')?.trim() ?? '';
   const maskedEmail = maskEmailAddress(rawEmail);
@@ -17,6 +22,12 @@ export function VerificationPanel() {
   const [resending, setResending] = useState(false);
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [turnstileToken, setTurnstileToken] = useState('');
+  const [turnstileResetSignal, setTurnstileResetSignal] = useState(0);
+
+  const activeTurnstileSiteKey =
+    turnstileSiteKey ?? process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? null;
+  const requiresTurnstile = Boolean(activeTurnstileSiteKey);
 
   useEffect(() => {
     if (cooldown <= 0) return;
@@ -32,20 +43,34 @@ export function VerificationPanel() {
       return;
     }
 
+    if (requiresTurnstile && !turnstileToken) {
+      setErrorMsg('Please complete the security verification check before resending confirmation.');
+      return;
+    }
+
     setErrorMsg(null);
     setStatusMsg(null);
     setResending(true);
 
     try {
-      const outcome = await resendVerificationAction({ email: rawEmail });
+      const outcome = await resendVerificationAction({
+        email: rawEmail,
+        ...(requiresTurnstile ? { turnstileToken } : {}),
+      });
       if (!outcome.ok) {
         setErrorMsg(outcome.message);
         return;
       }
       setStatusMsg(outcome.data.message);
       setCooldown(AUTH_CONFIG.emailResendCooldownSeconds);
+    } catch {
+      setErrorMsg('Unable to reach the authentication service. Please check your connection and try again.');
     } finally {
       setResending(false);
+      if (requiresTurnstile) {
+        setTurnstileResetSignal((count) => count + 1);
+        setTurnstileToken('');
+      }
     }
   };
 
@@ -92,11 +117,20 @@ export function VerificationPanel() {
       )}
 
       <div className="mt-5 space-y-2.5">
+        {rawEmail && activeTurnstileSiteKey && (
+          <TurnstileWidget
+            siteKey={activeTurnstileSiteKey}
+            action="resend-verification"
+            resetSignal={turnstileResetSignal}
+            onTokenChange={setTurnstileToken}
+          />
+        )}
+
         {rawEmail && (
           <button
             type="button"
             onClick={() => void handleResend()}
-            disabled={resending || cooldown > 0}
+            disabled={resending || cooldown > 0 || (requiresTurnstile && !turnstileToken)}
             aria-busy={resending}
             className="flex h-10 w-full items-center justify-center gap-2 rounded-lg border border-[#19C0BA]/65 bg-[#132E30] text-[12.5px] font-medium text-[#37E5DB] transition-colors hover:bg-[#183B3E] disabled:cursor-not-allowed disabled:opacity-50"
           >
