@@ -32,7 +32,7 @@ const STATUS_NOTICES: Record<string, string> = {
 export function LoginForm({
   supabaseConfigured = true,
   oauthProviders = { google: true, github: true },
-  turnstileSiteKey = null,
+  turnstileSiteKey,
 }: LoginFormProps) {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -71,7 +71,9 @@ export function LoginForm({
   }, [serverError]);
 
   const activeTurnstileSiteKey =
-    turnstileSiteKey ?? process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? null;
+    turnstileSiteKey === undefined
+      ? (process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY || null)
+      : (turnstileSiteKey || null);
   const requiresTurnstile = Boolean(activeTurnstileSiteKey);
 
   const onSubmit = async (values: LoginInput) => {

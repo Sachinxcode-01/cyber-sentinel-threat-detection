@@ -21,7 +21,7 @@ interface ForgotPasswordFormProps {
 
 export function ForgotPasswordForm({
   supabaseConfigured = true,
-  turnstileSiteKey = null,
+  turnstileSiteKey,
 }: ForgotPasswordFormProps) {
   const [serverError, setServerError] = useState<string | null>(null);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
@@ -30,7 +30,9 @@ export function ForgotPasswordForm({
   const [turnstileResetSignal, setTurnstileResetSignal] = useState(0);
 
   const activeTurnstileSiteKey =
-    turnstileSiteKey ?? process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? null;
+    turnstileSiteKey === undefined
+      ? (process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY || null)
+      : (turnstileSiteKey || null);
   const requiresTurnstile = Boolean(activeTurnstileSiteKey);
 
   useEffect(() => {

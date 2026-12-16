@@ -13,7 +13,7 @@ interface VerificationPanelProps {
   turnstileSiteKey?: string | null;
 }
 
-export function VerificationPanel({ turnstileSiteKey = null }: VerificationPanelProps) {
+export function VerificationPanel({ turnstileSiteKey }: VerificationPanelProps) {
   const searchParams = useSearchParams();
   const rawEmail = searchParams.get('email')?.trim() ?? '';
   const maskedEmail = maskEmailAddress(rawEmail);
@@ -26,7 +26,9 @@ export function VerificationPanel({ turnstileSiteKey = null }: VerificationPanel
   const [turnstileResetSignal, setTurnstileResetSignal] = useState(0);
 
   const activeTurnstileSiteKey =
-    turnstileSiteKey ?? process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? null;
+    turnstileSiteKey === undefined
+      ? (process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY || null)
+      : (turnstileSiteKey || null);
   const requiresTurnstile = Boolean(activeTurnstileSiteKey);
 
   useEffect(() => {

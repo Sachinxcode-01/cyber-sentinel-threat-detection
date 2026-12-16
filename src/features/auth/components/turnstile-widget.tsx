@@ -90,8 +90,10 @@ export function TurnstileWidget({
 
   useEffect(() => {
     if (resetSignal > 0 && widgetIdRef.current !== null && window.turnstile) {
-      window.turnstile.reset(widgetIdRef.current);
+      setWidgetError(null);
+      // Clear the consumed token before resetting so a synchronous callback from reset() is preserved.
       onTokenChangeRef.current('');
+      window.turnstile.reset(widgetIdRef.current);
     }
   }, [resetSignal]);
 

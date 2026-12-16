@@ -46,14 +46,99 @@ import { VerificationPanel } from '@/features/auth/components/verification-panel
 describe('Cloudflare Turnstile integration in LoginForm & RegisterForm', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    vi.unstubAllEnvs();
     searchParamsMock.mockReturnValue(new URLSearchParams());
     delete window.turnstile;
   });
 
-  it('omits the Turnstile widget when no site key is configured', () => {
+  it('omits the Turnstile widget when no site key is configured or when null is explicitly passed', () => {
     render(<LoginForm supabaseConfigured oauthProviders={{ google: false, github: false }} />);
     expect(screen.queryByTestId('turnstile-widget-login')).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Sign In' })).not.toBeDisabled();
+
+    vi.stubEnv('NEXT_PUBLIC_TURNSTILE_SITE_KEY', '1x00000000000000000000AA');
+    render(
+      <LoginForm
+        supabaseConfigured
+        oauthProviders={{ google: false, github: false }}
+        turnstileSiteKey={null}
+      />,
+    );
+    render(
+      <RegisterForm
+        supabaseConfigured
+        oauthProviders={{ google: false, github: false }}
+        turnstileSiteKey={null}
+      />,
+    );
+    expect(screen.queryByTestId('turnstile-widget-login')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('turnstile-widget-signup')).not.toBeInTheDocument();
+    expect(screen.getAllByRole('button', { name: 'Sign In' })[1]).not.toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Create Account' })).not.toBeDisabled();
+  });
+
+  it('preserves a fresh token supplied by window.turnstile.reset after a rejected authentication attempt', async () => {
+    let renderCallback: ((token: string) => void) | undefined;
+    const resetMock = vi.fn(() => {
+      renderCallback?.('cf-fresh-login-token');
+    });
+    window.turnstile = {
+      render: vi.fn((_el, opts) => {
+        renderCallback = opts.callback;
+        return 'widget-login-reset';
+      }),
+      reset: resetMock,
+    };
+
+    signInActionMock
+      .mockResolvedValueOnce({
+        ok: false,
+        code: 'invalid_credentials',
+        message: 'Invalid credentials.',
+      })
+      .mockResolvedValueOnce({
+        ok: true,
+        data: { redirectTo: '/dashboard' },
+      });
+
+    render(
+      <LoginForm
+        supabaseConfigured
+        oauthProviders={{ google: false, github: false }}
+        turnstileSiteKey="1x00000000000000000000AA"
+      />,
+    );
+
+    act(() => {
+      renderCallback?.('cf-initial-login-token');
+    });
+    const submitBtn = screen.getByRole('button', { name: 'Sign In' });
+    await waitFor(() => expect(submitBtn).not.toBeDisabled());
+
+    fireEvent.change(screen.getByLabelText('Email address'), {
+      target: { value: 'analyst@example.com' },
+    });
+    fireEvent.change(screen.getByLabelText('Password'), {
+      target: { value: 'wrong-password-123' },
+    });
+    fireEvent.click(submitBtn);
+
+    await waitFor(() => expect(resetMock).toHaveBeenCalledWith('widget-login-reset'));
+    await waitFor(() => expect(submitBtn).not.toBeDisabled());
+
+    fireEvent.change(screen.getByLabelText('Password'), {
+      target: { value: 'correct horse battery staple' },
+    });
+    fireEvent.click(submitBtn);
+
+    await waitFor(() => {
+      expect(signInActionMock).toHaveBeenLastCalledWith({
+        email: 'analyst@example.com',
+        password: 'correct horse battery staple',
+        next: '/dashboard',
+        turnstileToken: 'cf-fresh-login-token',
+      });
+    });
   });
 
   it('renders Turnstile on LoginForm, gates submission until verified, forwards token, and resets on error', async () => {

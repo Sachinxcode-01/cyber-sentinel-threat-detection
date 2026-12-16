@@ -26,7 +26,7 @@ interface RegisterFormProps {
 export function RegisterForm({
   supabaseConfigured = true,
   oauthProviders = { google: true, github: false },
-  turnstileSiteKey = null,
+  turnstileSiteKey,
 }: RegisterFormProps) {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -63,7 +63,9 @@ export function RegisterForm({
   }, [serverError]);
 
   const activeTurnstileSiteKey =
-    turnstileSiteKey ?? process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? null;
+    turnstileSiteKey === undefined
+      ? (process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY || null)
+      : (turnstileSiteKey || null);
   const requiresTurnstile = Boolean(activeTurnstileSiteKey);
 
   const onSubmit = async (values: RegisterInput) => {
