@@ -31,7 +31,7 @@ const securityHeaders = [
       "font-src 'self' data:",
       "worker-src 'self' blob:",
       "frame-src 'self' https://challenges.cloudflare.com",
-      "connect-src 'self' https://vvqrxjktuqwlhofayzqz.supabase.co wss://vvqrxjktuqwlhofayzqz.supabase.co https://*.supabase.co wss://*.supabase.co https://challenges.cloudflare.com",
+      "connect-src 'self' https://*.supabase.co wss://*.supabase.co https://challenges.cloudflare.com",
       "frame-ancestors 'none'",
       "base-uri 'self'",
       "form-action 'self' https://accounts.google.com https://*.supabase.co",
