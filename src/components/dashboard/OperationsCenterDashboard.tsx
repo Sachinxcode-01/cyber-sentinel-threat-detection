@@ -56,7 +56,7 @@ export function OperationsCenterDashboard() {
       {/* Animated star-dust / particle sky & petroleum nebula matching reference */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 z-0 h-140 overflow-hidden"
+        className="pointer-events-none absolute inset-x-0 top-0 z-0 h-160 overflow-hidden"
       >
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_62%_64%_at_44%_42%,rgba(20,92,102,0.28)_0%,rgba(10,42,50,0.14)_48%,rgba(2,6,7,0)_78%)]" />
         <ParticleFieldBackdrop />
@@ -66,12 +66,12 @@ export function OperationsCenterDashboard() {
       <div className="relative z-10 flex flex-col gap-3 lg:flex-row lg:items-stretch">
         {/* Left + Center Main Operations Workspace (~78%) */}
         <div className="flex min-w-0 flex-1 flex-col justify-between gap-3">
-          {/* Upper Stage: Heading + Central 3D Globe + Floating Timeline + Scanner Bar */}
-          <div className="relative flex min-h-107.5 flex-col justify-between overflow-hidden rounded-xl lg:min-h-125">
-            {/* Top-left heading + Above-the-fold CTA floating cleanly over globe stage */}
-            <div className="relative z-10 max-w-135 pt-2">
+          {/* Upper Stage: Heading + Activity (left) | Full Unclipped 3D Globe (right) | Full-Width Scanner (bottom) */}
+          <div className="relative grid grid-cols-1 gap-3 lg:grid-cols-[280px_minmax(0,1fr)] xl:grid-cols-[340px_minmax(0,1fr)] 2xl:grid-cols-[380px_minmax(0,1fr)]">
+            {/* Top-left heading + Above-the-fold CTA */}
+            <div className="relative z-10 order-1 pt-1 lg:col-start-1 lg:row-start-1">
               <h1 className="cs-title-page">Cyber Security Operations Center</h1>
-              <p className="cs-subtitle-page mt-1">
+              <p className="cs-subtitle-page mt-1.5">
                 Intelligent threat assessment for phishing, digital arrest scams, deceptive links
                 and malicious applications.
               </p>
@@ -95,45 +95,46 @@ export function OperationsCenterDashboard() {
               </div>
             </div>
 
-            {/* Interactive 3D Globe: full sphere positioned cleanly above the scanner bar */}
-            <div className="relative my-1 h-64 w-full sm:h-80 lg:pointer-events-auto lg:absolute lg:top-0 lg:right-0 lg:bottom-20 lg:left-14 lg:my-0 lg:h-auto lg:w-auto">
+            {/* Interactive 3D Globe: full sphere cleanly framed above the scanner bar */}
+            <div className="relative z-10 order-2 aspect-square max-h-96 w-full min-w-0 sm:aspect-auto sm:h-88 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:h-80 lg:max-h-none lg:self-center xl:h-107.5 2xl:h-117.5">
               <CyberGlobe
                 arcs={dataset.globeArcs}
                 isIllustrative={dataset.isIllustrative}
                 liveFeedCount={telemetryMeta.count}
                 feedStatus={telemetryMeta.status}
+                cameraZ={4.25}
+                minZoomDistance={3.2}
+                maxZoomDistance={5.2}
               />
             </div>
 
-            {/* Bottom Stage Overlay: Floating Scam Detection Activity (left) + Scanner Input (center) */}
-            <div className="relative z-10 mt-auto flex flex-col gap-3 pt-2 lg:flex-row lg:items-end">
-              {/* Scanner prioritized above secondary cards on narrow mobile viewports */}
-              <div className="order-1 min-w-0 flex-1 rounded-xl border border-[#1B3B3E]/90 bg-[#050B0D]/80 p-1 shadow-[0_8px_24px_rgba(0,0,0,0.45)] lg:order-2">
-                <ThreatScannerBar mode="unified" compact />
-              </div>
-
-              <section
-                aria-label="Scam Detection Activity"
-                className="cs-card cs-interactive-card order-2 w-full shrink-0 p-3.5 lg:order-1 lg:w-63.5 xl:w-66"
-              >
-                <DashboardCardHeader
-                  title="Scam Detection Activity"
-                  href="/analytics"
-                  hrefLabel="View Analytics"
-                  badgeText={dataset.isIllustrative ? 'Sample' : undefined}
-                  className="mb-2.5"
-                />
-                <ScamActivityChart
-                  histogram={dataset.scamActivity.histogram}
-                  rangeStart={dataset.scamActivity.rangeStart}
-                  rangeEnd={dataset.scamActivity.rangeEnd}
-                  waveMin={dataset.scamActivity.waveMin}
-                  waveMid={dataset.scamActivity.waveMid}
-                  waveMax={dataset.scamActivity.waveMax}
-                  isIllustrative={dataset.isIllustrative}
-                />
-              </section>
+            {/* Scanner Bar positioned cleanly at the bottom spanning full width (prioritized above activity card on mobile) */}
+            <div className="relative z-10 order-3 w-full min-w-0 rounded-xl border border-[#1B3B3E]/90 bg-[#050B0D]/85 p-1 shadow-[0_8px_24px_rgba(0,0,0,0.45)] lg:order-4 lg:col-span-2 lg:row-start-3">
+              <ThreatScannerBar mode="unified" compact />
             </div>
+
+            {/* Scam Detection Activity anchored cleanly bottom-left on desktop */}
+            <section
+              aria-label="Scam Detection Activity"
+              className="cs-card cs-interactive-card order-4 w-full p-3.5 lg:order-3 lg:col-start-1 lg:row-start-2 lg:self-end"
+            >
+              <DashboardCardHeader
+                title="Scam Detection Activity"
+                href="/analytics"
+                hrefLabel="View Analytics"
+                badgeText={dataset.isIllustrative ? 'Sample' : undefined}
+                className="mb-2.5"
+              />
+              <ScamActivityChart
+                histogram={dataset.scamActivity.histogram}
+                rangeStart={dataset.scamActivity.rangeStart}
+                rangeEnd={dataset.scamActivity.rangeEnd}
+                waveMin={dataset.scamActivity.waveMin}
+                waveMid={dataset.scamActivity.waveMid}
+                waveMax={dataset.scamActivity.waveMax}
+                isIllustrative={dataset.isIllustrative}
+              />
+            </section>
           </div>
 
           {/* Lower Row: 2x2 Metric Grid (left) + Detection Sequence Timeline (center) */}
