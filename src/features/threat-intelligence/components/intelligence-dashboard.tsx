@@ -23,17 +23,28 @@ export function IntelligenceDashboard() {
   const scans = useSessionScanStore((s) => s.scans);
   const intelligenceRecords = useSessionScanStore((s) => s.intelligenceRecords);
   const [providers, setProviders] = useState<ProviderStatusMetadata[]>([]);
+  const [auxiliaryProviders, setAuxiliaryProviders] = useState<ProviderStatusMetadata[]>([]);
   const [loadingProviders, setLoadingProviders] = useState(true);
 
   useEffect(() => {
     let active = true;
     fetch('/api/health', { cache: 'no-store' })
       .then((res) => (res.ok ? res.json() : null))
-      .then((data: { providers?: ProviderStatusMetadata[] } | null) => {
-        if (active && data?.providers) {
-          setProviders(data.providers);
-        }
-      })
+      .then(
+        (
+          data: {
+            providers?: ProviderStatusMetadata[];
+            auxiliaryProviders?: ProviderStatusMetadata[];
+          } | null,
+        ) => {
+          if (active && data?.providers) {
+            setProviders(data.providers);
+          }
+          if (active && data?.auxiliaryProviders) {
+            setAuxiliaryProviders(data.auxiliaryProviders);
+          }
+        },
+      )
       .catch(() => {
         // Keep empty list; UI handles gracefully
       })
@@ -143,6 +154,13 @@ export function IntelligenceDashboard() {
         <ProviderStatusCards providers={providers} isLoading={loadingProviders} />
       </section>
 
+      {auxiliaryProviders.length > 0 && (
+        <section aria-label="Deep-Scan and Telemetry Providers">
+          <h2 className="cs-card-title mb-2.5">Deep-Scan &amp; Telemetry Providers</h2>
+          <ProviderStatusCards providers={auxiliaryProviders} isLoading={false} />
+        </section>
+      )}
+
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
         <div className="lg:col-span-7">
           <ThreatCategoryChart data={categoryData} />
@@ -217,9 +235,27 @@ export function IntelligenceDashboard() {
             </p>
           </div>
           <div className="rounded-[7px] border border-[#182628] bg-[#081012] p-2.5">
-            <p className="font-medium text-[#E6EBEB]">VirusTotal File Hash</p>
+            <p className="font-medium text-[#E6EBEB]">VirusTotal (URL &amp; File Hash)</p>
             <p className="cs-mono-meta mt-1 text-[#7D8587]">
               FILE_REPUTATION_ENABLED=true + VIRUSTOTAL_API_KEY
+            </p>
+          </div>
+          <div className="rounded-[7px] border border-[#182628] bg-[#081012] p-2.5">
+            <p className="font-medium text-[#E6EBEB]">AlienVault OTX</p>
+            <p className="cs-mono-meta mt-1 text-[#7D8587]">
+              ALIENVAULT_OTX_API_KEY
+            </p>
+          </div>
+          <div className="rounded-[7px] border border-[#182628] bg-[#081012] p-2.5">
+            <p className="font-medium text-[#E6EBEB]">abuse.ch MalwareBazaar</p>
+            <p className="cs-mono-meta mt-1 text-[#7D8587]">
+              MALWAREBAZAAR_AUTH_KEY (or URLHAUS_AUTH_KEY)
+            </p>
+          </div>
+          <div className="rounded-[7px] border border-[#182628] bg-[#081012] p-2.5">
+            <p className="font-medium text-[#E6EBEB]">Chainabuse Crypto Reports</p>
+            <p className="cs-mono-meta mt-1 text-[#7D8587]">
+              CHAINABUSE_API_KEY
             </p>
           </div>
         </div>

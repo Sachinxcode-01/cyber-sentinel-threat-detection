@@ -91,8 +91,8 @@ export async function callGeminiProvider(
 
   let activeModel = options?.modelOverride || cfg.model;
   let res = await requestGemini(activeModel);
-  if (res.status === 404 && activeModel !== 'gemini-flash-latest') {
-    activeModel = 'gemini-flash-latest';
+  if (res.status === 404 && activeModel !== 'gemini-3.5-flash-lite') {
+    activeModel = 'gemini-3.5-flash-lite';
     res = await requestGemini(activeModel);
   }
 

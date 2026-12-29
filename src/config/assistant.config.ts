@@ -13,25 +13,25 @@ export interface AssistantModelOption {
 
 export const ASSISTANT_MODEL_CATALOG: readonly AssistantModelOption[] = [
   {
-    id: 'gemini-flash-latest',
-    label: 'Gemini Flash (Fast)',
+    id: 'gemini-3.5-flash-lite',
+    label: 'Gemini 3.5 Flash-Lite (Recommended)',
     provider: 'gemini',
     supportsVision: true,
-    description: 'Low-latency multimodal security guidance',
+    description: 'Fast, current multimodal security guidance',
   },
   {
-    id: 'gemini-2.5-flash',
-    label: 'Gemini 2.5 Flash',
+    id: 'gemini-3.1-flash-lite',
+    label: 'Gemini 3.1 Flash-Lite',
     provider: 'gemini',
     supportsVision: true,
-    description: 'Balanced reasoning and fast triage',
+    description: 'Low-latency reasoning and fast triage',
   },
   {
-    id: 'gemini-2.5-pro',
-    label: 'Gemini 2.5 Pro',
+    id: 'gemini-flash-lite-latest',
+    label: 'Gemini Flash-Lite (Latest)',
     provider: 'gemini',
     supportsVision: true,
-    description: 'Deep threat analysis and header correlation',
+    description: 'Rolling latest Gemini Flash-Lite alias',
   },
   {
     id: 'openrouter/auto',
@@ -66,14 +66,14 @@ export const ASSISTANT_MODEL_CATALOG: readonly AssistantModelOption[] = [
     label: 'Llama 3.2 (Ollama)',
     provider: 'ollama',
     supportsVision: false,
-    description: 'Self-hosted or Ollama Cloud local model',
+    description: 'Self-hosted Ollama or Ollama Cloud (credits required)',
   },
   {
     id: 'qwen2.5',
     label: 'Qwen 2.5 (Ollama)',
     provider: 'ollama',
     supportsVision: false,
-    description: 'Code & URL inspection local model',
+    description: 'Code & URL inspection model (self-hosted Ollama)',
   },
   {
     id: 'deterministic-rules',
@@ -132,7 +132,7 @@ export function getAssistantServerConfig(
     gemini: {
       configured: Boolean(geminiKey),
       apiKey: geminiKey,
-      model: readOptionalEnvValue(envSource, 'GEMINI_MODEL') ?? 'gemini-flash-latest',
+      model: readOptionalEnvValue(envSource, 'GEMINI_MODEL') ?? 'gemini-3.5-flash-lite',
     },
     openai: {
       configured: Boolean(openaiKey),

@@ -182,7 +182,7 @@ describe('AI Security Assistant API (/api/assistant)', () => {
     expect(capturedBodies[0]).toContain('hxxps://');
   });
 
-  it('retries Gemini with gemini-flash-latest when configured model returns 404', async () => {
+  it('retries Gemini with gemini-3.5-flash-lite when configured model returns 404', async () => {
     vi.stubEnv('GEMINI_API_KEY', 'fake-gemini-key');
     vi.stubEnv('GEMINI_MODEL', 'gemini-2.5-flash');
     vi.stubEnv('OPENROUTER_API_KEY', '');
@@ -228,8 +228,8 @@ describe('AI Security Assistant API (/api/assistant)', () => {
     };
     expect(res.status).toBe(200);
     expect(json.data.provider).toBe('gemini');
-    expect(json.data.model).toBe('gemini-flash-latest');
-    expect(calledUrls.some((u) => u.includes('gemini-flash-latest'))).toBe(true);
+    expect(json.data.model).toBe('gemini-3.5-flash-lite');
+    expect(calledUrls.some((u) => u.includes('gemini-3.5-flash-lite'))).toBe(true);
   });
 
   it('rejects cross-origin POST requests with 403', async () => {

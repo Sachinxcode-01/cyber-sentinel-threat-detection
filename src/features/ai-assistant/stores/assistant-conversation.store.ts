@@ -181,7 +181,7 @@ export const useAssistantConversationStore = create<AssistantConversationState>(
   draftInput: '',
   attachments: [],
   preferredProvider: 'auto',
-  preferredModel: 'gemini-flash-latest',
+  preferredModel: 'gemini-3.5-flash-lite',
   consent: false,
   contextScope: 'current-page',
   temporaryChat: false,

@@ -157,10 +157,23 @@ describe('Production Launch Checklist Controls', () => {
   it('never leaks API secret keys in /api/health output', async () => {
     vi.stubEnv('VIRUSTOTAL_API_KEY', 'super-secret-vt-value');
     vi.stubEnv('GOOGLE_SAFE_BROWSING_API_KEY', 'super-secret-gsb-value');
+    vi.stubEnv('ALIENVAULT_OTX_API_KEY', 'super-secret-otx-value');
+    vi.stubEnv('CHAINABUSE_API_KEY', 'super-secret-chain-value');
+    vi.stubEnv('GEMINI_API_KEY', 'super-secret-gemini-value');
     const res = await healthGet();
     const text = await res.text();
+    const json = JSON.parse(text) as {
+      auxiliaryProviders: Array<{ providerId: string }>;
+      assistantProviders: { gemini: { configured: boolean } };
+    };
     expect(res.status).toBe(200);
+    expect(json.auxiliaryProviders.map((p) => p.providerId)).toContain('virustotal');
+    expect(json.auxiliaryProviders.map((p) => p.providerId)).toContain('chainabuse');
+    expect(json.assistantProviders.gemini.configured).toBe(true);
     expect(text).not.toContain('super-secret-vt-value');
     expect(text).not.toContain('super-secret-gsb-value');
+    expect(text).not.toContain('super-secret-otx-value');
+    expect(text).not.toContain('super-secret-chain-value');
+    expect(text).not.toContain('super-secret-gemini-value');
   });
 });
