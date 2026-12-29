@@ -3,8 +3,10 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { POST as reputationPost } from '@/app/api/reputation/route';
 import { buildHostSuffixPathPrefixExpressions } from '@/core/url/canonicalization';
 import type { FetchLike } from '@/services/intelligence/provider-errors';
+import { AlienVaultOtxProvider } from '@/services/intelligence/providers/alienvault-otx.provider';
 import { GoogleSafeBrowsingProvider } from '@/services/intelligence/providers/google-safe-browsing.provider';
 import { UrlhausProvider } from '@/services/intelligence/providers/urlhaus.provider';
+import { VirusTotalUrlProvider } from '@/services/intelligence/providers/virustotal-url.provider';
 import { reputationRateLimitService } from '@/services/rate-limit/rate-limit.service';
 import gsbNoMatchFixture from '../../fixtures/provider-responses/google-safe-browsing-no-match.json';
 import urlhausListedFixture from '../../fixtures/provider-responses/urlhaus-listed.json';
@@ -199,5 +201,63 @@ describe('Threat intelligence provider adapters & POST /api/reputation integrati
       body: JSON.stringify({ url: 'https://example.com/overflow', consent: true }),
     });
     expect((await reputationPost(blockedReq)).status).toBe(429);
+  });
+
+  it('VirusTotalUrlProvider and AlienVaultOtxProvider handle listed, allowlisted, and 404 results', async () => {
+    const vtListed = new VirusTotalUrlProvider({
+      enabled: true,
+      apiKey: 'mock-vt-key',
+      fetchImpl: async () =>
+        new Response(
+          JSON.stringify({
+            data: { attributes: { last_analysis_stats: { malicious: 3, suspicious: 1 } } },
+          }),
+          { status: 200 },
+        ),
+    });
+    const vtRes = await vtListed.lookup({ normalizedUrl: 'https://bad.example/login', timeoutMs: 4000 });
+    expect(vtRes.status).toBe('listed');
+    expect(vtRes.providerId).toBe('virustotal');
+
+    const vtMissing = new VirusTotalUrlProvider({
+      enabled: true,
+      apiKey: 'mock-vt-key',
+      fetchImpl: async () => new Response('not found', { status: 404 }),
+    });
+    expect((await vtMissing.lookup({ normalizedUrl: 'https://new.example', timeoutMs: 4000 })).status).toBe(
+      'no-match',
+    );
+
+    const otxAllowlisted = new AlienVaultOtxProvider({
+      enabled: true,
+      apiKey: 'mock-otx-key',
+      fetchImpl: async () =>
+        new Response(
+          JSON.stringify({
+            pulse_info: { count: 12, pulses: [{ tags: ['phishing'] }] },
+            validation: [{ source: 'whitelist', name: 'Top popular domain' }],
+          }),
+          { status: 200 },
+        ),
+    });
+    expect(
+      (await otxAllowlisted.lookup({ normalizedUrl: 'https://example.com/', timeoutMs: 4000 })).status,
+    ).toBe('no-match');
+
+    const otxListed = new AlienVaultOtxProvider({
+      enabled: true,
+      apiKey: 'mock-otx-key',
+      fetchImpl: async () =>
+        new Response(
+          JSON.stringify({
+            pulse_info: { count: 2, pulses: [{ tags: ['credential-theft'] }] },
+            validation: [],
+          }),
+          { status: 200 },
+        ),
+    });
+    const otxRes = await otxListed.lookup({ normalizedUrl: 'https://phish.example/', timeoutMs: 4000 });
+    expect(otxRes.status).toBe('listed');
+    expect(otxRes.threatCategories).toEqual(['credential-theft']);
   });
 });

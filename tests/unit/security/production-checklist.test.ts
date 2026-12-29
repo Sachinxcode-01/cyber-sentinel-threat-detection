@@ -167,7 +167,7 @@ describe('Production Launch Checklist Controls', () => {
       assistantProviders: { gemini: { configured: boolean } };
     };
     expect(res.status).toBe(200);
-    expect(json.auxiliaryProviders.map((p) => p.providerId)).toContain('virustotal');
+    expect(json.auxiliaryProviders.map((p) => p.providerId)).toContain('virustotal-file');
     expect(json.auxiliaryProviders.map((p) => p.providerId)).toContain('chainabuse');
     expect(json.assistantProviders.gemini.configured).toBe(true);
     expect(text).not.toContain('super-secret-vt-value');

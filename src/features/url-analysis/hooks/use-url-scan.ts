@@ -38,6 +38,8 @@ export function useUrlScan() {
   const [selectedProviders, setSelectedProviders] = useState<ReputationProviderId[]>([
     'google-safe-browsing',
     'urlhaus',
+    'virustotal',
+    'alienvault-otx',
   ]);
   const [reputationState, setReputationState] = useState<ReputationFlowState>('idle');
   const [reputationError, setReputationError] = useState<string | null>(null);

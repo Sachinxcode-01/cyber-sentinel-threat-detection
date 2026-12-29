@@ -1,4 +1,3 @@
-import { createHash } from 'node:crypto';
 import type { ServerIntelligenceEnv } from '@/config/environment.server';
 import { PROVIDER_ENDPOINTS } from '@/config/intelligence.config';
 import type {
@@ -14,9 +13,11 @@ import {
   executeAllowlistedProviderFetch,
   type FetchLike,
 } from '@/services/intelligence/provider-errors';
+import { AlienVaultOtxProvider } from '@/services/intelligence/providers/alienvault-otx.provider';
 import { GoogleSafeBrowsingProvider } from '@/services/intelligence/providers/google-safe-browsing.provider';
 import type { ReputationResult } from '@/services/intelligence/providers/provider.interface';
 import { UrlhausProvider } from '@/services/intelligence/providers/urlhaus.provider';
+import { VirusTotalUrlProvider } from '@/services/intelligence/providers/virustotal-url.provider';
 import { reputationRateLimitService } from '@/services/rate-limit/rate-limit.service';
 
 const RESERVED_TEST_TLDS = new Set(['example', 'test', 'invalid', 'localhost', 'local']);
@@ -141,108 +142,6 @@ async function checkDomainAgeRdap(
   }
 }
 
-async function lookupVirusTotalUrl(
-  normalizedUrl: string,
-  apiKey: string,
-  timeoutMs: number,
-  signal?: AbortSignal,
-  fetchImpl?: FetchLike,
-): Promise<ReputationResult> {
-  const checkedAt = new Date().toISOString();
-  try {
-    const urlId = Buffer.from(normalizedUrl, 'utf8')
-      .toString('base64')
-      .replace(/\+/g, '-')
-      .replace(/\//g, '_')
-      .replace(/=+$/g, '');
-    const endpointUrl = `${PROVIDER_ENDPOINTS.virustotalV3Urls}/${urlId}`;
-    const { status, bodyText } = await executeAllowlistedProviderFetch({
-      endpointUrl,
-      init: {
-        method: 'GET',
-        headers: {
-          Accept: 'application/json',
-          'x-apikey': apiKey,
-        },
-      },
-      timeoutMs: Math.min(timeoutMs, 3500),
-      signal,
-      fetchImpl,
-    });
-
-    if (status === 404) {
-      return {
-        providerId: 'virustotal',
-        providerName: 'VirusTotal v3',
-        status: 'no-match',
-        threatCategories: [],
-        checkedAt,
-        expiresAt: new Date(Date.now() + 300_000).toISOString(),
-        scope: 'url',
-        limitations: ['No existing VirusTotal URL report found.'],
-        attribution: 'VirusTotal API v3',
-        statusDetail: 'URL not previously flagged in VirusTotal.',
-      };
-    }
-
-    if (status < 200 || status >= 300) {
-      return {
-        providerId: 'virustotal',
-        providerName: 'VirusTotal v3',
-        status: status === 429 ? 'rate-limited' : 'unavailable',
-        threatCategories: [],
-        checkedAt,
-        expiresAt: null,
-        scope: 'url',
-        limitations: ['VirusTotal API unavailable or rate-limited.'],
-        attribution: 'VirusTotal API v3',
-        statusDetail: `VirusTotal returned HTTP ${status}.`,
-      };
-    }
-
-    const json = JSON.parse(bodyText) as {
-      data?: {
-        attributes?: {
-          last_analysis_stats?: { malicious?: number; suspicious?: number };
-        };
-      };
-    };
-    const malicious = json.data?.attributes?.last_analysis_stats?.malicious ?? 0;
-    const suspicious = json.data?.attributes?.last_analysis_stats?.suspicious ?? 0;
-    const listed = malicious >= 1 || suspicious >= 2;
-    const urlHash = createHash('sha256').update(normalizedUrl).digest('hex');
-
-    return {
-      providerId: 'virustotal',
-      providerName: 'VirusTotal v3',
-      status: listed ? 'listed' : 'no-match',
-      threatCategories: listed ? ['Malicious / Phishing URL'] : [],
-      checkedAt,
-      expiresAt: new Date(Date.now() + 300_000).toISOString(),
-      sourceUrl: `https://www.virustotal.com/gui/url/${urlHash}`,
-      scope: 'url',
-      limitations: ['VirusTotal engine detections reflect third-party scanner verdicts.'],
-      attribution: 'VirusTotal API v3',
-      statusDetail: listed
-        ? `Flagged by ${malicious} malicious and ${suspicious} suspicious engines.`
-        : '0 malicious detections in VirusTotal.',
-    };
-  } catch {
-    return {
-      providerId: 'virustotal',
-      providerName: 'VirusTotal v3',
-      status: 'unavailable',
-      threatCategories: [],
-      checkedAt: null,
-      expiresAt: null,
-      scope: 'url',
-      limitations: ['VirusTotal lookup timed out or failed; heuristic fallback active.'],
-      attribution: 'VirusTotal API v3',
-      statusDetail: 'VirusTotal unavailable; fell back to local heuristics.',
-    };
-  }
-}
-
 async function lookupPhishTankUrl(
   normalizedUrl: string,
   apiKey: string,
@@ -321,122 +220,6 @@ async function lookupPhishTankUrl(
   }
 }
 
-const OTX_WHITELIST_MARKERS = ['whitelist', 'false positive', 'alexa', 'popular domain'];
-
-async function lookupAlienVaultOtxUrl(
-  normalizedUrl: string,
-  apiKey: string,
-  timeoutMs: number,
-  signal?: AbortSignal,
-  fetchImpl?: FetchLike,
-): Promise<ReputationResult> {
-  const checkedAt = new Date().toISOString();
-  try {
-    const endpointUrl = `${PROVIDER_ENDPOINTS.otxUrlIndicatorBase}/${encodeURIComponent(normalizedUrl)}/general`;
-    const { status, bodyText } = await executeAllowlistedProviderFetch({
-      endpointUrl,
-      init: {
-        method: 'GET',
-        headers: {
-          Accept: 'application/json',
-          'X-OTX-API-KEY': apiKey,
-          'User-Agent': 'CyberSentinel/1.0',
-        },
-      },
-      timeoutMs: Math.min(timeoutMs, 3500),
-      signal,
-      fetchImpl,
-    });
-
-    if (status === 404) {
-      return {
-        providerId: 'alienvault-otx',
-        providerName: 'AlienVault OTX',
-        status: 'no-match',
-        threatCategories: [],
-        checkedAt,
-        expiresAt: new Date(Date.now() + 300_000).toISOString(),
-        scope: 'url',
-        limitations: ['No AlienVault OTX threat pulses observed for this URL.'],
-        attribution: 'AlienVault OTX API v1',
-        statusDetail: 'No OTX threat pulses matched this URL.',
-      };
-    }
-
-    if (status < 200 || status >= 300) {
-      return {
-        providerId: 'alienvault-otx',
-        providerName: 'AlienVault OTX',
-        status: status === 429 ? 'rate-limited' : 'unavailable',
-        threatCategories: [],
-        checkedAt,
-        expiresAt: null,
-        scope: 'url',
-        limitations: ['AlienVault OTX API unavailable or rate-limited.'],
-        attribution: 'AlienVault OTX API v1',
-        statusDetail: `AlienVault OTX returned HTTP ${status}.`,
-      };
-    }
-
-    const json = JSON.parse(bodyText) as {
-      pulse_info?: {
-        count?: number;
-        pulses?: Array<{ name?: string; tags?: string[] }>;
-      };
-      validation?: Array<{ name?: string; source?: string }>;
-    };
-
-    const validations = Array.isArray(json.validation) ? json.validation : [];
-    const hasWhitelistMarker = validations.some((v) => {
-      const text = `${v.name ?? ''} ${v.source ?? ''}`.toLowerCase();
-      return OTX_WHITELIST_MARKERS.some((marker) => text.includes(marker));
-    });
-
-    const pulseCount = json.pulse_info?.count ?? 0;
-    const listed = !hasWhitelistMarker && pulseCount >= 1;
-    const pulseTags = (json.pulse_info?.pulses ?? [])
-      .flatMap((p) => (Array.isArray(p.tags) ? p.tags : []))
-      .map((t) => t.trim())
-      .filter(Boolean)
-      .slice(0, 4);
-
-    return {
-      providerId: 'alienvault-otx',
-      providerName: 'AlienVault OTX',
-      status: listed ? 'listed' : 'no-match',
-      threatCategories: listed
-        ? pulseTags.length > 0
-          ? pulseTags
-          : ['OTX Threat Pulse']
-        : [],
-      checkedAt,
-      expiresAt: new Date(Date.now() + 300_000).toISOString(),
-      sourceUrl: `https://otx.alienvault.com/indicator/url/${encodeURIComponent(normalizedUrl)}`,
-      scope: 'url',
-      limitations: ['AlienVault OTX reflects community & analyst threat pulses.'],
-      attribution: 'AlienVault OTX API v1',
-      statusDetail: hasWhitelistMarker
-        ? 'Domain appears in OTX false-positive/allowlist validation; no threat flagged.'
-        : listed
-          ? `Matched ${pulseCount} AlienVault OTX threat pulse(s).`
-          : '0 threat pulses in AlienVault OTX.',
-    };
-  } catch {
-    return {
-      providerId: 'alienvault-otx',
-      providerName: 'AlienVault OTX',
-      status: 'unavailable',
-      threatCategories: [],
-      checkedAt: null,
-      expiresAt: null,
-      scope: 'url',
-      limitations: ['AlienVault OTX lookup timed out or failed; heuristic fallback active.'],
-      attribution: 'AlienVault OTX API v1',
-      statusDetail: 'AlienVault OTX unavailable; fell back to local heuristics.',
-    };
-  }
-}
-
 export interface UrlReputationModuleOutput {
   domains: ExtractedDomainAgeInfo[];
   findings: DetectionFinding[];
@@ -511,8 +294,9 @@ export async function runUrlReputationEngine(params: {
     for (const target of eligibleUrls) {
       const normalizedUrl = target.parsed.normalizedInput;
       if (vtKey && !reputationRateLimitService.isProviderCoolingDown('virustotal')) {
+        const vt = new VirusTotalUrlProvider({ enabled: true, apiKey: vtKey, fetchImpl });
         providerCalls.push(
-          lookupVirusTotalUrl(normalizedUrl, vtKey, env.requestTimeoutMs, signal, fetchImpl),
+          vt.lookup({ normalizedUrl, timeoutMs: Math.min(env.requestTimeoutMs, 3500) }, signal),
         );
       }
       if (
@@ -549,8 +333,9 @@ export async function runUrlReputationEngine(params: {
         );
       }
       if (otxKey && !reputationRateLimitService.isProviderCoolingDown('alienvault-otx')) {
+        const otx = new AlienVaultOtxProvider({ enabled: true, apiKey: otxKey, fetchImpl });
         providerCalls.push(
-          lookupAlienVaultOtxUrl(normalizedUrl, otxKey, env.requestTimeoutMs, signal, fetchImpl),
+          otx.lookup({ normalizedUrl, timeoutMs: Math.min(env.requestTimeoutMs, 3500) }, signal),
         );
       }
     }

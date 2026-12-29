@@ -1,7 +1,10 @@
 'use client';
 
 import { ShieldCheck, ShieldAlert, XCircle } from 'lucide-react';
-import type { ReputationProviderId } from '@/core/security/validation';
+import {
+  REPUTATION_PROVIDER_IDS,
+  type ReputationProviderId,
+} from '@/core/security/validation';
 import type { ProviderStatusMetadata } from '@/services/intelligence/providers/provider.interface';
 
 interface IntelligenceConsentProps {
@@ -27,6 +30,16 @@ const PROVIDER_DISCLOSURES: Record<
     title: 'abuse.ch URLhaus (Read-Only)',
     shared: 'Sanitized URL string submitted to URLhaus /v1/url/ lookup API',
     purpose: 'Check whether the URL is listed for active malware distribution',
+  },
+  virustotal: {
+    title: 'VirusTotal v3 (Read-Only)',
+    shared: 'Base64url-encoded URL identifier queried against existing VirusTotal reports',
+    purpose: 'Correlate existing multi-engine malicious and suspicious verdicts',
+  },
+  'alienvault-otx': {
+    title: 'AlienVault OTX (Read-Only)',
+    shared: 'Sanitized URL indicator queried against OTX threat pulse records',
+    purpose: 'Check community and analyst threat intelligence pulses with allowlist filtering',
   },
 };
 
@@ -64,7 +77,7 @@ export function IntelligenceConsent({
       </p>
 
       <div className="mt-3 space-y-2">
-        {(['google-safe-browsing', 'urlhaus'] as const).map((id) => {
+        {REPUTATION_PROVIDER_IDS.map((id) => {
           const info = PROVIDER_DISCLOSURES[id];
           const statusMeta = providerStatuses.find((p) => p.providerId === id);
           const checked = selectedProviders.includes(id);

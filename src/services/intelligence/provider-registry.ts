@@ -1,6 +1,7 @@
 import type { ServerIntelligenceEnv } from '@/config/environment.server';
 import type { ReputationProviderId } from '@/core/security/validation';
 import type { FetchLike } from '@/services/intelligence/provider-errors';
+import { AlienVaultOtxProvider } from '@/services/intelligence/providers/alienvault-otx.provider';
 import { GoogleSafeBrowsingProvider } from '@/services/intelligence/providers/google-safe-browsing.provider';
 import { getLocalEngineStatusMetadata } from '@/services/intelligence/providers/local-rules.provider';
 import type {
@@ -9,6 +10,7 @@ import type {
   ReputationProvider,
 } from '@/services/intelligence/providers/provider.interface';
 import { UrlhausProvider } from '@/services/intelligence/providers/urlhaus.provider';
+import { VirusTotalUrlProvider } from '@/services/intelligence/providers/virustotal-url.provider';
 import type { InMemoryReputationRateLimiter } from '@/services/rate-limit/rate-limit.service';
 
 export class ProviderRegistry {
@@ -28,9 +30,21 @@ export class ProviderRegistry {
       authKey: env.urlhausAuthKey,
       fetchImpl,
     });
+    const vt = new VirusTotalUrlProvider({
+      enabled: env.threatIntelligenceEnabled && Boolean(env.virustotalEnabled),
+      apiKey: env.virustotalApiKey ?? '',
+      fetchImpl,
+    });
+    const otx = new AlienVaultOtxProvider({
+      enabled: env.threatIntelligenceEnabled && Boolean(env.alienvaultOtxApiKey),
+      apiKey: env.alienvaultOtxApiKey ?? '',
+      fetchImpl,
+    });
 
     this.providers.set(gsb.id, gsb);
     this.providers.set(urlhaus.id, urlhaus);
+    this.providers.set(vt.id, vt);
+    this.providers.set(otx.id, otx);
   }
 
   isThreatIntelligenceEnabled(): boolean {
@@ -52,6 +66,8 @@ export class ProviderRegistry {
   getStatusSnapshot(rateLimiter?: InMemoryReputationRateLimiter): ProviderStatusMetadata[] {
     const gsb = this.providers.get('google-safe-browsing')!;
     const urlhaus = this.providers.get('urlhaus')!;
+    const vt = this.providers.get('virustotal')!;
+    const otx = this.providers.get('alienvault-otx')!;
 
     const resolveState = (p: ReputationProvider): ProviderAvailabilityState => {
       if (!p.isEnabled()) return 'disabled';
@@ -85,6 +101,30 @@ export class ProviderRegistry {
         attribution: 'abuse.ch URLhaus API (read-only lookup)',
         commercialNote: 'Subject to abuse.ch URLhaus fair-use and Auth-Key terms.',
         dataSharedSummary: 'Sanitized HTTP/HTTPS URL submitted to URLhaus /v1/url/ lookup endpoint.',
+      },
+      {
+        providerId: vt.id,
+        providerName: vt.name,
+        enabled: vt.isEnabled(),
+        configured: vt.isConfigured(),
+        availabilityState: resolveState(vt),
+        scope: vt.scope,
+        lastSuccessfulCheckAt: this.lastSuccessByProvider.get(vt.id) ?? null,
+        attribution: 'VirusTotal API v3 (read-only URL lookup)',
+        commercialNote: 'Non-commercial / academic evaluation; existing URL reports only.',
+        dataSharedSummary: 'Base64url-encoded URL identifier queried against existing VirusTotal reports.',
+      },
+      {
+        providerId: otx.id,
+        providerName: otx.name,
+        enabled: otx.isEnabled(),
+        configured: otx.isConfigured(),
+        availabilityState: resolveState(otx),
+        scope: otx.scope,
+        lastSuccessfulCheckAt: this.lastSuccessByProvider.get(otx.id) ?? null,
+        attribution: 'AlienVault OTX API v1',
+        commercialNote: 'Community and analyst threat pulse correlation with allowlist filtering.',
+        dataSharedSummary: 'Sanitized HTTP/HTTPS URL indicator queried against OTX threat pulses.',
       },
     ];
   }

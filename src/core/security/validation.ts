@@ -2,7 +2,12 @@ import { z } from 'zod';
 import { sanitizeUserText } from '@/core/security/sanitization';
 import { DEFAULT_MAX_REPUTATION_URL_LENGTH } from '@/core/security/url-policy';
 
-export const REPUTATION_PROVIDER_IDS = ['google-safe-browsing', 'urlhaus'] as const;
+export const REPUTATION_PROVIDER_IDS = [
+  'google-safe-browsing',
+  'urlhaus',
+  'virustotal',
+  'alienvault-otx',
+] as const;
 export type ReputationProviderId = (typeof REPUTATION_PROVIDER_IDS)[number];
 
 export const REPUTATION_MAX_URL_LENGTH = DEFAULT_MAX_REPUTATION_URL_LENGTH;

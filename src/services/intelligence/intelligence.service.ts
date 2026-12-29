@@ -41,7 +41,6 @@ export function getAuxiliaryIntelligenceProviderStatuses(): ProviderStatusMetada
   const env = getIntelligenceRuntimeConfig();
   const vtEnabled = Boolean(env.fileReputationEnabled && env.virustotalEnabled);
   const vtKey = Boolean(env.virustotalApiKey);
-  const otxKey = Boolean(env.alienvaultOtxApiKey);
   const mbKey = Boolean(env.malwarebazaarAuthKey);
   const chainKey = Boolean(env.chainabuseApiKey);
   const phishKey = Boolean(env.phishtankApiKey);
@@ -55,28 +54,16 @@ export function getAuxiliaryIntelligenceProviderStatuses(): ProviderStatusMetada
 
   return [
     {
-      providerId: 'virustotal',
-      providerName: 'VirusTotal v3 (URL & File Hash)',
+      providerId: 'virustotal-file',
+      providerName: 'VirusTotal File Hash Intelligence',
       enabled: vtEnabled,
       configured: vtEnabled && vtKey,
       availabilityState: state(vtEnabled, vtKey),
-      scope: 'url',
+      scope: 'hash-prefix',
       lastSuccessfulCheckAt: null,
-      attribution: 'VirusTotal API v3 (read-only hash & URL lookup)',
+      attribution: 'VirusTotal API v3 (read-only file hash lookup)',
       commercialNote: 'Non-commercial / academic evaluation; APK binaries are never uploaded.',
-      dataSharedSummary: 'Consented URL lookups and local SHA-256 file fingerprints only.',
-    },
-    {
-      providerId: 'alienvault-otx',
-      providerName: 'AlienVault OTX',
-      enabled: true,
-      configured: otxKey,
-      availabilityState: state(true, otxKey),
-      scope: 'url',
-      lastSuccessfulCheckAt: null,
-      attribution: 'AlienVault OTX API v1',
-      commercialNote: 'Provides subscribed threat pulses and URL indicator enrichment.',
-      dataSharedSummary: 'Consented URL indicators and live feed polling.',
+      dataSharedSummary: 'Local SHA-256 file fingerprints only.',
     },
     {
       providerId: 'malwarebazaar',

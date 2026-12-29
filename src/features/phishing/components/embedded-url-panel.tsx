@@ -22,6 +22,8 @@ export function EmbeddedUrlPanel({ result }: { result: ScanResult }) {
   const [selectedProviders, setSelectedProviders] = useState<ReputationProviderId[]>([
     'google-safe-browsing',
     'urlhaus',
+    'virustotal',
+    'alienvault-otx',
   ]);
   const [providerStatuses, setProviderStatuses] = useState<ProviderStatusMetadata[]>([]);
   const abortRef = useRef<AbortController | null>(null);

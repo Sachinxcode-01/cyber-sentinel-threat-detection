@@ -9,7 +9,10 @@ import { SlidingWindowRateLimiter } from '@/core/security/rate-limiter';
 import { getClientIpKey } from '@/core/security/request-guards';
 import { assistantRequestSchema } from '@/features/assistant/schemas/assistant.schema';
 import { createSupabaseRequestContext } from '@/lib/supabase/context';
-import { generateAssistantGuidance } from '@/services/assistant/assistant.service';
+import {
+  generateAssistantGuidance,
+  streamAssistantGuidance,
+} from '@/services/assistant/assistant.service';
 
 const assistantRateLimiter = new SlidingWindowRateLimiter(60_000, 20);
 
@@ -47,15 +50,6 @@ export async function GET() {
     },
     200,
   );
-}
-
-function splitReplyChunks(text: string): string[] {
-  const tokens = text.match(/\S+\s*/g) ?? [text];
-  const chunks: string[] = [];
-  for (let i = 0; i < tokens.length; i += 3) {
-    chunks.push(tokens.slice(i, i + 3).join(''));
-  }
-  return chunks.length > 0 ? chunks : [text];
 }
 
 export async function POST(request: Request) {
@@ -202,9 +196,8 @@ export async function POST(request: Request) {
   }
 
   try {
-    const result = await generateAssistantGuidance(effectiveInput, request.signal);
-
     if (!effectiveInput.stream) {
+      const result = await generateAssistantGuidance(effectiveInput, request.signal);
       return jsonResponse({ success: true, data: result }, 200);
     }
 
@@ -216,33 +209,34 @@ export async function POST(request: Request) {
         };
 
         try {
-          if (result.toolCalls.length > 0 || result.assessmentCards.length > 0) {
-            sendEvent('tools', {
+          const result = await streamAssistantGuidance(
+            effectiveInput,
+            {
+              onTools: (meta) => {
+                if (meta.toolCalls.length > 0 || meta.assessmentCards.length > 0) {
+                  sendEvent('tools', meta);
+                }
+              },
+              onDelta: (text) => {
+                if (!request.signal.aborted && text) {
+                  sendEvent('delta', { text });
+                }
+              },
+            },
+            request.signal,
+          );
+
+          if (!request.signal.aborted) {
+            sendEvent('done', {
+              provider: result.provider,
+              model: result.model,
+              fallbackUsed: result.fallbackUsed,
+              redactedApplied: result.redactedApplied,
               toolCalls: result.toolCalls,
               citations: result.citations,
               assessmentCards: result.assessmentCards,
             });
           }
-
-          const chunks = splitReplyChunks(result.reply);
-          for (const chunk of chunks) {
-            if (request.signal.aborted) {
-              controller.close();
-              return;
-            }
-            sendEvent('delta', { text: chunk });
-            await new Promise((resolve) => setTimeout(resolve, 14));
-          }
-
-          sendEvent('done', {
-            provider: result.provider,
-            model: result.model,
-            fallbackUsed: result.fallbackUsed,
-            redactedApplied: result.redactedApplied,
-            toolCalls: result.toolCalls,
-            citations: result.citations,
-            assessmentCards: result.assessmentCards,
-          });
         } catch {
           sendEvent('error', { message: 'Stream interrupted.' });
         } finally {

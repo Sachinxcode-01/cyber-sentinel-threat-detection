@@ -1,9 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { GET, POST } from '@/app/api/assistant/route';
+import { resetAssistantProviderCooldowns } from '@/services/assistant/assistant.service';
 
 describe('AI Security Assistant API (/api/assistant)', () => {
   beforeEach(() => {
     vi.restoreAllMocks();
+    resetAssistantProviderCooldowns();
   });
 
   afterEach(() => {
@@ -230,6 +232,62 @@ describe('AI Security Assistant API (/api/assistant)', () => {
     expect(json.data.provider).toBe('gemini');
     expect(json.data.model).toBe('gemini-3.5-flash-lite');
     expect(calledUrls.some((u) => u.includes('gemini-3.5-flash-lite'))).toBe(true);
+  });
+
+  it('cools down 402/429 AI providers in auto mode and streams real upstream SSE deltas', async () => {
+    vi.stubEnv('GEMINI_API_KEY', 'fake-gemini-key');
+    vi.stubEnv('OPENROUTER_API_KEY', 'fake-openrouter-key');
+    vi.stubEnv('OPENAI_API_KEY', '');
+    vi.stubEnv('OLLAMA_API_KEY', '');
+    vi.stubEnv('OLLAMA_BASE_URL', '');
+
+    let geminiCalls = 0;
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
+      const url = typeof input === 'string' ? input : input.toString();
+      if (url.includes('generativelanguage.googleapis.com')) {
+        geminiCalls += 1;
+        return new Response('quota exceeded', { status: 429 });
+      }
+      if (url.includes('openrouter.ai/api/v1/chat/completions')) {
+        const sse =
+          'data: {"choices":[{"delta":{"content":"First "}}]}\n\n' +
+          'data: {"choices":[{"delta":{"content":"chunk."}}]}\n\n' +
+          'data: [DONE]\n\n';
+        return new Response(sse, {
+          status: 200,
+          headers: { 'Content-Type': 'text/event-stream' },
+        });
+      }
+      return new Response('unexpected', { status: 500 });
+    });
+
+    const req = (ip: string) =>
+      new Request('http://localhost:3000/api/assistant', {
+        method: 'POST',
+        headers: {
+          host: 'localhost:3000',
+          origin: 'http://localhost:3000',
+          'content-type': 'application/json',
+          'x-forwarded-for': ip,
+        },
+        body: JSON.stringify({
+          messages: [{ role: 'user', content: 'Explain phishing briefly' }],
+          preferredProvider: 'auto',
+          consent: true,
+          stream: true,
+        }),
+      });
+
+    const first = await (await POST(req('198.51.100.51'))).text();
+    expect(first).toContain('"text":"First "');
+    expect(first).toContain('"text":"chunk."');
+    expect(first).toContain('"provider":"openrouter"');
+    expect(geminiCalls).toBe(1);
+
+    // Second auto request skips cooling-down Gemini provider completely
+    const second = await (await POST(req('198.51.100.52'))).text();
+    expect(second).toContain('"provider":"openrouter"');
+    expect(geminiCalls).toBe(1);
   });
 
   it('rejects cross-origin POST requests with 403', async () => {

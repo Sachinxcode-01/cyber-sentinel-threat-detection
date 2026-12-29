@@ -9,10 +9,12 @@ import { redactSensitiveText } from '@/core/security/redaction';
 import { defangPreviewText } from '@/core/security/safe-url';
 import type { AssistantRequest } from '@/features/assistant/schemas/assistant.schema';
 import {
+  AssistantProviderError,
   callGeminiProvider,
   callOllamaProvider,
   callOpenAIProvider,
   callOpenRouterProvider,
+  streamProviderCompletion,
   type ProviderImageAttachment,
 } from '@/services/assistant/providers.server';
 import { executeLocalScan } from '@/services/scan/scan.service';
@@ -377,6 +379,40 @@ function buildLocalDeterministicGuidance(
   return lines.join('\n');
 }
 
+const BILLING_COOLDOWN_MS = 10 * 60_000;
+const TRANSIENT_COOLDOWN_MS = 60_000;
+const providerCooldownUntil = new Map<AssistantProviderId, number>();
+
+export function resetAssistantProviderCooldowns(): void {
+  providerCooldownUntil.clear();
+}
+
+function isAssistantProviderCoolingDown(provider: AssistantProviderId): boolean {
+  const until = providerCooldownUntil.get(provider);
+  if (!until) return false;
+  if (Date.now() >= until) {
+    providerCooldownUntil.delete(provider);
+    return false;
+  }
+  return true;
+}
+
+function recordAssistantProviderFailure(provider: AssistantProviderId, err: unknown): void {
+  if (err instanceof AssistantProviderError) {
+    if (err.httpStatus === 402 || err.httpStatus === 429) {
+      providerCooldownUntil.set(provider, Date.now() + BILLING_COOLDOWN_MS);
+      return;
+    }
+    if (err.isTimeout || (err.httpStatus !== undefined && err.httpStatus >= 500)) {
+      providerCooldownUntil.set(provider, Date.now() + TRANSIENT_COOLDOWN_MS);
+    }
+    return;
+  }
+  if (err instanceof Error && (err.name === 'TimeoutError' || err.name === 'AbortError')) {
+    providerCooldownUntil.set(provider, Date.now() + TRANSIENT_COOLDOWN_MS);
+  }
+}
+
 function resolveProviderOrder(preference: AssistantProviderPreference): AssistantProviderId[] {
   const cfg = getAssistantServerConfig();
   const ordered: AssistantProviderId[] = [];
@@ -387,10 +423,11 @@ function resolveProviderOrder(preference: AssistantProviderPreference): Assistan
     return ordered;
   }
 
-  if (cfg.gemini.configured) ordered.push('gemini');
-  if (cfg.openrouter.configured) ordered.push('openrouter');
-  if (cfg.openai.configured) ordered.push('openai');
-  if (cfg.ollama.configured) ordered.push('ollama');
+  for (const id of ['gemini', 'openrouter', 'openai', 'ollama'] as const) {
+    if (cfg[id].configured && !isAssistantProviderCoolingDown(id)) {
+      ordered.push(id);
+    }
+  }
   return ordered;
 }
 
@@ -499,7 +536,8 @@ export async function generateAssistantGuidance(
         citations: toolBundle.citations,
         assessmentCards: toolBundle.assessmentCards,
       };
-    } catch {
+    } catch (err) {
+      recordAssistantProviderFailure(provider, err);
       // Fall through cleanly to next configured provider or local deterministic guidance.
     }
   }
@@ -514,4 +552,115 @@ export async function generateAssistantGuidance(
     citations: toolBundle.citations,
     assessmentCards: toolBundle.assessmentCards,
   };
+}
+
+/**
+ * Streams assistant tokens in real time from the first healthy configured provider,
+ * falling back cleanly before any token is emitted if a provider fails or is cooling down.
+ */
+export async function streamAssistantGuidance(
+  input: AssistantRequest,
+  callbacks: {
+    onTools?: (meta: {
+      toolCalls: AssistantToolCallRecord[];
+      citations: AssistantCitation[];
+      assessmentCards: AssistantAssessmentCard[];
+    }) => void;
+    onDelta: (chunk: string) => void;
+  },
+  signal?: AbortSignal,
+): Promise<Omit<AssistantResponsePayload, 'reply'> & { reply: string }> {
+  const sanitizedMessages = sanitizeConversation(input.messages);
+  const latestUserText = sanitizedMessages[sanitizedMessages.length - 1]?.content ?? '';
+  const rawLatest = input.messages[input.messages.length - 1]?.content ?? latestUserText;
+
+  const toolBundle = runAssistantSecurityTools(rawLatest, input);
+  callbacks.onTools?.({
+    toolCalls: toolBundle.toolCalls,
+    citations: toolBundle.citations,
+    assessmentCards: toolBundle.assessmentCards,
+  });
+
+  const emitLocal = (fallbackUsed: boolean): AssistantResponsePayload => {
+    const reply = buildLocalDeterministicGuidance(
+      latestUserText,
+      input,
+      toolBundle.assessmentCards,
+    );
+    callbacks.onDelta(reply);
+    return {
+      reply,
+      provider: 'local-guidance',
+      model: 'deterministic-rules',
+      fallbackUsed,
+      redactedApplied: true,
+      toolCalls: toolBundle.toolCalls,
+      citations: toolBundle.citations,
+      assessmentCards: toolBundle.assessmentCards,
+    };
+  };
+
+  if (input.preferredProvider === 'local' || !input.consent) {
+    return emitLocal(false);
+  }
+
+  const order = resolveProviderOrder(input.preferredProvider);
+  if (order.length === 0) {
+    return emitLocal(true);
+  }
+
+  const images = extractImageAttachments(input);
+
+  for (let i = 0; i < order.length; i += 1) {
+    const provider = order[i];
+    if (!provider) continue;
+    let emittedAny = false;
+    try {
+      const catalogMatch =
+        i === 0 &&
+        input.preferredModel &&
+        ASSISTANT_MODEL_CATALOG.some(
+          (m) => m.provider === provider && m.id === input.preferredModel,
+        )
+          ? input.preferredModel
+          : undefined;
+      const result = await streamProviderCompletion(
+        provider,
+        sanitizedMessages,
+        toolBundle.toolContextText,
+        (chunk) => {
+          emittedAny = true;
+          callbacks.onDelta(defangPreviewText(chunk));
+        },
+        signal,
+        { modelOverride: catalogMatch, images },
+      );
+      return {
+        reply: defangPreviewText(result.reply),
+        provider: result.provider,
+        model: result.model,
+        fallbackUsed: i > 0,
+        redactedApplied: true,
+        toolCalls: toolBundle.toolCalls,
+        citations: toolBundle.citations,
+        assessmentCards: toolBundle.assessmentCards,
+      };
+    } catch (err) {
+      recordAssistantProviderFailure(provider, err);
+      if (emittedAny) {
+        return {
+          reply: '',
+          provider,
+          model: input.preferredModel ?? 'stream-interrupted',
+          fallbackUsed: i > 0,
+          redactedApplied: true,
+          toolCalls: toolBundle.toolCalls,
+          citations: toolBundle.citations,
+          assessmentCards: toolBundle.assessmentCards,
+        };
+      }
+    }
+  }
+
+  return emitLocal(true);
 }
