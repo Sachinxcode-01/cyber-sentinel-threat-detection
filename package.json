@@ -1,8 +1,8 @@
 {
   "name": "cyber-sentinel",
-  "version": "0.1.0",
+  "version": "0.9.1",
   "private": true,
-  "description": "CyberSentinel — Intelligent cybersecurity awareness and threat detection platform (Phase 01)",
+  "description": "CyberSentinel — Intelligent cybersecurity awareness and explainable threat detection platform",
   "scripts": {
     "dev": "next dev --turbopack",
     "build": "next build",
@@ -14,7 +14,8 @@
     "test": "vitest run",
     "test:e2e": "playwright test",
     "test:watch": "vitest",
-    "verify:emails": "node scripts/verify-and-sync-email-templates.mjs"
+    "verify:emails": "node scripts/verify-and-sync-email-templates.mjs",
+    "verify:providers": "node scripts/verify-live-providers.mjs"
   },
   "dependencies": {
     "@gsap/react": "^2.1.2",

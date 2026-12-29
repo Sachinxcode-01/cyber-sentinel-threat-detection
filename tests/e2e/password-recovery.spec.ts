@@ -5,7 +5,7 @@ test.describe('Password Recovery Workflow', () => {
     page,
   }) => {
     await page.setViewportSize({ width: 1440, height: 929 });
-    await page.goto('/forgot-password', { waitUntil: 'networkidle' });
+    await page.goto('/forgot-password', { waitUntil: 'domcontentloaded' });
 
     await expect(page.getByRole('heading', { name: 'Reset your password' })).toBeVisible();
 

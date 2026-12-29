@@ -44,7 +44,7 @@
 
 ## Overview
 
-**CyberSentinel** (`v0.4.0`) helps everyday citizens, students, working professionals, and senior citizens inspect suspicious emails, SMS messages, WhatsApp chats, deceptive URLs, coercive **"digital arrest"** impersonation attempts, and risky mobile applications with transparent, indicator-based risk scoring (`0–100`) and optional, explicitly consented threat intelligence.
+**CyberSentinel** (`v0.9.1`) helps everyday citizens, students, working professionals, and senior citizens inspect suspicious emails, SMS messages, WhatsApp chats, deceptive URLs, coercive **"digital arrest"** impersonation attempts, and risky mobile applications with transparent, indicator-based risk scoring (`0–100`) and optional, explicitly consented threat intelligence.
 
 ### Problem Statement
 
@@ -72,7 +72,7 @@ Online scams—including credential phishing, lookalike domains, fraudulent law-
 
 ## Workspace Routes
 
-Navigating to `/` automatically redirects to `/dashboard`.
+Navigating to `/` renders the public **Landing Page** (and forwards any OAuth callback query parameters to `/auth/callback`); the operations workspace lives at `/dashboard`.
 
 | Route | Section | Purpose |
 | :--- | :--- | :--- |
@@ -110,10 +110,11 @@ Local heuristic and URL structural analysis run client-side by default with zero
 
 | Endpoint | Purpose | Key Controls |
 | :--- | :--- | :--- |
-| `GET /api/health` | Service health and active detection engine metadata | `Cache-Control: no-store`, `storage: "none"` |
-| `POST /api/scan` | Server-side execution of the Zod-validated local detection pipeline | `application/json`, bounded payload, sliding-window rate limiting, zero body logging |
-| `POST /api/reputation` | Optional external threat-intelligence lookup | Requires `consent: true`, `16 KB` body cap, SSRF & sensitive-URL policy, HMAC cache, rate-limited |
+| `GET /api/health` | Service health, engine/provider availability, and integration flags | `Cache-Control: no-store`, `storage: "none"` (unauthenticated default), zero secrets |
+| `POST /api/scan` | Server-side execution of the Zod-validated deep-scan pipeline | `application/json`, bounded payload, sliding-window rate limiting, zero body logging |
+| `POST /api/reputation` | Optional external threat-intelligence lookup (GSB v5, URLhaus, VirusTotal URL, AlienVault OTX) | Requires `consent: true`, `16 KB` body cap, SSRF & sensitive-URL policy, HMAC cache, rate-limited |
 | `POST /api/reputation/file` | Optional SHA-256 file hash reputation lookup | Requires `consent: true`, `4 KB` JSON cap, 64-hex SHA-256, CSRF & rate limiting, never accepts APK uploads |
+| `POST /api/assistant` | Streaming AI security guidance (Gemini, OpenRouter, OpenAI, Ollama, local fallback) | Real upstream SSE streaming, `402`/`429`/5xx cooldowns, secret redaction, CSRF & rate limiting |
 | `GET /api/telemetry` | Live attack telemetry feed (`?refresh=true` supported) | `Cache-Control: no-store` |
 | `POST /api/analytics` | Privacy-safe client interaction event intake | `2 KB` payload cap, strict Zod event enum, `Cache-Control: no-store` |
 | `POST /api/contact` | Validated support/security contact form submission | `application/json`, Zod schema, `10 req / 60s` per-IP rate limit |

@@ -8,7 +8,7 @@ test.describe('Authentication Pages & Responsive Accessibility', () => {
     page.on('pageerror', (err) => errors.push(err.message));
 
     await page.setViewportSize({ width: 1440, height: 929 });
-    await page.goto('/login', { waitUntil: 'networkidle' });
+    await page.goto('/login', { waitUntil: 'domcontentloaded' });
 
     await expect(page.getByRole('heading', { name: 'Welcome back' })).toBeVisible();
     await expect(page.getByRole('button', { name: /continue with google/i })).toBeVisible();
@@ -30,7 +30,7 @@ test.describe('Authentication Pages & Responsive Accessibility', () => {
 
   test('renders /register with passphrase strength meter and validation', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 929 });
-    await page.goto('/register', { waitUntil: 'networkidle' });
+    await page.goto('/register', { waitUntil: 'domcontentloaded' });
 
     await expect(page.getByRole('heading', { name: 'Create your account' })).toBeVisible();
     await page.locator('#register-password').fill('correct horse battery staple');
