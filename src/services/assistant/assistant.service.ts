@@ -615,6 +615,33 @@ export async function streamAssistantGuidance(
     const provider = order[i];
     if (!provider) continue;
     let emittedAny = false;
+    let pendingTail = '';
+    const flushChunk = (text: string, final = false) => {
+      const combined = pendingTail + text;
+      if (!combined) return;
+      if (final) {
+        pendingTail = '';
+        emittedAny = true;
+        callbacks.onDelta(defangPreviewText(combined));
+        return;
+      }
+      // Hold back trailing non-whitespace token so URLs split across SSE chunks are still defanged.
+      const lastBreak = Math.max(
+        combined.lastIndexOf(' '),
+        combined.lastIndexOf('\n'),
+        combined.lastIndexOf('\t'),
+      );
+      if (lastBreak === -1) {
+        pendingTail = combined;
+        return;
+      }
+      const ready = combined.slice(0, lastBreak + 1);
+      pendingTail = combined.slice(lastBreak + 1);
+      if (ready) {
+        emittedAny = true;
+        callbacks.onDelta(defangPreviewText(ready));
+      }
+    };
     try {
       const catalogMatch =
         i === 0 &&
@@ -628,13 +655,11 @@ export async function streamAssistantGuidance(
         provider,
         sanitizedMessages,
         toolBundle.toolContextText,
-        (chunk) => {
-          emittedAny = true;
-          callbacks.onDelta(defangPreviewText(chunk));
-        },
+        (chunk) => flushChunk(chunk, false),
         signal,
         { modelOverride: catalogMatch, images },
       );
+      flushChunk('', true);
       return {
         reply: defangPreviewText(result.reply),
         provider: result.provider,

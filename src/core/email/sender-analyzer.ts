@@ -97,7 +97,8 @@ export function analyzeSenderIdentity(params: {
       claimSource.includes(brand.organization.toLowerCase()) ||
       brand.aliases.some((alias) => {
         if (alias.length < 3) return false;
-        return new RegExp(`\\b${alias}\\b`, 'i').test(claimSource);
+        const escaped = alias.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        return new RegExp(`\\b${escaped}\\b`, 'i').test(claimSource);
       });
 
     if (matchesDisplayOrSubject) {
@@ -115,9 +116,11 @@ export function analyzeSenderIdentity(params: {
           const inDisplayName = Boolean(
             fromParts.displayName &&
               (fromParts.displayName.toLowerCase().includes(brand.organization.toLowerCase()) ||
-                brand.aliases.some(
-                  (a) => a.length >= 3 && new RegExp(`\\b${a}\\b`, 'i').test(fromParts.displayName ?? ''),
-                )),
+                brand.aliases.some((a) => {
+                  if (a.length < 3) return false;
+                  const escaped = a.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+                  return new RegExp(`\\b${escaped}\\b`, 'i').test(fromParts.displayName ?? '');
+                })),
           );
           if (inDisplayName) {
             mismatches.push({

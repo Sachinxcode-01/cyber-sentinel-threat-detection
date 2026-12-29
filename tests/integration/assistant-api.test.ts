@@ -251,7 +251,8 @@ describe('AI Security Assistant API (/api/assistant)', () => {
       if (url.includes('openrouter.ai/api/v1/chat/completions')) {
         const sse =
           'data: {"choices":[{"delta":{"content":"First "}}]}\n\n' +
-          'data: {"choices":[{"delta":{"content":"chunk."}}]}\n\n' +
+          'data: {"choices":[{"delta":{"content":"https:/"}}]}\n\n' +
+          'data: {"choices":[{"delta":{"content":"/evil.example/steal ok"}}]}\n\n' +
           'data: [DONE]\n\n';
         return new Response(sse, {
           status: 200,
@@ -280,7 +281,8 @@ describe('AI Security Assistant API (/api/assistant)', () => {
 
     const first = await (await POST(req('198.51.100.51'))).text();
     expect(first).toContain('"text":"First "');
-    expect(first).toContain('"text":"chunk."');
+    expect(first).toContain('hxxps://evil.example/steal');
+    expect(first).not.toContain('https://evil.example/steal');
     expect(first).toContain('"provider":"openrouter"');
     expect(geminiCalls).toBe(1);
 

@@ -30,7 +30,8 @@ export function runImpersonationDetector(
       for (const brand of TRUSTED_BRANDS) {
         const mentionedAlias = brand.aliases.find((alias) => {
           if (alias.length < 3) return false;
-          const re = new RegExp(`\\b${alias}\\b`, 'i');
+          const escaped = alias.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+          const re = new RegExp(`\\b${escaped}\\b`, 'i');
           return re.test(ctx.normalized);
         });
         if (!mentionedAlias) continue;
