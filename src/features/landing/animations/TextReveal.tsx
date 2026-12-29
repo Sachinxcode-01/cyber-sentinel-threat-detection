@@ -1,16 +1,14 @@
 'use client';
 
-import { useRef, type ReactNode } from 'react';
-import { ensureGsapPlugins, gsap, useGSAP } from '@/features/landing/hooks/use-landing-animation';
+import type { ReactNode } from 'react';
 import { cn } from '@/lib/utils';
-
-ensureGsapPlugins();
 
 interface TextRevealProps {
   lines: readonly string[];
   as?: 'h1' | 'h2' | 'h3' | 'p';
   className?: string;
   lineClassName?: string;
+  shimmerLastLine?: boolean;
   delay?: number;
   children?: ReactNode;
 }
@@ -20,41 +18,31 @@ export function TextReveal({
   as: Tag = 'h1',
   className,
   lineClassName,
+  shimmerLastLine = false,
   delay = 0.06,
 }: TextRevealProps) {
-  const containerRef = useRef<HTMLHeadingElement>(null);
-
-  useGSAP(
-    () => {
-      if (!containerRef.current || typeof window === 'undefined' || !window.matchMedia) return;
-      const lineEls = containerRef.current.querySelectorAll('[data-reveal-line]');
-      if (lineEls.length === 0) return;
-
-      const mm = gsap.matchMedia();
-      mm.add('(prefers-reduced-motion: no-preference)', () => {
-        gsap.from(lineEls, {
-          y: 14,
-          opacity: 0.72,
-          duration: 0.42,
-          stagger: 0.07,
-          delay,
-          ease: 'power2.out',
-          clearProps: 'transform,opacity',
-        });
-      });
-
-      return () => mm.revert();
-    },
-    { scope: containerRef, dependencies: [lines.length, delay] },
-  );
-
   return (
-    <Tag ref={containerRef} className={cn('overflow-visible', className)}>
-      {lines.map((line) => (
-        <span key={line} data-reveal-line className={cn('block', lineClassName)}>
-          {line}
-        </span>
-      ))}
+    <Tag className={cn('overflow-visible', className)}>
+      {lines.map((line, index) => {
+        const isLast = index === lines.length - 1;
+        return (
+          <span
+            key={line}
+            className={cn('block overflow-hidden pb-[0.06em] -mb-[0.06em]', lineClassName)}
+          >
+            <span
+              className="cs-line-rise block"
+              style={{ animationDelay: `${Math.round((delay + index * 0.09) * 1000)}ms` }}
+            >
+              {shimmerLastLine && isLast ? (
+                <span className="cs-text-shimmer">{line}</span>
+              ) : (
+                line
+              )}
+            </span>
+          </span>
+        );
+      })}
     </Tag>
   );
 }

@@ -80,7 +80,7 @@ export function LandingNavbar() {
                 {active && (
                   <span
                     aria-hidden="true"
-                    className="absolute inset-x-2.5 -bottom-px h-0.5 rounded-full bg-[#37E5DB]"
+                    className="cs-rule-draw absolute inset-x-2.5 -bottom-px h-0.5 rounded-full bg-[#37E5DB]"
                   />
                 )}
               </a>
@@ -153,7 +153,7 @@ export function LandingNavbar() {
           role="dialog"
           aria-modal="true"
           aria-label="Mobile landing navigation"
-          className="border-t border-[#162528] bg-[#040A0C]/98 px-4 py-4 backdrop-blur-md xl:hidden"
+          className="cs-tab-panel-enter border-t border-[#162528] bg-[#040A0C]/98 px-4 py-4 backdrop-blur-md xl:hidden"
         >
           <nav aria-label="Mobile sections" className="grid grid-cols-2 gap-1.5 sm:grid-cols-3">
             {LANDING_NAV_ITEMS.map((item) => {

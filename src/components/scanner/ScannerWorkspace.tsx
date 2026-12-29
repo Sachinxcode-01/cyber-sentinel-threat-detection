@@ -102,8 +102,12 @@ export function ScannerWorkspace({ mode }: { mode: ScannerMode }) {
 
       <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="cs-title-page">{meta.title}</h1>
-          <p className="cs-subtitle-page mt-1">{meta.subtitle}</p>
+          <h1 className="cs-title-page cs-text-rise">{meta.title}</h1>
+          <div
+            aria-hidden="true"
+            className="cs-rule-draw mt-2 h-px w-12 bg-linear-to-r from-[#19C0BA] to-transparent"
+          />
+          <p className="cs-subtitle-page cs-subtitle-rise mt-2">{meta.subtitle}</p>
         </div>
 
         <div
@@ -148,7 +152,7 @@ export function ScannerWorkspace({ mode }: { mode: ScannerMode }) {
           detailMode={detailMode}
         />
       ) : (
-        <section className="cs-card p-4">
+        <section className="cs-card cs-reveal-up p-4">
           <div className="mb-2.5 flex items-center gap-2 text-[12.5px] font-medium text-[#E6EBEB]">
             <ShieldAlert className="h-4 w-4 text-[#19C0BA]" aria-hidden="true" />
             <span>Safety &amp; Analysis Guidance</span>

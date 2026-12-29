@@ -42,9 +42,13 @@ export function PageHeader({
 
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="max-w-3xl">
-          {eyebrow && <p className="cs-section-eyebrow-text mb-1">{eyebrow}</p>}
-          <h1 className="cs-title-page">{title}</h1>
-          <p className="cs-subtitle-page mt-1">{description}</p>
+          {eyebrow && <p className="cs-section-eyebrow-text cs-subtitle-rise mb-1">{eyebrow}</p>}
+          <h1 className="cs-title-page cs-text-rise">{title}</h1>
+          <div
+            aria-hidden="true"
+            className="cs-rule-draw mt-2 h-px w-12 bg-linear-to-r from-[#19C0BA] to-transparent"
+          />
+          <p className="cs-subtitle-page cs-subtitle-rise mt-2">{description}</p>
         </div>
         {badge && <div className="shrink-0">{badge}</div>}
       </div>

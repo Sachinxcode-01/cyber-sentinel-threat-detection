@@ -7,6 +7,7 @@ import gsap from 'gsap';
 import { ArrowLeft, Lock, ShieldCheck } from 'lucide-react';
 import { CyberSentinelLogo } from '@/components/branding/CyberSentinelLogo';
 import { CyberGlobeFallback } from '@/components/globe/CyberGlobeFallback';
+import { RouteProgressBar } from '@/components/motion/RouteProgressBar';
 
 gsap.registerPlugin(useGSAP);
 
@@ -52,6 +53,7 @@ export function AuthShell({
       ref={shellRef}
       className="relative flex min-h-dvh w-full flex-col bg-[#020607] text-[#FBFBFB]"
     >
+      <RouteProgressBar />
       {/* Subtle cybersecurity background grid & restrained turquoise atmospheric glow */}
       <div
         aria-hidden="true"
@@ -101,9 +103,13 @@ export function AuthShell({
                 </div>
               </div>
 
-              <h2 className="max-w-md text-[26px] font-medium leading-tight tracking-tight text-[#FBFBFB]">
+              <h2 className="cs-text-rise max-w-md text-[26px] font-medium leading-tight tracking-tight text-[#FBFBFB]">
                 Intelligent defense against phishing, deceptive URLs, and digital arrest scams.
               </h2>
+              <div
+                aria-hidden="true"
+                className="cs-rule-draw h-px w-12 bg-linear-to-r from-[#19C0BA] to-transparent"
+              />
 
               <p className="max-w-md text-[13px] leading-relaxed text-[#9A9E9F]">
                 Sign in to manage your personal security workspace, store redacted threat scan

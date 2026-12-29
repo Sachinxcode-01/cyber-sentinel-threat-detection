@@ -93,6 +93,7 @@ export function HeroSection() {
             <TextReveal
               as="h1"
               lines={HERO_HEADLINE_LINES}
+              shimmerLastLine
               className="pb-1 text-[clamp(2.15rem,4.6vw,3.75rem)] leading-[1.14] font-medium tracking-[-0.03em] text-[#FBFBFB]"
               lineClassName="last:text-[#37E5DB]"
             />

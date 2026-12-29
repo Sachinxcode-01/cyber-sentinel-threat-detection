@@ -70,13 +70,17 @@ export function OperationsCenterDashboard() {
           <div className="relative grid grid-cols-1 gap-3 lg:grid-cols-[280px_minmax(0,1fr)] xl:grid-cols-[340px_minmax(0,1fr)] 2xl:grid-cols-[380px_minmax(0,1fr)]">
             {/* Top-left heading + Above-the-fold CTA */}
             <div className="relative z-10 order-1 pt-1 lg:col-start-1 lg:row-start-1">
-              <h1 className="cs-title-page">Cyber Security Operations Center</h1>
-              <p className="cs-subtitle-page mt-1.5">
+              <h1 className="cs-title-page cs-text-rise">Cyber Security Operations Center</h1>
+              <div
+                aria-hidden="true"
+                className="cs-rule-draw mt-2 h-px w-12 bg-linear-to-r from-[#19C0BA] to-transparent"
+              />
+              <p className="cs-subtitle-page cs-subtitle-rise mt-2">
                 Intelligent threat assessment for phishing, digital arrest scams, deceptive links
                 and malicious applications.
               </p>
 
-              <div className="mt-3 flex flex-wrap items-center gap-2">
+              <div className="cs-stagger mt-3 flex flex-wrap items-center gap-2">
                 <Link
                   href="/scan"
                   className="cs-interactive-btn inline-flex items-center gap-1.5 rounded-lg bg-[#19C0BA] px-3.5 py-1.5 text-[12px] font-medium text-[#020607] hover:bg-[#37E5DB] hover:shadow-[0_4px_16px_rgba(25,192,186,0.28)] focus-visible:ring-2 focus-visible:ring-[#37E5DB] focus-visible:outline-none"
@@ -96,7 +100,7 @@ export function OperationsCenterDashboard() {
             </div>
 
             {/* Interactive 3D Globe: full sphere cleanly framed above the scanner bar */}
-            <div className="relative z-10 order-2 aspect-square max-h-96 w-full min-w-0 sm:aspect-auto sm:h-88 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:h-80 lg:max-h-none lg:self-center xl:h-107.5 2xl:h-117.5">
+            <div className="cs-reveal-up relative z-10 order-2 aspect-square max-h-96 w-full min-w-0 sm:aspect-auto sm:h-88 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:h-80 lg:max-h-none lg:self-center xl:h-107.5 2xl:h-117.5">
               <CyberGlobe
                 arcs={dataset.globeArcs}
                 isIllustrative={dataset.isIllustrative}
@@ -109,7 +113,7 @@ export function OperationsCenterDashboard() {
             </div>
 
             {/* Scanner Bar positioned cleanly at the bottom spanning full width (prioritized above activity card on mobile) */}
-            <div className="relative z-10 order-3 w-full min-w-0 rounded-xl border border-[#1B3B3E]/90 bg-[#050B0D]/85 p-1 shadow-[0_8px_24px_rgba(0,0,0,0.45)] lg:order-4 lg:col-span-2 lg:row-start-3">
+            <div className="cs-reveal-up relative z-10 order-3 w-full min-w-0 rounded-xl border border-[#1B3B3E]/90 bg-[#050B0D]/85 p-1 shadow-[0_8px_24px_rgba(0,0,0,0.45)] lg:order-4 lg:col-span-2 lg:row-start-3">
               <ThreatScannerBar mode="unified" compact />
             </div>
 
@@ -139,7 +143,7 @@ export function OperationsCenterDashboard() {
 
           {/* Lower Row: 2x2 Metric Grid (left) + Detection Sequence Timeline (center) */}
           <div className="grid grid-cols-1 gap-3 md:grid-cols-12">
-            <div className="grid grid-cols-2 gap-2.5 md:col-span-6 lg:col-span-5">
+            <div className="cs-stagger grid grid-cols-2 gap-2.5 md:col-span-6 lg:col-span-5">
               {dataset.metrics.map((metric) => (
                 <MetricCard key={metric.id} metric={metric} />
               ))}
@@ -173,7 +177,7 @@ export function OperationsCenterDashboard() {
         {/* Right Analytics Column (~22% width, matching reference 3-card stack) */}
         <aside
           aria-label="Threat Analytics Summary"
-          className="flex w-full shrink-0 flex-col gap-3 lg:w-72 xl:w-76.5"
+          className="cs-stagger flex w-full shrink-0 flex-col gap-3 lg:w-72 xl:w-76.5"
         >
           {/* Top Right: Latest Risk Assessment Radar (Secondary priority highlight) */}
           <section

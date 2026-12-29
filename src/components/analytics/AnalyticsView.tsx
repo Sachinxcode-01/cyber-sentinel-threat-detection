@@ -18,8 +18,8 @@ export function AnalyticsView() {
         title="Threat Analytics"
         description="Session breakdown of completed scans, risk activity, and indicator categories."
       />
-      <div className="space-y-3">
-        <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+      <div className="cs-stagger space-y-3">
+        <div className="cs-stagger grid grid-cols-1 gap-3 md:grid-cols-2">
           <section aria-label="Scam Detection Activity" className="cs-card p-4">
             <h2 className="cs-card-title mb-2.5">Scam Detection Activity</h2>
             <ScamActivityChart

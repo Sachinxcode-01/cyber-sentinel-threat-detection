@@ -348,8 +348,106 @@
 }
 
 @keyframes cs-page-in {
-  from { opacity: 0; transform: translate3d(0, 6px, 0); }
-  to   { opacity: 1; transform: translate3d(0, 0, 0); }
+  from {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0) scale(0.996);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes cs-text-rise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0);
+    clip-path: inset(0 0 100% 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+    clip-path: inset(-12% 0 -20% 0);
+  }
+}
+
+@keyframes cs-line-rise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 105%, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes cs-subtitle-rise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes cs-rule-draw {
+  from {
+    opacity: 0;
+    transform: scaleX(0);
+  }
+  to {
+    opacity: 1;
+    transform: scaleX(1);
+  }
+}
+
+@keyframes cs-reveal-up {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes cs-text-shimmer {
+  0% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: -100% 50%;
+  }
+}
+
+@keyframes cs-route-progress {
+  0% {
+    opacity: 1;
+    transform: scaleX(0);
+  }
+  65% {
+    opacity: 1;
+    transform: scaleX(0.86);
+  }
+  100% {
+    opacity: 0;
+    transform: scaleX(1);
+  }
+}
+
+@keyframes cs-nav-indicator-in {
+  from {
+    opacity: 0;
+    transform: scaleY(0.35);
+  }
+  to {
+    opacity: 1;
+    transform: scaleY(1);
+  }
 }
 
 @keyframes cs-skeleton-sweep {
@@ -374,7 +472,59 @@
 }
 
 .cs-page-enter {
-  animation: cs-page-in 220ms var(--ease-standard, cubic-bezier(0.22, 1, 0.36, 1)) both;
+  animation: cs-page-in 320ms var(--ease-standard, cubic-bezier(0.22, 1, 0.36, 1)) both;
+}
+
+.cs-text-rise {
+  animation: cs-text-rise 460ms var(--ease-standard, cubic-bezier(0.22, 1, 0.36, 1)) both;
+}
+
+.cs-line-rise {
+  animation: cs-line-rise 620ms var(--ease-standard, cubic-bezier(0.22, 1, 0.36, 1)) both;
+}
+
+.cs-subtitle-rise {
+  animation: cs-subtitle-rise 420ms var(--ease-standard, cubic-bezier(0.22, 1, 0.36, 1)) 70ms both;
+}
+
+.cs-rule-draw {
+  transform-origin: left center;
+  animation: cs-rule-draw 520ms var(--ease-standard, cubic-bezier(0.22, 1, 0.36, 1)) 120ms both;
+}
+
+.cs-reveal-up {
+  animation: cs-reveal-up 420ms var(--ease-standard, cubic-bezier(0.22, 1, 0.36, 1)) both;
+}
+
+.cs-stagger > * {
+  animation: cs-reveal-up 420ms var(--ease-standard, cubic-bezier(0.22, 1, 0.36, 1)) both;
+}
+.cs-stagger > *:nth-child(1) { animation-delay: 40ms; }
+.cs-stagger > *:nth-child(2) { animation-delay: 90ms; }
+.cs-stagger > *:nth-child(3) { animation-delay: 140ms; }
+.cs-stagger > *:nth-child(4) { animation-delay: 190ms; }
+.cs-stagger > *:nth-child(5) { animation-delay: 240ms; }
+.cs-stagger > *:nth-child(6) { animation-delay: 290ms; }
+.cs-stagger > *:nth-child(7) { animation-delay: 340ms; }
+.cs-stagger > *:nth-child(8) { animation-delay: 390ms; }
+
+.cs-text-shimmer {
+  background: linear-gradient(105deg, #21d4cc 0%, #37e5db 35%, #b8fffb 50%, #37e5db 65%, #19c0ba 100%);
+  background-size: 220% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: cs-text-shimmer 7s linear infinite;
+}
+
+.cs-route-progress-bar {
+  transform-origin: left center;
+  animation: cs-route-progress 560ms var(--ease-standard, cubic-bezier(0.22, 1, 0.36, 1)) both;
+}
+
+.cs-nav-indicator {
+  transform-origin: center;
+  animation: cs-nav-indicator-in 240ms var(--ease-standard, cubic-bezier(0.22, 1, 0.36, 1)) both;
 }
 
 .cs-interactive-card {
@@ -432,8 +582,22 @@
   .cs-popover-enter,
   .cs-drawer-enter,
   .cs-page-enter,
+  .cs-text-rise,
+  .cs-line-rise,
+  .cs-subtitle-rise,
+  .cs-rule-draw,
+  .cs-reveal-up,
+  .cs-stagger > *,
+  .cs-text-shimmer,
+  .cs-route-progress-bar,
+  .cs-nav-indicator,
   .cs-skeleton-shimmer {
     animation: none !important;
+  }
+
+  .cs-text-shimmer {
+    background: none !important;
+    color: #37e5db !important;
   }
 
   .cs-card-animated,
@@ -476,8 +640,22 @@ html[data-reduced-motion='true'] .cs-modal-enter,
 html[data-reduced-motion='true'] .cs-popover-enter,
 html[data-reduced-motion='true'] .cs-drawer-enter,
 html[data-reduced-motion='true'] .cs-page-enter,
+html[data-reduced-motion='true'] .cs-text-rise,
+html[data-reduced-motion='true'] .cs-line-rise,
+html[data-reduced-motion='true'] .cs-subtitle-rise,
+html[data-reduced-motion='true'] .cs-rule-draw,
+html[data-reduced-motion='true'] .cs-reveal-up,
+html[data-reduced-motion='true'] .cs-stagger > *,
+html[data-reduced-motion='true'] .cs-text-shimmer,
+html[data-reduced-motion='true'] .cs-route-progress-bar,
+html[data-reduced-motion='true'] .cs-nav-indicator,
 html[data-reduced-motion='true'] .cs-skeleton-shimmer {
   animation: none !important;
+}
+
+html[data-reduced-motion='true'] .cs-text-shimmer {
+  background: none !important;
+  color: #37e5db !important;
 }
 
 html[data-reduced-motion='true'] .cs-card-animated,

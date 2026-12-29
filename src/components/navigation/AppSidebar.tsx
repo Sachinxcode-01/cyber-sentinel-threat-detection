@@ -104,7 +104,7 @@ export function AppSidebar({ mobileOpen, onCloseMobile }: AppSidebarProps) {
             aria-label={item.label}
             aria-current={active ? 'page' : undefined}
             className={cn(
-              'flex h-8 w-8 items-center justify-center rounded-lg border transition-all duration-150 hover:scale-[1.04] active:scale-[0.96] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#19C0BA]',
+              'relative flex h-8 w-8 items-center justify-center rounded-lg border transition-all duration-150 hover:scale-[1.04] active:scale-[0.96] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#19C0BA]',
               active
                 ? 'border-[#1E3B3E] bg-[#132728] text-[#2FE3DA] shadow-[inset_0_1px_0_rgba(55,229,219,0.08)]'
                 : item.id === 'emergency-help'
@@ -112,6 +112,12 @@ export function AppSidebar({ mobileOpen, onCloseMobile }: AppSidebarProps) {
                   : 'border-transparent text-[#8A9496] hover:bg-[#0D1618] hover:text-[#DDE4E4]',
             )}
           >
+            {active && (
+              <span
+                aria-hidden="true"
+                className="cs-nav-indicator absolute -left-[18px] h-4 w-0.5 rounded-r-full bg-[#37E5DB] shadow-[0_0_8px_rgba(55,229,219,0.65)]"
+              />
+            )}
             <Icon className="h-4 w-4" strokeWidth={1.65} />
           </Link>
         </TooltipTrigger>

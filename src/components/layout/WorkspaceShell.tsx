@@ -10,6 +10,7 @@ import { AccountDeletedBanner } from '@/components/navigation/account-deleted-ba
 import { AppSidebar } from '@/components/navigation/AppSidebar';
 import { PasswordSetupBanner } from '@/components/navigation/password-setup-banner';
 import { CloudHistorySync } from '@/components/history/CloudHistorySync';
+import { RouteProgressBar } from '@/components/motion/RouteProgressBar';
 import { CommandPalette } from '@/components/ui/command-palette';
 import { CookieConsentBanner } from '@/features/legal/components/CookieConsentBanner';
 import { DashboardDataProvider } from '@/providers/DashboardDataProvider';
@@ -29,6 +30,7 @@ export function WorkspaceShell({
     <SupabaseAuthProvider initialUser={initialUser}>
       <DashboardDataProvider>
         <CloudHistorySync />
+        <RouteProgressBar />
         <div className="flex min-h-dvh w-full bg-[#020607] text-[#FBFBFB]">
           <AppSidebar mobileOpen={mobileOpen} onCloseMobile={() => setMobileOpen(false)} />
           <div className="flex min-w-0 flex-1 flex-col">
