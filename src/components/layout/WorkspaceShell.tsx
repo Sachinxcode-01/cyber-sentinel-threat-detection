@@ -40,7 +40,10 @@ export function WorkspaceShell({
             </Suspense>
             <PasswordSetupBanner />
             <main className="relative flex-1 overflow-x-clip">
-              <div key={pathname} className="cs-page-enter h-full">
+              <div
+                key={pathname}
+                className={pathname === '/emergency' ? 'h-full' : 'cs-page-enter h-full'}
+              >
                 {children}
               </div>
             </main>

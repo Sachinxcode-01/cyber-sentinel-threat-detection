@@ -32,3 +32,5 @@ supabase/.temp/
 tsconfig.tsbuildinfo
 .code-review-graph/
 .hyperframes/
+*.vsix
+*.vsix;

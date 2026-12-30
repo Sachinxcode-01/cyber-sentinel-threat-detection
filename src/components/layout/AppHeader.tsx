@@ -90,8 +90,8 @@ export function AppHeader({ onOpenMobileNav }: AppHeaderProps) {
           <span className="text-[13px] font-medium text-[#FBFBFB]">CyberSentinel</span>
         </div>
 
-        {/* Desktop filter pill bar mirroring reference header */}
-        <div className="hidden flex-wrap items-center gap-1.5 lg:flex">
+        {/* Desktop filter pill bar mirroring reference header (shown from xl to prevent 1024px wrap) */}
+        <div className="hidden flex-nowrap items-center gap-1.5 xl:flex">
           {/* Workspace / Data Mode Selector */}
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
@@ -208,14 +208,14 @@ export function AppHeader({ onOpenMobileNav }: AppHeaderProps) {
 
       {/* Right: Mode Indicator + Mobile Filters + Search + Notifications + Guest */}
       <div className="flex shrink-0 items-center gap-1.5">
-        {/* Compact Filter & Mode Menu for Mobile/Tablet (< lg) */}
+        {/* Compact Filter & Mode Menu for Mobile/Tablet/Small Laptop (< xl) */}
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <button
               type="button"
               aria-label="Workspace filters and mode"
               title="Workspace filters and mode"
-              className="cs-pill-control flex h-8 w-8 items-center justify-center text-[#E6EBEB] lg:hidden"
+              className="cs-pill-control flex h-8 w-8 items-center justify-center text-[#E6EBEB] xl:hidden"
             >
               <SlidersHorizontal className="h-3.5 w-3.5 text-[#19C0BA]" aria-hidden="true" />
             </button>
