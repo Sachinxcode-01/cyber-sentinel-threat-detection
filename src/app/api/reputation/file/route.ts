@@ -7,6 +7,7 @@ import {
   executeFileReputationLookup,
 } from '@/services/intelligence/file-reputation.service';
 import { reputationRateLimitService } from '@/services/rate-limit/rate-limit.service';
+import { checkDistributedOrLocalRateLimit } from '@/services/rate-limit/upstash-rate-limit.adapter';
 
 const MAX_BODY_BYTES = 4 * 1024; // 4 KB strict JSON cap — never accepts binary APK uploads
 
@@ -59,8 +60,13 @@ export async function POST(request: Request) {
       );
     }
 
-    const rateDecision = reputationRateLimitService.checkClient(
-      `file:${getClientIpKey(request)}`,
+    const clientKey = `file:${getClientIpKey(request)}`;
+    const rateDecision = await checkDistributedOrLocalRateLimit(
+      'reputation-file',
+      clientKey,
+      60_000,
+      20,
+      () => reputationRateLimitService.checkClient(clientKey),
     );
     if (!rateDecision.allowed) {
       return errorResponse(

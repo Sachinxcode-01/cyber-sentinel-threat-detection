@@ -127,6 +127,28 @@ export async function callGeminiProvider(
   return { provider: 'gemini', model: activeModel, reply };
 }
 
+function formatOpenAiCompatibleMessages(
+  messages: AssistantChatMessage[],
+  images?: ProviderImageAttachment[],
+) {
+  const lastIdx = messages.length - 1;
+  return messages.map((m, idx) => {
+    if (idx === lastIdx && m.role === 'user' && images?.length) {
+      return {
+        role: m.role,
+        content: [
+          { type: 'text', text: m.content },
+          ...images.map((img) => ({
+            type: 'image_url',
+            image_url: { url: `data:${img.mimeType};base64,${img.base64Data}` },
+          })),
+        ],
+      };
+    }
+    return { role: m.role, content: m.content };
+  });
+}
+
 export async function callOpenAIProvider(
   messages: AssistantChatMessage[],
   systemContext: string,
@@ -139,22 +161,7 @@ export async function callOpenAIProvider(
   }
 
   const activeModel = options?.modelOverride || cfg.model;
-  const lastIdx = messages.length - 1;
-  const formattedMessages = messages.map((m, idx) => {
-    if (idx === lastIdx && m.role === 'user' && options?.images?.length) {
-      return {
-        role: m.role,
-        content: [
-          { type: 'text', text: m.content },
-          ...options.images.map((img) => ({
-            type: 'image_url',
-            image_url: { url: `data:${img.mimeType};base64,${img.base64Data}` },
-          })),
-        ],
-      };
-    }
-    return { role: m.role, content: m.content };
-  });
+  const formattedMessages = formatOpenAiCompatibleMessages(messages, options?.images);
 
   const res = await fetch('https://api.openai.com/v1/chat/completions', {
     method: 'POST',
@@ -214,7 +221,7 @@ export async function callOpenRouterProvider(
       max_tokens: 1024,
       messages: [
         { role: 'system', content: `${SYSTEM_PROMPT}\n${systemContext}` },
-        ...messages.map((m) => ({ role: m.role, content: m.content })),
+        ...formatOpenAiCompatibleMessages(messages, options?.images),
       ],
     }),
   });
@@ -407,24 +414,7 @@ export async function streamProviderCompletion(
       provider === 'openai'
         ? 'https://api.openai.com/v1/chat/completions'
         : 'https://openrouter.ai/api/v1/chat/completions';
-    const formattedMessages =
-      provider === 'openai'
-        ? messages.map((m, idx) => {
-            if (idx === lastIdx && m.role === 'user' && options?.images?.length) {
-              return {
-                role: m.role,
-                content: [
-                  { type: 'text', text: m.content },
-                  ...options.images.map((img) => ({
-                    type: 'image_url',
-                    image_url: { url: `data:${img.mimeType};base64,${img.base64Data}` },
-                  })),
-                ],
-              };
-            }
-            return { role: m.role, content: m.content };
-          })
-        : messages.map((m) => ({ role: m.role, content: m.content }));
+    const formattedMessages = formatOpenAiCompatibleMessages(messages, options?.images);
 
     const headers: Record<string, string> = {
       'Content-Type': 'application/json',

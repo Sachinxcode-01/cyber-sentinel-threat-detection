@@ -587,7 +587,8 @@ export function validateAndExtractApkArchive(
         const blockStart = cdOffset - (blockSizeLow + 8);
         if (blockStart >= 0) {
           const leadingLow = readUint32LE(view, blockStart);
-          if (leadingLow === blockSizeLow) {
+          const leadingHigh = readUint32LE(view, blockStart + 4);
+          if (leadingLow === blockSizeLow && leadingHigh === 0) {
             apkSigningBlock = bytes.subarray(blockStart, cdOffset);
           }
         }

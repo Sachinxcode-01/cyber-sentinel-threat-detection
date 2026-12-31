@@ -6,6 +6,7 @@ import {
   hasTriggeredHoneypot,
   isSameOriginRequest,
 } from '@/core/security/request-guards';
+import { checkDistributedOrLocalRateLimit } from '@/services/rate-limit/upstash-rate-limit.adapter';
 import { runDeepThreatScan } from '@/services/threat-engine/deep-scan.service';
 
 const MAX_BODY_BYTES = 32 * 1024; // 32 KB strict request cap
@@ -44,7 +45,10 @@ export async function POST(request: Request) {
       );
     }
 
-    const rateDecision = scanApiRateLimiter.check(getClientIpKey(request));
+    const clientKey = getClientIpKey(request);
+    const rateDecision = await checkDistributedOrLocalRateLimit('scan', clientKey, 60_000, 30, () =>
+      scanApiRateLimiter.check(clientKey),
+    );
     if (!rateDecision.allowed) {
       return errorResponse(
         'RATE_LIMIT_EXCEEDED',

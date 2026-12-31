@@ -158,3 +158,23 @@ export function createDistributedRateLimiterFromEnv(
   const config = readUpstashConfigFromEnv(env);
   return config ? new UpstashRateLimitAdapter(config) : null;
 }
+
+const singletonDistributedLimiter = createDistributedRateLimiterFromEnv();
+
+/**
+ * Checks the Upstash distributed rate limiter when configured, falling back to
+ * the provided process-local check when unconfigured or unreachable.
+ */
+export async function checkDistributedOrLocalRateLimit(
+  scope: string,
+  id: string,
+  windowMs: number,
+  maxRequests: number,
+  localCheck: () => RateLimitDecision,
+): Promise<RateLimitDecision> {
+  if (!singletonDistributedLimiter) {
+    return localCheck();
+  }
+  const res = await singletonDistributedLimiter.check(scope, id, windowMs, maxRequests);
+  return res.source === 'fallback' ? localCheck() : res;
+}

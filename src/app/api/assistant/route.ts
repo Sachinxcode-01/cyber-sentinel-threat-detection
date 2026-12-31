@@ -13,6 +13,7 @@ import {
   generateAssistantGuidance,
   streamAssistantGuidance,
 } from '@/services/assistant/assistant.service';
+import { checkDistributedOrLocalRateLimit } from '@/services/rate-limit/upstash-rate-limit.adapter';
 
 const assistantRateLimiter = new SlidingWindowRateLimiter(60_000, 20);
 
@@ -75,7 +76,10 @@ export async function POST(request: Request) {
     );
   }
 
-  const rate = assistantRateLimiter.check(getClientIpKey(request));
+  const clientKey = getClientIpKey(request);
+  const rate = await checkDistributedOrLocalRateLimit('assistant', clientKey, 60_000, 20, () =>
+    assistantRateLimiter.check(clientKey),
+  );
   if (!rate.allowed) {
     return jsonResponse(
       {
@@ -87,6 +91,20 @@ export async function POST(request: Request) {
       },
       429,
       { 'Retry-After': String(rate.retryAfterSeconds) },
+    );
+  }
+
+  const declaredLength = request.headers.get('content-length');
+  if (declaredLength && Number(declaredLength) > ASSISTANT_LIMITS.maxBodyBytes) {
+    return jsonResponse(
+      {
+        success: false,
+        error: {
+          code: 'PAYLOAD_TOO_LARGE',
+          message: 'Request payload exceeds the maximum allowed size.',
+        },
+      },
+      413,
     );
   }
 

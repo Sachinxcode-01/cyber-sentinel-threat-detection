@@ -120,6 +120,11 @@ export async function POST(request: Request) {
     );
   }
 
+  const declaredLength = request.headers.get('content-length');
+  if (declaredLength && Number(declaredLength) > MAX_BODY_BYTES) {
+    return errorResponse('PAYLOAD_TOO_LARGE', 'Request body exceeds maximum allowed size.', 413);
+  }
+
   const rawBody = await request.text();
   if (new TextEncoder().encode(rawBody).byteLength > MAX_BODY_BYTES) {
     return errorResponse('PAYLOAD_TOO_LARGE', 'Request body exceeds maximum allowed size.', 413);

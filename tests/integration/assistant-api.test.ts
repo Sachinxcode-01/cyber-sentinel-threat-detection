@@ -352,4 +352,76 @@ describe('AI Security Assistant API (/api/assistant)', () => {
     );
     expect(res.status).toBe(403);
   });
+
+  it('forwards image attachments to OpenRouter and handles SSE stream abort cleanly', async () => {
+    vi.stubEnv('OPENROUTER_API_KEY', 'fake-openrouter-key');
+    const capturedBodies: string[] = [];
+
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async (input, init) => {
+      const url = typeof input === 'string' ? input : input.toString();
+      capturedBodies.push(String(init?.body ?? ''));
+      if (url.includes('openrouter.ai/api/v1/chat/completions')) {
+        return new Response(
+          JSON.stringify({
+            choices: [{ message: { content: 'Screenshot analyzed safely.' } }],
+          }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } },
+        );
+      }
+      return new Response('unexpected', { status: 500 });
+    });
+
+    const imgRes = await POST(
+      new Request('http://localhost:3000/api/assistant', {
+        method: 'POST',
+        headers: {
+          host: 'localhost:3000',
+          origin: 'http://localhost:3000',
+          'content-type': 'application/json',
+          'x-forwarded-for': '198.51.100.60',
+        },
+        body: JSON.stringify({
+          messages: [{ role: 'user', content: 'Check this screenshot for phishing' }],
+          preferredProvider: 'openrouter',
+          consent: true,
+          attachments: [
+            {
+              id: 'att-1',
+              name: 'scam.png',
+              kind: 'image',
+              mimeType: 'image/png',
+              sizeBytes: 64,
+              imageDataUrl: 'data:image/png;base64,iVBORw0KGgo=',
+            },
+          ],
+        }),
+      }),
+    );
+    expect(imgRes.status).toBe(200);
+    expect(capturedBodies[0]).toContain('image_url');
+    expect(capturedBodies[0]).toContain('data:image/png;base64,iVBORw0KGgo=');
+
+    const abortController = new AbortController();
+    const sseRes = await POST(
+      new Request('http://localhost:3000/api/assistant', {
+        method: 'POST',
+        headers: {
+          host: 'localhost:3000',
+          origin: 'http://localhost:3000',
+          'content-type': 'application/json',
+          'x-forwarded-for': '198.51.100.61',
+        },
+        signal: abortController.signal,
+        body: JSON.stringify({
+          messages: [{ role: 'user', content: 'Give local advice' }],
+          preferredProvider: 'local',
+          consent: false,
+          stream: true,
+        }),
+      }),
+    );
+    expect(sseRes.status).toBe(200);
+    abortController.abort();
+    await sseRes.body?.cancel();
+  });
 });

@@ -55,6 +55,8 @@ function canPersistConversations(): boolean {
   return Boolean(useComplianceStore.getState().cookiePreferences.preferences);
 }
 
+const MAX_PERSISTED_MESSAGE_CHARS = 8_000;
+
 function sanitizeConversationForPersistence(conv: AssistantConversation): AssistantConversation {
   return {
     ...conv,
@@ -63,7 +65,7 @@ function sanitizeConversationForPersistence(conv: AssistantConversation): Assist
       .slice(-24)
       .map((m) => ({
         ...m,
-        content: defangText(redactSensitiveText(m.content)),
+        content: defangText(redactSensitiveText(m.content)).slice(0, MAX_PERSISTED_MESSAGE_CHARS),
         attachments: m.attachments?.map((a) => ({
           id: a.id,
           name: defangPreviewText(redactSensitiveText(a.name)),

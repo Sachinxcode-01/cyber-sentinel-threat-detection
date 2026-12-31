@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { EmailScanner } from '@/features/email-security/components/email-scanner';
 import { WhatsappScanner } from '@/features/messaging-security/components/whatsapp-scanner';
@@ -36,7 +36,7 @@ describe('Phase 04 Communication Scanners UI integration', () => {
     expect(useSessionScanStore.getState().latestScanId).toBeNull();
   });
 
-  it('renders EmailScanner, inspects reported auth headers with provenance, and never triggers outbound fetch', () => {
+  it('renders EmailScanner, inspects reported auth headers with provenance, and never triggers outbound fetch', async () => {
     const fetchSpy = vi.spyOn(globalThis, 'fetch').mockResolvedValue(
       new Response(JSON.stringify({ providers: [] }), { status: 200 }),
     );
@@ -57,9 +57,11 @@ describe('Phase 04 Communication Scanners UI integration', () => {
     ).toBeInTheDocument();
 
     // Only optional /api/health metadata fetch in EmbeddedUrlPanel, zero fetches to submitted domains
-    for (const call of fetchSpy.mock.calls) {
-      expect(String(call[0])).not.toContain('sbi-kyc-portal');
-    }
+    await waitFor(() => {
+      for (const call of fetchSpy.mock.calls) {
+        expect(String(call[0])).not.toContain('sbi-kyc-portal');
+      }
+    });
   });
 
   it('renders SmsScanner and WhatsappScanner and produces real findings', () => {

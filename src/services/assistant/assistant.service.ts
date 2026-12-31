@@ -673,6 +673,10 @@ export async function streamAssistantGuidance(
     } catch (err) {
       recordAssistantProviderFailure(provider, err);
       if (emittedAny) {
+        if (pendingTail) {
+          callbacks.onDelta(defangText(pendingTail));
+          pendingTail = '';
+        }
         return {
           reply: '',
           provider,

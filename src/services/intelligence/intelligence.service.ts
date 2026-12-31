@@ -1,6 +1,7 @@
 import { getIntelligenceRuntimeConfig, PROVIDER_DEFAULTS } from '@/config/intelligence.config';
 import type { ReputationProviderId } from '@/core/security/validation';
 import { BoundedMemoryCache } from '@/services/cache/memory-cache';
+import { createDistributedCacheFromEnv } from '@/services/cache/upstash-cache.adapter';
 import type { FetchLike } from '@/services/intelligence/provider-errors';
 import { ProviderRegistry } from '@/services/intelligence/provider-registry';
 import type {
@@ -17,6 +18,7 @@ import {
 } from '@/services/rate-limit/rate-limit.service';
 
 const globalCache = new BoundedMemoryCache<ReputationResult>(PROVIDER_DEFAULTS.maxCacheEntries);
+const globalDistributedCache = createDistributedCacheFromEnv<ReputationResult>();
 let runtimeRegistry: ProviderRegistry | null = null;
 
 export function getRuntimeProviderRegistry(): ProviderRegistry {
@@ -140,6 +142,7 @@ export async function executeReputationLookup(params: {
     consent: params.consent,
     registry,
     cache,
+    distributedCache: params.cacheOverride ? null : globalDistributedCache,
     cacheSecret: env.cacheHmacSecret,
     rateLimiter,
     timeoutMs: env.requestTimeoutMs,

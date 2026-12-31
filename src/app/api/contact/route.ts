@@ -13,6 +13,7 @@ import {
 } from '@/services/email/email-templates';
 import { sendCyberSentinelEmail } from '@/services/email/mailer.service';
 import { loadSmtpConfig, resolveAppWebsiteUrl } from '@/services/email/smtp.config';
+import { checkDistributedOrLocalRateLimit } from '@/services/rate-limit/upstash-rate-limit.adapter';
 
 const contactRateLimiter = new SlidingWindowRateLimiter(60_000, 10);
 
@@ -33,7 +34,10 @@ export async function POST(request: Request) {
       );
     }
 
-    const rate = contactRateLimiter.check(getClientIpKey(request));
+    const clientKey = getClientIpKey(request);
+    const rate = await checkDistributedOrLocalRateLimit('contact', clientKey, 60_000, 10, () =>
+      contactRateLimiter.check(clientKey),
+    );
     if (!rate.allowed) {
       return NextResponse.json(
         {
@@ -47,6 +51,14 @@ export async function POST(request: Request) {
             'Retry-After': String(rate.retryAfterSeconds),
           },
         },
+      );
+    }
+
+    const declaredLength = request.headers.get('content-length');
+    if (declaredLength && Number(declaredLength) > 16 * 1024) {
+      return NextResponse.json(
+        { success: false, error: 'Submission exceeds maximum allowed size.' },
+        { status: 413, headers: { 'Cache-Control': 'no-store' } },
       );
     }
 
@@ -81,7 +93,8 @@ export async function POST(request: Request) {
     const appUrl = resolveAppWebsiteUrl();
     const smtpConfig = loadSmtpConfig();
 
-    let emailDispatched = false;
+    let deskEmailSent = false;
+    let userEmailSent = false;
     if (smtpConfig) {
       const confirmationContent = buildContactConfirmationEmail({
         referenceId,
@@ -109,8 +122,11 @@ export async function POST(request: Request) {
         }),
       ]);
 
-      emailDispatched = deskResult.sent || userResult.sent;
+      deskEmailSent = deskResult.sent;
+      userEmailSent = userResult.sent;
     }
+
+    const emailDispatched = deskEmailSent || userEmailSent;
 
     return NextResponse.json(
       {
@@ -120,6 +136,8 @@ export async function POST(request: Request) {
           category: validated.data.category,
           receivedAt,
           emailDispatched,
+          deskEmailSent,
+          userEmailSent,
         },
       },
       { status: 201, headers: { 'Cache-Control': 'no-store' } },

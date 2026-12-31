@@ -3,6 +3,7 @@ import type { ReputationProviderId } from '@/core/security/validation';
 import { analyzeUrlStructure } from '@/core/url/structural-analyzer';
 import type { CacheProvider } from '@/services/cache/cache.interface';
 import { createHmacCacheKey } from '@/services/cache/memory-cache';
+import type { UpstashCacheAdapter } from '@/services/cache/upstash-cache.adapter';
 import type { ProviderRegistry } from '@/services/intelligence/provider-registry';
 import type { ReputationResult } from '@/services/intelligence/providers/provider.interface';
 import {
@@ -28,6 +29,7 @@ export interface AggregateReputationParams {
   consent: boolean;
   registry: ProviderRegistry;
   cache: CacheProvider<ReputationResult>;
+  distributedCache?: UpstashCacheAdapter<ReputationResult> | null;
   cacheSecret: string;
   rateLimiter: InMemoryReputationRateLimiter;
   timeoutMs: number;
@@ -200,6 +202,20 @@ export async function aggregateUrlReputation(
       params.cache.delete(cacheKey);
     }
 
+    if (params.distributedCache) {
+      const remoteCached = await params.distributedCache.get(cacheKey);
+      if (remoteCached && (!remoteCached.expiresAt || Date.parse(remoteCached.expiresAt) > Date.now())) {
+        const ttlMs = remoteCached.expiresAt ? Date.parse(remoteCached.expiresAt) - Date.now() : 60_000;
+        if (ttlMs > 0) {
+          params.cache.set(cacheKey, remoteCached, ttlMs);
+        }
+        return {
+          ...remoteCached,
+          cached: true,
+        };
+      }
+    }
+
     const budget = params.rateLimiter.checkProviderBudget(provider.id);
     if (!budget.allowed) {
       return {
@@ -231,6 +247,9 @@ export async function aggregateUrlReputation(
         const ttlMs = Date.parse(result.expiresAt) - Date.now();
         if (ttlMs > 0) {
           params.cache.set(cacheKey, result, ttlMs);
+          if (params.distributedCache) {
+            void params.distributedCache.set(cacheKey, result, ttlMs);
+          }
         }
       }
     }

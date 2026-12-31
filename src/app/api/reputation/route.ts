@@ -5,6 +5,7 @@ import { getClientIpKey } from '@/core/security/request-guards';
 import { reputationRequestSchema } from '@/core/security/validation';
 import { executeReputationLookup } from '@/services/intelligence/intelligence.service';
 import { reputationRateLimitService } from '@/services/rate-limit/rate-limit.service';
+import { checkDistributedOrLocalRateLimit } from '@/services/rate-limit/upstash-rate-limit.adapter';
 
 const MAX_BODY_BYTES = 16 * 1024; // 16 KB strict cap
 
@@ -48,7 +49,14 @@ export async function POST(request: Request) {
       );
     }
 
-    const rateDecision = reputationRateLimitService.checkClient(getClientIpKey(request));
+    const clientKey = getClientIpKey(request);
+    const rateDecision = await checkDistributedOrLocalRateLimit(
+      'reputation',
+      clientKey,
+      60_000,
+      20,
+      () => reputationRateLimitService.checkClient(clientKey),
+    );
     if (!rateDecision.allowed) {
       return errorResponse(
         'RATE_LIMIT_EXCEEDED',

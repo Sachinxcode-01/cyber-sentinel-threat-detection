@@ -255,4 +255,26 @@ describe('Multi-layered Threat Detection Engine upgrade', () => {
       vi.unstubAllEnvs();
     }
   });
+
+  it('skips VirusTotal URL lookups when VIRUSTOTAL_ENABLED is false even with an API key set', async () => {
+    vi.stubEnv('THREAT_INTELLIGENCE_ENABLED', 'true');
+    vi.stubEnv('VIRUSTOTAL_ENABLED', 'false');
+    vi.stubEnv('VIRUSTOTAL_API_KEY', 'mock-vt-key');
+
+    try {
+      const calledUrls: string[] = [];
+      const mockFetch = vi.fn(async (input: string | URL | Request) => {
+        calledUrls.push(String(input));
+        return new Response('{}', { status: 404 });
+      });
+      const res = await runDeepThreatScan('https://example-vt-disabled.com/login', {
+        consentExternalIntel: true,
+        fetchImpl: mockFetch,
+      });
+      expect(res.success).toBe(true);
+      expect(calledUrls.some((url) => url.includes('virustotal.com/api/v3/urls/'))).toBe(false);
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
 });
