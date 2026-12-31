@@ -8,6 +8,7 @@ import {
   sanitizePreviewForStorage,
   type ScanHistoryRecord,
 } from '@/lib/supabase/history-schema';
+import { checkDistributedOrLocalRateLimit } from '@/services/rate-limit/upstash-rate-limit.adapter';
 
 const MAX_BODY_BYTES = 16 * 1024;
 
@@ -53,7 +54,10 @@ function mapRowToRecord(row: DbScanHistoryRow): ScanHistoryRecord {
 }
 
 export async function GET(request: Request) {
-  const rate = accountMutationRateLimiter.check(`history-read:${getClientIpKey(request)}`);
+  const rateKey = `history-read:${getClientIpKey(request)}`;
+  const rate = await checkDistributedOrLocalRateLimit('history-read', rateKey, 60_000, 15, () =>
+    accountMutationRateLimiter.check(rateKey),
+  );
   if (!rate.allowed) {
     return errorResponse('RATE_LIMIT_EXCEEDED', 'Too many requests. Please wait a moment.', 429);
   }
@@ -100,7 +104,10 @@ export async function POST(request: Request) {
     return errorResponse('FORBIDDEN_ORIGIN', csrf.reason, 403);
   }
 
-  const rate = accountMutationRateLimiter.check(`history-write:${getClientIpKey(request)}`);
+  const rateKey = `history-write:${getClientIpKey(request)}`;
+  const rate = await checkDistributedOrLocalRateLimit('history-write', rateKey, 60_000, 15, () =>
+    accountMutationRateLimiter.check(rateKey),
+  );
   if (!rate.allowed) {
     return errorResponse('RATE_LIMIT_EXCEEDED', 'Too many requests. Please wait a moment.', 429);
   }
@@ -198,7 +205,10 @@ export async function DELETE(request: Request) {
     return errorResponse('FORBIDDEN_ORIGIN', csrf.reason, 403);
   }
 
-  const rate = accountMutationRateLimiter.check(`history-delete:${getClientIpKey(request)}`);
+  const rateKey = `history-delete:${getClientIpKey(request)}`;
+  const rate = await checkDistributedOrLocalRateLimit('history-delete', rateKey, 60_000, 15, () =>
+    accountMutationRateLimiter.check(rateKey),
+  );
   if (!rate.allowed) {
     return errorResponse('RATE_LIMIT_EXCEEDED', 'Too many requests. Please wait a moment.', 429);
   }

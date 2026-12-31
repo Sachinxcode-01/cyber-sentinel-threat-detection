@@ -1,13 +1,17 @@
 import { NextResponse } from 'next/server';
 import { SlidingWindowRateLimiter } from '@/core/security/rate-limiter';
 import { getClientIpKey } from '@/core/security/request-guards';
+import { checkDistributedOrLocalRateLimit } from '@/services/rate-limit/upstash-rate-limit.adapter';
 import { getLiveTelemetryFeed } from '@/services/telemetry/live-feed.service';
 
 const telemetryRateLimiter = new SlidingWindowRateLimiter(60_000, 120);
 
 export async function GET(request: Request) {
   try {
-    const rate = telemetryRateLimiter.check(getClientIpKey(request));
+    const clientKey = getClientIpKey(request);
+    const rate = await checkDistributedOrLocalRateLimit('telemetry', clientKey, 60_000, 120, () =>
+      telemetryRateLimiter.check(clientKey),
+    );
     if (!rate.allowed) {
       return NextResponse.json(
         {

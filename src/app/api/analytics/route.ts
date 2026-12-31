@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { SlidingWindowRateLimiter } from '@/core/security/rate-limiter';
 import { getClientIpKey, isSameOriginRequest } from '@/core/security/request-guards';
+import { checkDistributedOrLocalRateLimit } from '@/services/rate-limit/upstash-rate-limit.adapter';
 
 const analyticsRateLimiter = new SlidingWindowRateLimiter(60_000, 300);
 
@@ -48,7 +49,10 @@ export async function POST(request: Request) {
       );
     }
 
-    const rate = analyticsRateLimiter.check(getClientIpKey(request));
+    const clientKey = getClientIpKey(request);
+    const rate = await checkDistributedOrLocalRateLimit('analytics', clientKey, 60_000, 300, () =>
+      analyticsRateLimiter.check(clientKey),
+    );
     if (!rate.allowed) {
       return NextResponse.json(
         { success: false, error: 'Rate limit exceeded' },
@@ -59,6 +63,14 @@ export async function POST(request: Request) {
             'Retry-After': String(rate.retryAfterSeconds),
           },
         },
+      );
+    }
+
+    const declaredLength = request.headers.get('content-length');
+    if (declaredLength && Number(declaredLength) > 2048) {
+      return NextResponse.json(
+        { success: false, error: 'Payload too large' },
+        { status: 413, headers: { 'Cache-Control': 'no-store' } },
       );
     }
 
