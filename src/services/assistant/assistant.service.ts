@@ -6,7 +6,7 @@ import {
 } from '@/config/assistant.config';
 import type { RiskLevel } from '@/core/detection/types';
 import { redactSensitiveText } from '@/core/security/redaction';
-import { defangPreviewText } from '@/core/security/safe-url';
+import { defangPreviewText, defangText } from '@/core/security/safe-url';
 import type { AssistantRequest } from '@/features/assistant/schemas/assistant.schema';
 import {
   AssistantProviderError,
@@ -63,7 +63,7 @@ export interface AssistantResponsePayload {
 function sanitizeConversation(messages: AssistantRequest['messages']) {
   return messages.map((m) => ({
     role: m.role,
-    content: defangPreviewText(redactSensitiveText(m.content)),
+    content: defangText(redactSensitiveText(m.content)),
   }));
 }
 
@@ -213,7 +213,7 @@ function runAssistantSecurityTools(
     .filter((a) => a.kind === 'document' && a.textExcerpt)
     .map(
       (a) =>
-        `Attachment "${defangPreviewText(redactSensitiveText(a.name))}" (${a.mimeType}): ${defangPreviewText(redactSensitiveText(a.textExcerpt ?? '')).slice(0, 1200)}`,
+        `Attachment "${defangPreviewText(redactSensitiveText(a.name))}" (${a.mimeType}): ${defangText(redactSensitiveText(a.textExcerpt ?? '')).slice(0, 1200)}`,
     );
   if (docNotes.length > 0) {
     contextLines.push(`Redacted document attachment excerpts:\n${docNotes.join('\n')}`);
@@ -527,7 +527,7 @@ export async function generateAssistantGuidance(
         images,
       );
       return {
-        reply: defangPreviewText(result.reply),
+        reply: defangText(result.reply),
         provider: result.provider,
         model: result.model,
         fallbackUsed: i > 0,
@@ -622,7 +622,7 @@ export async function streamAssistantGuidance(
       if (final) {
         pendingTail = '';
         emittedAny = true;
-        callbacks.onDelta(defangPreviewText(combined));
+        callbacks.onDelta(defangText(combined));
         return;
       }
       // Hold back trailing non-whitespace token so URLs split across SSE chunks are still defanged.
@@ -639,7 +639,7 @@ export async function streamAssistantGuidance(
       pendingTail = combined.slice(lastBreak + 1);
       if (ready) {
         emittedAny = true;
-        callbacks.onDelta(defangPreviewText(ready));
+        callbacks.onDelta(defangText(ready));
       }
     };
     try {
@@ -661,7 +661,7 @@ export async function streamAssistantGuidance(
       );
       flushChunk('', true);
       return {
-        reply: defangPreviewText(result.reply),
+        reply: defangText(result.reply),
         provider: result.provider,
         model: result.model,
         fallbackUsed: i > 0,

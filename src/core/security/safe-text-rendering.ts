@@ -80,5 +80,5 @@ export function htmlToSafePlainText(rawHtml: string): string {
  * Produces inert, non-clickable plain text safe for React text rendering.
  */
 export function toSafeInertPreview(rawText: string, maxLength = 240): string {
-  return truncateSafely(defangPreviewText(sanitizeUserText(rawText)), maxLength);
+  return truncateSafely(defangPreviewText(sanitizeUserText(rawText), maxLength), maxLength);
 }

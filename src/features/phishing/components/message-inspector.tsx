@@ -7,7 +7,7 @@ import { Check, Copy, Eye, FileWarning } from 'lucide-react';
 import { RiskBadge } from '@/components/risk/risk-badge';
 import type { DetectionFinding, RiskLevel } from '@/core/detection/types';
 import { maskSensitiveEvidence } from '@/core/security/redaction';
-import { defangPreviewText } from '@/core/security/safe-url';
+import { defangPreviewText, defangText } from '@/core/security/safe-url';
 import { cn } from '@/lib/utils';
 
 gsap.registerPlugin(useGSAP);
@@ -232,7 +232,7 @@ export function MessageInspector({
 
   const handleCopySafeSnippet = async () => {
     if (typeof navigator === 'undefined' || !navigator.clipboard?.writeText) return;
-    const sanitized = defangPreviewText(maskSensitiveEvidence(originalText)).slice(0, 800);
+    const sanitized = defangText(maskSensitiveEvidence(originalText)).slice(0, 800);
     try {
       await navigator.clipboard.writeText(sanitized);
       setCopiedSnippet(true);
@@ -330,10 +330,10 @@ export function MessageInspector({
             {segments.map((seg, idx) => {
               const primary = seg.primaryFinding;
               if (!primary) {
-                return <span key={idx}>{defangPreviewText(seg.text)}</span>;
+                return <span key={idx}>{defangText(seg.text)}</span>;
               }
               const isSelected = seg.findings.some((f) => f.id === selectedFinding?.id);
-              const safeSegText = defangPreviewText(maskSensitiveEvidence(seg.text));
+              const safeSegText = defangText(maskSensitiveEvidence(seg.text));
               return (
                 <mark
                   key={`${primary.id}-${idx}`}

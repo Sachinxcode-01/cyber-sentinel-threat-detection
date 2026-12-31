@@ -4,7 +4,7 @@ import {
   type AssistantProviderPreference,
 } from '@/config/assistant.config';
 import { redactSensitiveText } from '@/core/security/redaction';
-import { defangPreviewText } from '@/core/security/safe-url';
+import { defangPreviewText, defangText } from '@/core/security/safe-url';
 import { ASSISTANT_HISTORY_STORAGE_PREFIX } from '@/features/ai-assistant/config/assistant-layout.config';
 import { useAssistantLayoutStore } from '@/features/ai-assistant/stores/assistant-layout.store';
 import type {
@@ -63,7 +63,7 @@ function sanitizeConversationForPersistence(conv: AssistantConversation): Assist
       .slice(-24)
       .map((m) => ({
         ...m,
-        content: defangPreviewText(redactSensitiveText(m.content)),
+        content: defangText(redactSensitiveText(m.content)),
         attachments: m.attachments?.map((a) => ({
           id: a.id,
           name: defangPreviewText(redactSensitiveText(a.name)),

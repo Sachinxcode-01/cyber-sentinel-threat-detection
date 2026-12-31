@@ -184,6 +184,50 @@ describe('AI Security Assistant API (/api/assistant)', () => {
     expect(capturedBodies[0]).toContain('hxxps://');
   });
 
+  it('does not truncate AI assistant replies longer than 160 characters while still defanging URLs', async () => {
+    vi.stubEnv('OPENROUTER_API_KEY', 'fake-openrouter-key');
+    const longReply = `${'Security advice detail. '.repeat(12)}Avoid https://phish.example/reset immediately.`;
+
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
+      const url = typeof input === 'string' ? input : input.toString();
+      if (url.includes('openrouter.ai/api/v1/chat/completions')) {
+        return new Response(
+          JSON.stringify({
+            choices: [{ message: { content: longReply } }],
+          }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } },
+        );
+      }
+      return new Response('unexpected', { status: 500 });
+    });
+
+    const res = await POST(
+      new Request('http://localhost:3000/api/assistant', {
+        method: 'POST',
+        headers: {
+          host: 'localhost:3000',
+          origin: 'http://localhost:3000',
+          'content-type': 'application/json',
+          'x-forwarded-for': '198.51.100.13',
+        },
+        body: JSON.stringify({
+          messages: [{ role: 'user', content: 'Give me detailed phishing protection steps.' }],
+          preferredProvider: 'openrouter',
+          consent: true,
+        }),
+      }),
+    );
+
+    const json = (await res.json()) as {
+      success: boolean;
+      data: { reply: string };
+    };
+    expect(res.status).toBe(200);
+    expect(json.data.reply.length).toBeGreaterThan(250);
+    expect(json.data.reply).toContain('hxxps://phish.example/reset');
+    expect(json.data.reply).not.toContain('https://phish.example/reset');
+  });
+
   it('retries Gemini with gemini-3.5-flash-lite when configured model returns 404', async () => {
     vi.stubEnv('GEMINI_API_KEY', 'fake-gemini-key');
     vi.stubEnv('GEMINI_MODEL', 'gemini-2.5-flash');

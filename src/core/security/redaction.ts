@@ -101,7 +101,7 @@ export function redactSensitiveText(input: string): string {
   return input
     // OTP / PIN / CVV / password values following sensitive labels
     .replace(
-      /\b(otp|pin|cvv|mpin|passcode|password|pwd|secret)\b(\s*[:=\-is]{1,4}\s*)([A-Za-z0-9@#$%!_-]{3,24})/gi,
+      /\b(otp|pin|cvv|mpin|passcode|password|pwd|secret)\b(\s*(?:[:=\-]+|\bis\b\s*[:=\-]*)\s*)([A-Za-z0-9@#$%!_-]{3,24})/gi,
       '$1$2[REDACTED]',
     )
     // UPI Virtual Payment Addresses (e.g. name@ybl, 9876543210@okaxis)

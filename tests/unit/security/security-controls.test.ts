@@ -3,7 +3,7 @@ import { analyzeThreat } from '@/core/detection/engine';
 import { SCANNER_MAX_LENGTH } from '@/core/security/input-validation';
 import { SlidingWindowRateLimiter } from '@/core/security/rate-limiter';
 import { redactSensitiveText } from '@/core/security/redaction';
-import { isPrivateOrInternalHost } from '@/core/security/safe-url';
+import { defangText, isPrivateOrInternalHost } from '@/core/security/safe-url';
 
 describe('security controls & adversarial inputs', () => {
   it('safely handles script-like and HTML-like payloads without executing or rejecting analysis', () => {
@@ -42,13 +42,26 @@ describe('security controls & adversarial inputs', () => {
 
   it('redacts sensitive OTPs, card/Aadhaar numbers, Bearer tokens, and email local parts', () => {
     const raw =
-      'OTP: 849201 Aadhaar 1234 5678 9012 Bearer secretTokenXYZ123 user.name@bank.example';
+      'OTP: 849201 PIN is 4821 Aadhaar 1234 5678 9012 Bearer secretTokenXYZ123 user.name@bank.example';
     const redacted = redactSensitiveText(raw);
     expect(redacted).not.toContain('849201');
+    expect(redacted).not.toContain('4821');
     expect(redacted).not.toContain('1234 5678 9012');
     expect(redacted).not.toContain('secretTokenXYZ123');
     expect(redacted).not.toContain('user.name@');
     expect(redacted).toContain('@bank.example');
+    expect(redactSensitiveText('OTP signal detected for phishing')).toBe(
+      'OTP signal detected for phishing',
+    );
+  });
+
+  it('defangs URLs and dangerous schemes without truncating long text', () => {
+    const longText = `${'a'.repeat(220)} https://evil.example/login javascript:alert(1)`;
+    const defanged = defangText(longText);
+    expect(defanged.length).toBeGreaterThan(220);
+    expect(defanged).toContain('hxxps://evil.example/login');
+    expect(defanged).not.toContain('https://evil.example/login');
+    expect(defanged).toContain('javascript[colon]alert(1)');
   });
 
   it('identifies private/internal IPv4 and loopback hosts for SSRF protection', () => {

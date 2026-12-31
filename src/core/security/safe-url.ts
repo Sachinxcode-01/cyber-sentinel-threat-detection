@@ -44,16 +44,24 @@ export function defangUrl(rawUrl: string): string {
 }
 
 /**
+ * Replaces http://, https://, and dangerous script schemes with inert non-clickable
+ * representations without truncating the input text.
+ */
+export function defangText(input: string): string {
+  return input
+    .replace(/https?:\/\//gi, (match) =>
+      match.toLowerCase().startsWith('https') ? 'hxxps://' : 'hxxp://',
+    )
+    .replace(/\b(javascript|data|vbscript):/gi, '$1[colon]');
+}
+
+/**
  * Produces a defanged preview string for potentially deceptive URLs so they are
  * never accidentally rendered as clickable hyperlinks.
  */
 export function defangPreviewText(input: string, maxLength = 160): string {
   const clipped = input.length > maxLength ? `${input.slice(0, maxLength)}…` : input;
-  return clipped
-    .replace(/https?:\/\//gi, (match) =>
-      match.toLowerCase().startsWith('https') ? 'hxxps://' : 'hxxp://',
-    )
-    .replace(/\b(javascript|data|vbscript):/gi, '$1[colon]');
+  return defangText(clipped);
 }
 
 export function isIpHostname(hostname: string): boolean {

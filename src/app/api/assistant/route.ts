@@ -202,10 +202,16 @@ export async function POST(request: Request) {
     }
 
     const encoder = new TextEncoder();
+    let streamClosed = false;
     const stream = new ReadableStream({
       async start(controller) {
         const sendEvent = (event: string, data: unknown) => {
-          controller.enqueue(encoder.encode(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`));
+          if (streamClosed || request.signal.aborted) return;
+          try {
+            controller.enqueue(encoder.encode(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`));
+          } catch {
+            streamClosed = true;
+          }
         };
 
         try {
@@ -218,7 +224,7 @@ export async function POST(request: Request) {
                 }
               },
               onDelta: (text) => {
-                if (!request.signal.aborted && text) {
+                if (text) {
                   sendEvent('delta', { text });
                 }
               },
@@ -226,22 +232,30 @@ export async function POST(request: Request) {
             request.signal,
           );
 
-          if (!request.signal.aborted) {
-            sendEvent('done', {
-              provider: result.provider,
-              model: result.model,
-              fallbackUsed: result.fallbackUsed,
-              redactedApplied: result.redactedApplied,
-              toolCalls: result.toolCalls,
-              citations: result.citations,
-              assessmentCards: result.assessmentCards,
-            });
-          }
+          sendEvent('done', {
+            provider: result.provider,
+            model: result.model,
+            fallbackUsed: result.fallbackUsed,
+            redactedApplied: result.redactedApplied,
+            toolCalls: result.toolCalls,
+            citations: result.citations,
+            assessmentCards: result.assessmentCards,
+          });
         } catch {
           sendEvent('error', { message: 'Stream interrupted.' });
         } finally {
-          controller.close();
+          if (!streamClosed) {
+            streamClosed = true;
+            try {
+              controller.close();
+            } catch {
+              // Stream already cancelled by client disconnect.
+            }
+          }
         }
+      },
+      cancel() {
+        streamClosed = true;
       },
     });
 

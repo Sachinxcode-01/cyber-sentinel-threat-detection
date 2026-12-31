@@ -293,7 +293,11 @@ export async function runUrlReputationEngine(params: {
   if (externalReputationAllowed) {
     for (const target of eligibleUrls) {
       const normalizedUrl = target.parsed.normalizedInput;
-      if (vtKey && !reputationRateLimitService.isProviderCoolingDown('virustotal')) {
+      if (
+        env.virustotalEnabled &&
+        vtKey &&
+        !reputationRateLimitService.isProviderCoolingDown('virustotal')
+      ) {
         const vt = new VirusTotalUrlProvider({ enabled: true, apiKey: vtKey, fetchImpl });
         providerCalls.push(
           vt.lookup({ normalizedUrl, timeoutMs: Math.min(env.requestTimeoutMs, 3500) }, signal),
